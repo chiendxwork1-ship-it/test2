@@ -511,7 +511,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v43</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v44</span></div>
       </div>
     </div>
 
@@ -2256,6 +2256,7 @@ function renderBoard() {
             <button type="button" class="ok sm" onclick="sendClusterEv('${safeKey}','${firstCut}','XONG_CẮT')">Cắt xong cụm</button>
             <button type="button" class="ghost sm" onclick="openQr('${first.batch_id}',${Number(first.qty_sheets||1)})">Tem</button>
             ${linkActionsHtml(first)}
+            <button type="button" class="ghost sm" onclick="openNestPreview('${String(first.drive_folder_url||'').replace(/'/g, "\\'")}','${key.replace(/'/g, "\\'")}')">Soi nhanh</button>
           </div>
           ${!isCollapsed ? `<div class="tree-children">${grp.map(renderNodeRow).join('')}</div>` : ''}
         </div>`;
