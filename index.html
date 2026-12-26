@@ -534,38 +534,6 @@
       padding:3px 7px !important; font-size:11px !important; border-radius:6px !important;
     }
 
-  
-    .filter-drawer-backdrop {
-      position:fixed; inset:0; background:rgba(15,23,42,.35); backdrop-filter:blur(2px);
-      z-index:260; display:flex; justify-content:flex-end;
-    }
-    .filter-drawer {
-      width:min(460px, 94vw); height:100%; background:#ffffff; border-left:1px solid var(--line);
-      box-shadow:-16px 0 40px rgba(15,23,42,.16); display:flex; flex-direction:column; overflow:hidden;
-    }
-    .filter-drawer-hdr {
-      padding:12px 16px; border-bottom:1px solid var(--line); display:flex;
-      justify-content:space-between; align-items:center; gap:8px; background:#f8fafc;
-    }
-    .filter-drawer-body {
-      padding:14px 16px; overflow:auto; display:flex; flex-direction:column; gap:12px; flex:1;
-    }
-    .fd-sec { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#ffffff; display:flex; flex-direction:column; gap:8px; }
-    .fd-label { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; }
-
-    /* Strong hover zoom on file tiles + floating zoom stage */
-    .nest-tile { position:relative; transition:transform .16s ease, box-shadow .16s ease; }
-    .nest-tile:hover { z-index:20; transform:scale(1.18); box-shadow:0 20px 42px rgba(15,23,42,.28); border-color:var(--accent); }
-    .zoom-stage {
-      position:fixed; right:20px; bottom:20px; width:min(680px, 56vw); max-height:82vh;
-      background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:12px;
-      box-shadow:0 24px 64px rgba(2,6,23,.62); z-index:350; padding:12px;
-      display:flex; flex-direction:column; gap:8px; pointer-events:none;
-    }
-    .zoom-stage img, .zoom-stage canvas {
-      width:100%; max-height:70vh; object-fit:contain; background:#ffffff; border-radius:8px;
-    }
-
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -578,7 +546,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.4</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49</span></div>
       </div>
     </div>
 
@@ -620,11 +588,28 @@
   <main class="main">
     <section id="view-dieudo" class="view hide">
       <div class="bar">
-        <input id="quickSearch" placeholder="Tìm nhanh lô / VL / mã đơn..." style="min-width:220px;flex:1.4" />
-        <button type="button" class="ghost active" id="btnOpenFilterDrawer">🎛 Bộ lọc &amp; Tra cứu</button>
-        <button class="ok sm" id="btnQueue">Hàng đợi</button>
-        <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải 2 máy in & 7 máy cắt theo m²">Tự chia tải</button>
+        <input id="orderInput" placeholder="Mã đơn (vd: 68115037PM-1, 11)..." style="min-width:220px;flex:1.3" />
+        <button id="btnLookup">Tra cứu</button>
+        <button class="ok" id="btnQueue">Hàng đợi</button>
         <button type="button" class="ghost sm" onclick="switchView('nhatky')">Nhật ký</button>
+        <input id="quickSearch" placeholder="Lọc lô / VL / nhãn..." style="width:170px" />
+        <select id="sortSel">
+          <option value="priority">Ưu tiên: Lỗi → Tồn lâu</option>
+          <option value="area_desc">m² giảm dần</option>
+          <option value="customer">Khách A-Z</option>
+        </select>
+        <select id="liveSel">
+          <option value="0">Live: Tắt</option>
+          <option value="15">Live: 15s</option>
+          <option value="30" selected>Live: 30s</option>
+          <option value="60">Live: 60s</option>
+        </select>
+        <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải 2 máy in & 7 máy cắt theo m²">Tự chia tải</button>
+        <select id="scopeViewSel" title="Lọc lô chung / lô được giao">
+          <option value="ALL">Mọi lô (Chung + Giao)</option>
+          <option value="COMMON">Lô chung (chưa giao riêng)</option>
+          <option value="MINE">Lô được giao cho tôi</option>
+        </select>
         <span id="filterSummary" style="font-size:11.5px;color:var(--muted);margin-left:auto"></span>
       </div>
 
@@ -649,7 +634,39 @@
       </div>
 
       
-            <div class="card">
+      <div class="bar" id="dieudoTimelineBar">
+        <span style="font-weight:700;font-size:12px">Timeline ngày:</span>
+        <div class="tl-strip" style="margin:0" data-tl-scope="dieudo">
+          <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
+          <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
+          <button type="button" class="tl-chip" data-tl="YESTERDAY">Hôm qua</button>
+          <button type="button" class="tl-chip" data-tl="3D">3 ngày</button>
+          <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
+          <button type="button" class="tl-chip" data-tl="OVERDUE">Trễ hạn</button>
+        </div>
+        <input type="date" id="ddFromDate" class="tl-date" title="Từ ngày" />
+        <span style="color:var(--muted)">→</span>
+        <input type="date" id="ddToDate" class="tl-date" title="Đến ngày" />
+        <select id="ddStationSel" class="tl-date" title="Lọc nhanh máy In/Cắt">
+          <option value="TAT_CA">Mọi máy In/Cắt</option>
+        </select>
+        <button type="button" class="ghost sm" id="btnDdClearDate">Xóa ngày</button>
+        <span id="ddTimelineMeta" class="tl-meta"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Tra cứu đơn <span id="lookupMeta" style="font-weight:400;color:var(--muted)">Chưa tra mã</span></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="ghost sm" data-sample="68115037PM-1">68115037PM-1</button>
+            <button class="ghost sm" data-sample="4179606668">4179606668</button>
+            <button class="ghost sm" data-sample="E249791-01">E249791-01</button>
+          </div>
+        </div>
+        <div id="lookupResult" style="font-size:12px;color:var(--muted)">Nhập mã đơn hoặc bấm mã mẫu để mở lô.</div>
+      </div>
+
+      <div class="card">
         <div class="card-top">
           <div class="card-title">Danh sách lô</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -1088,7 +1105,6 @@ let CATALOG = {
   stages: [],
   config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
 };
-const DEFAULT_WORKERS = ['Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Mai Trọng Thảo', 'QC'];
 const FALLBACK_CATALOG = {
   workers: ['QC'],
   printers: ['IN_1'],
@@ -1686,15 +1702,111 @@ function updateAuthUI() {
   if (AUTH && AUTH.staff) {
     $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage}`;
     $('btnAuth').textContent = 'Thoát';
-    $('btnAuth').onclick = () => {
-      AUTH = null;
-      localStorage.removeItem(LS.auth);
-      applyRoleNavigation();
-      updateAuthUI();
-      updateGateBadge();
-      syncQuickDispatchControls(getWorkers());
-      showToast('Đã đăng xuất', 'warn');
-    };
+    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); 
+$('btnAutoAssignAll').addEventListener('click', autoBalanceAll);
+$('btnTopLogin').addEventListener('click', () => $('btnAuth').click());
+
+async function initCatalogBootstrap() {
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ op: 'khoi_tao_danh_muc', request_id: 'DM_INIT_V7' })
+    });
+  } catch (_) {}
+}
+
+
+
+
+
+document.querySelectorAll('.tl-strip[data-tl-scope]').forEach(strip => {
+  const scope = strip.dataset.tlScope;
+  strip.querySelectorAll('.tl-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      strip.querySelectorAll('.tl-chip').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      TL_STATE[scope] = btn.dataset.tl;
+      if (scope === 'dieudo') { state.page = 1; renderBoard(); }
+      if (scope === 'gate') renderGateTable();
+      if (scope === 'tomay') renderTomayBoard();
+    });
+  });
+});
+$('ddFromDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('ddToDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('ddStationSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('btnDdClearDate')?.addEventListener('click', () => {
+  if ($('ddFromDate')) $('ddFromDate').value = '';
+  if ($('ddToDate')) $('ddToDate').value = '';
+  if ($('ddStationSel')) $('ddStationSel').value = 'TAT_CA';
+  TL_STATE.dieudo = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="dieudo"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  state.page = 1; renderBoard();
+});
+$('gateSearch')?.addEventListener('input', renderGateTable);
+$('gateDate')?.addEventListener('change', renderGateTable);
+$('btnGateClearTl')?.addEventListener('click', () => {
+  if ($('gateSearch')) $('gateSearch').value = '';
+  if ($('gateDate')) $('gateDate').value = '';
+  TL_STATE.gate = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="gate"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderGateTable();
+});
+$('tomaySearch')?.addEventListener('input', renderTomayBoard);
+$('tomayDate')?.addEventListener('change', renderTomayBoard);
+$('btnTomayClearTl')?.addEventListener('click', () => {
+  if ($('tomaySearch')) $('tomaySearch').value = '';
+  if ($('tomayDate')) $('tomayDate').value = '';
+  TL_STATE.tomay = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="tomay"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderTomayBoard();
+});
+$('evDateFilter')?.addEventListener('change', renderEventsTable);
+$('evSearch')?.addEventListener('input', renderEventsTable);
+
+applyRoleNavigation(); 
+$('btnVtRefresh')?.addEventListener('click', () => loadBoard(true));
+$('vtMachineSel')?.addEventListener('change', renderViecToiBoard);
+$('vtSearch')?.addEventListener('input', renderViecToiBoard);
+
+
+$('qcScopeSel')?.addEventListener('change', renderQcBoard);
+$('qcSearch')?.addEventListener('input', renderQcBoard);
+$('btnQcRefresh')?.addEventListener('click', () => loadBoard(true));
+
+
+$('btnQscanCopy')?.addEventListener('click', async () => {
+  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); } catch (_) {}
+  showToast(`Đã copy mã ${txt}`, 'ok');
+});
+$('btnQscanToPass')?.addEventListener('click', () => {
+  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
+  closeQuickScanModal();
+  switchView('quetpass');
+  if ($('passCode')) { $('passCode').value = txt; $('passCode').focus(); }
+});
+$('btnQscanConfirm')?.addEventListener('click', async () => {
+  const sel = $('qscanActionSel')?.value || 'AUTO';
+  const qty = Math.max(1, Number($('qscanQtyInp')?.value || 1));
+  if ($('passRepeatQty')) $('passRepeatQty').value = String(qty);
+  if ($('passStage')) $('passStage').value = sel;
+  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
+  await submitPass(code, false);
+  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã ghi nhận ${code} (x${qty}).`;
+  setTimeout(closeQuickScanModal, 500);
+});
+$('btnQscanErr')?.addEventListener('click', async () => {
+  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
+  await submitPass(code, true);
+  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã báo lỗi ${code}.`;
+  setTimeout(closeQuickScanModal, 500);
+});
+
+updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuth').textContent = 'Đăng nhập';
@@ -2158,14 +2270,7 @@ function renderBoard() {
   const as = getAssign();
   $('filterSummary').textContent = `${list.length} lô · Trang ${state.page}/${pages}`;
 
-  if (!slice.length) {
-    const msg = state.items.length
-      ? 'Không có lô phù hợp với bộ lọc hiện tại.'
-      : 'Chưa có dữ liệu hàng đợi (đang chờ API hoặc bấm <b>Làm mới</b> / <b>Hàng đợi</b>).';
-    $('boardArea').innerHTML = `<div style="color:var(--muted);padding:12px">${msg}</div>`;
-    $('boardPager').innerHTML='';
-    return;
-  }
+  if (!slice.length) { $('boardArea').innerHTML = '<div style="color:var(--muted);padding:8px">Không có lô phù hợp.</div>'; $('boardPager').innerHTML=''; return; }
 
   if (state.mode==='table') {
     const stationsNoQc = getAllStations().filter(s => s !== 'QC');
@@ -2415,13 +2520,13 @@ async function doLookup() {
   state.page = 1;
   renderBoard();
   if (!raw) {
-    $('lookupMeta') && ($('lookupMeta').textContent = 'Chưa tra mã';
+    $('lookupMeta').textContent = 'Chưa tra mã';
     $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.';
     return;
   }
   const seq = ++SCAN_SEQ, ord = normOrder(raw);
   const localHits = renderLocalLookupMatches(raw);
-  $('lookupMeta') && ($('lookupMeta').textContent = `${raw} · ${localHits.length} lô khớp (đang kiểm tra Sheet...)`;
+  $('lookupMeta').textContent = `${raw} · ${localHits.length} lô khớp (đang kiểm tra Sheet...)`;
   $('lookupResult').innerHTML = localHits.length
     ? localHits.map(b => renderLookupCard(b, ord)).join('')
     : `<div style="color:var(--muted)">Đang tra mã <b>${ord}</b> trên Sheet...</div>`;
@@ -2437,14 +2542,14 @@ async function doLookup() {
     bs.forEach(b => mergedMap.set(b.batch_id, b));
     localHits.forEach(b => { if (!mergedMap.has(b.batch_id)) mergedMap.set(b.batch_id, b); });
     const merged = Array.from(mergedMap.values());
-    $('lookupMeta') && ($('lookupMeta').textContent = `${ord} · ${merged.length} lô`;
+    $('lookupMeta').textContent = `${ord} · ${merged.length} lô`;
     $('lookupResult').innerHTML = merged.length
       ? merged.map(b => renderLookupCard(b, ord)).join('')
       : `Không tìm thấy lô cho mã <b>${ord}</b>.`;
     pushHist(ord, 'TRA_ĐƠN', 'ok');
   } catch (_) {
     if (seq !== SCAN_SEQ) return;
-    $('lookupMeta') && ($('lookupMeta').textContent = `${raw} · ${localHits.length} lô (local)`;
+    $('lookupMeta').textContent = `${raw} · ${localHits.length} lô (local)`;
   } finally {
     if (killer) clearTimeout(killer);
   }
@@ -2547,50 +2652,7 @@ async function undoLast() {
 }
 
 /* DXF + PNG PREVIEW */
-
-function toggleFilterDrawer(open) {
-  const el = $('filterDrawerBackdrop');
-  if (!el) return;
-  if (typeof open === 'boolean') el.classList.toggle('hide', !open);
-  else el.classList.toggle('hide');
-}
-$('btnOpenFilterDrawer')?.addEventListener('click', () => toggleFilterDrawer());
-
-(function initHoverZoom(){
-  const grid = $('nestGrid');
-  const stage = $('hoverZoomStage');
-  const cap = $('hoverZoomCaption');
-  const body = $('hoverZoomBody');
-  if (!grid || !stage || !cap || !body) return;
-  let hideTimer = null;
-
-  grid.addEventListener('mouseover', e => {
-    const tile = e.target.closest('.nest-tile');
-    if (!tile) return;
-    clearTimeout(hideTimer);
-    const name = tile.querySelector('div:nth-child(2)')?.textContent || 'File';
-    const img = tile.querySelector('.nest-thumb img');
-    const cv = tile.querySelector('.nest-thumb canvas');
-    if (!img && !cv) return;
-    cap.textContent = `🔍 ${name}`;
-    if (img) {
-      body.innerHTML = `<img src="${img.currentSrc || img.src}" alt="${name}" />`;
-    } else if (cv) {
-      const outCv = document.createElement('canvas');
-      outCv.width = 1280; outCv.height = 800;
-      outCv.getContext('2d').drawImage(cv, 0, 0, outCv.width, outCv.height);
-      body.innerHTML = '';
-      body.appendChild(outCv);
-    }
-    stage.classList.remove('hide');
-  });
-
-  grid.addEventListener('mouseleave', () => {
-    hideTimer = setTimeout(() => stage.classList.add('hide'), 140);
-  });
-})();
-
-function closeNest(){ $('nestModal').classList.add('hide'); $('hoverZoomStage')?.classList.add('hide'); }
+function closeNest(){ $('nestModal').classList.add('hide'); }
 function folderIdFromUrl(u){ const m = String(u||'').match(/\/folders\/([a-zA-Z0-9-_]+)/)||String(u||'').match(/[?&]id=([a-zA-Z0-9-_]+)/); return m?m[1]:''; }
 function fmtSize(n){ n=Number(n||0); if(!n) return '—'; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'; }
 
@@ -3220,31 +3282,31 @@ document.querySelectorAll('#stationChips button').forEach(b=>b.addEventListener(
 function syncModeButtons(){ document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active', x.dataset.mode===state.mode)); }
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{ state.mode=b.dataset.mode; state.page=1; syncModeButtons(); renderBoard(); }));
 document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{ $('orderInput').value=b.dataset.sample; doLookup(); }));
-$('btnLookup')?.addEventListener('click',doLookup);
-$('orderInput')?.addEventListener('keydown',e=>{ if(e.key==='Enter') doLookup(); });
-$('orderInput')?.addEventListener('input',e=>{
+$('btnLookup').addEventListener('click',doLookup);
+$('orderInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLookup(); });
+$('orderInput').addEventListener('input',e=>{
   const v = e.target.value.trim();
   state.q = v;
   state.page = 1;
   renderBoard();
-  if (!v) { $('lookupMeta') && ($('lookupMeta').textContent = 'Chưa tra mã'); if ($('lookupResult')) $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.'; return; }
+  if (!v) { $('lookupMeta').textContent = 'Chưa tra mã'; $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.'; return; }
   const hits = renderLocalLookupMatches(v);
-  $('lookupMeta') && ($('lookupMeta').textContent = `${v} · ${hits.length} lô khớp`);
-  if ($('lookupResult')) $('lookupResult').innerHTML = hits.length ? hits.map(b => renderLookupCard(b, normOrder(v))).join('') : 'Chưa thấy trong cache hiện tại (nhấn Tra cứu để kiểm tra Sheet).';
+  $('lookupMeta').textContent = `${v} · ${hits.length} lô khớp`;
+  $('lookupResult').innerHTML = hits.length ? hits.map(b => renderLookupCard(b, normOrder(v))).join('') : 'Chưa thấy trong cache hiện tại (nhấn Tra cứu để kiểm tra Sheet).';
 });
-$('btnQueue')?.addEventListener('click',()=>loadBoard(true));
-$('btnRefresh')?.addEventListener('click',()=>loadBoard(true));
-$('btnUndo')?.addEventListener('click',undoLast);
-$('btnRetry')?.addEventListener('click',retryOutbox);
-$('quickSearch')?.addEventListener('input',e=>{ state.q=e.target.value.trim(); state.page=1; renderBoard(); });
-$('sortSel')?.addEventListener('change',renderBoard);
-$('chkAging')?.addEventListener('change',e=>{ state.aging=e.target.checked; state.page=1; renderBoard(); });
-$('btnToggleAssign')?.addEventListener('click',()=>$('assignDrawer').classList.toggle('hide'));
-$('btnAddWorker')?.addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const e=getWorkers().filter(x=>!DEFAULT_WORKERS.includes(x)); if(!DEFAULT_WORKERS.includes(n)&&!e.includes(n)){e.push(n);localStorage.setItem(LS.workers,JSON.stringify(e));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
-$('btnClearWorker')?.addEventListener('click',()=>{ state.worker='TAT_CA'; $('workerFilterLabel').textContent='Người: Tất cả'; renderBoard(); renderWorkload(); });
-$('btnClearHist')?.addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS.hist); renderHist(); });
-$('btnLoginClose')?.addEventListener('click',()=>$('loginModal').classList.add('hide'));
-$('loginForm')?.addEventListener('submit',async e=>{
+$('btnQueue').addEventListener('click',()=>loadBoard(true));
+$('btnRefresh').addEventListener('click',()=>loadBoard(true));
+$('btnUndo').addEventListener('click',undoLast);
+$('btnRetry').addEventListener('click',retryOutbox);
+$('quickSearch').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.page=1; renderBoard(); });
+$('sortSel').addEventListener('change',renderBoard);
+$('chkAging').addEventListener('change',e=>{ state.aging=e.target.checked; state.page=1; renderBoard(); });
+$('btnToggleAssign').addEventListener('click',()=>$('assignDrawer').classList.toggle('hide'));
+$('btnAddWorker').addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const e=getWorkers().filter(x=>!DEFAULT_WORKERS.includes(x)); if(!DEFAULT_WORKERS.includes(n)&&!e.includes(n)){e.push(n);localStorage.setItem(LS.workers,JSON.stringify(e));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
+$('btnClearWorker').addEventListener('click',()=>{ state.worker='TAT_CA'; $('workerFilterLabel').textContent='Người: Tất cả'; renderBoard(); renderWorkload(); });
+$('btnClearHist').addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS.hist); renderHist(); });
+$('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('hide'));
+$('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const staff = $('lStaff').value, password = $('lPass').value, stage = $('lStage').value;
   const matchedStaff = (CATALOG.staffMeta || []).find(x => (x.ten || x['Họ và tên']) === staff);
@@ -3269,14 +3331,14 @@ $('loginForm')?.addEventListener('submit',async e=>{
   updateAuthUI(); updateGateBadge();
   $('loginModal').classList.add('hide');
 });
-$('btnAddRow')?.addEventListener('click',()=>addDesignRow());
-$('btnGenQr')?.addEventListener('click',renderQr);
-$('btnSyncQr')?.addEventListener('click',syncQr);
-$('qrSampleImg')?.addEventListener('change',e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{sampleImgUrl=r.result;renderQr();}; r.readAsDataURL(f); });
-$('nestFilter')?.addEventListener('input',renderNestGrid);
-$('nestExt')?.addEventListener('change',renderNestGrid);
-$('nestGuard')?.addEventListener('change',renderNestGrid);
-$('nestLocalFiles')?.addEventListener('change',async e=>{ const fs=Array.from(e.target.files||[]); if(!fs.length)return; const add=[]; for(const f of fs){ if(f.name.toLowerCase().endsWith('.dxf')) add.push({name:f.name,size:f.size,localText:await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}); else add.push({name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}); } NEST_FILES=[...add,...NEST_FILES]; renderNestGrid(); });
+$('btnAddRow').addEventListener('click',()=>addDesignRow());
+$('btnGenQr').addEventListener('click',renderQr);
+$('btnSyncQr').addEventListener('click',syncQr);
+$('qrSampleImg').addEventListener('change',e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{sampleImgUrl=r.result;renderQr();}; r.readAsDataURL(f); });
+$('nestFilter').addEventListener('input',renderNestGrid);
+$('nestExt').addEventListener('change',renderNestGrid);
+$('nestGuard').addEventListener('change',renderNestGrid);
+$('nestLocalFiles').addEventListener('change',async e=>{ const fs=Array.from(e.target.files||[]); if(!fs.length)return; const add=[]; for(const f of fs){ if(f.name.toLowerCase().endsWith('.dxf')) add.push({name:f.name,size:f.size,localText:await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}); else add.push({name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}); } NEST_FILES=[...add,...NEST_FILES]; renderNestGrid(); });
 
 $('btnScConfirm')?.addEventListener('click', async () => {
   if (!PENDING_SCAN) return;
@@ -3303,10 +3365,10 @@ $('camFacingSel')?.addEventListener('change', () => { if (camStream) startCam();
 $('passImgFile')?.addEventListener('change', e => { const f = e.target.files?.[0]; if (f) scanImageFile(f); e.target.value = ''; });
 $('tmQuickCode')?.addEventListener('keydown', e => { if (e.key === 'Enter') tomayQuickScan('CẮT_1', 'XONG_CẮT'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
-$('btnPassOk')?.addEventListener('click',()=>submitPass($('passCode').value,false));
-$('btnPassErr')?.addEventListener('click',()=>submitPass($('passCode').value,true));
-$('passCode')?.addEventListener('keydown',e=>{ if(e.key==='Enter') submitPass($('passCode').value,false); });
-$('btnPushBatch')?.addEventListener('click',async()=>{
+$('btnPassOk').addEventListener('click',()=>submitPass($('passCode').value,false));
+$('btnPassErr').addEventListener('click',()=>submitPass($('passCode').value,true));
+$('passCode').addEventListener('keydown',e=>{ if(e.key==='Enter') submitPass($('passCode').value,false); });
+$('btnPushBatch').addEventListener('click',async()=>{
   const rows=Array.from($('designRows').querySelectorAll('tr')).map(tr=>({material:tr.querySelector('.m-mat').value.trim(),qty_sheets:Number(tr.querySelector('.m-q').value||1),area_m2:Number(tr.querySelector('.m-area').value||0),cut_station:tr.querySelector('.m-st').value,need_print:!tr.querySelector('.m-hand').checked,hand_cut:tr.querySelector('.m-hand').checked,is_rework:tr.querySelector('.m-err').checked,note:tr.querySelector('.m-note').value.trim()})).filter(r=>r.material);
   const orders=$('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean);
   const tag=$('dTag').value.trim()||($('dCustomer').value.trim()||'GEN')+'-LO';
@@ -3459,78 +3521,5 @@ liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') l
 </div>
 
 <div id="toastBox" class="toast-box"></div>
-
-<div id="filterDrawerBackdrop" class="filter-drawer-backdrop hide" onclick="if(event.target===this)toggleFilterDrawer(false)">
-  <aside class="filter-drawer" onclick="event.stopPropagation()">
-    <div class="filter-drawer-hdr">
-      <div style="font-weight:900;font-size:13.5px">🎛 Bộ lọc &amp; Tra cứu đơn</div>
-      <button type="button" class="ghost sm" onclick="toggleFilterDrawer(false)">✕</button>
-    </div>
-    <div class="filter-drawer-body">
-      <div class="fd-sec">
-        <div class="fd-label">Tra cứu mã đơn</div>
-        <div style="display:flex;gap:6px">
-          <input id="orderInput" placeholder="Mã đơn (vd: 68115037PM-1)..." style="flex:1" />
-          <button id="btnLookup">Tra cứu</button>
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">
-          <button class="ghost sm" data-sample="68115037PM-1">68115037PM-1</button>
-          <button class="ghost sm" data-sample="4179606668">4179606668</button>
-          <button class="ghost sm" data-sample="E249791-01">E249791-01</button>
-        </div>
-        <div id="lookupMeta" style="font-size:11.5px;color:var(--muted)">Chưa tra mã</div>
-        <div id="lookupResult" style="font-size:12px;color:var(--muted)">Nhập mã đơn hoặc bấm mã mẫu.</div>
-      </div>
-
-      <div class="fd-sec">
-        <div class="fd-label">Sắp xếp · Phạm vi · Live</div>
-        <select id="sortSel">
-          <option value="priority">Ưu tiên: Lỗi → Tồn lâu</option>
-          <option value="area_desc">m² giảm dần</option>
-          <option value="customer">Khách A-Z</option>
-        </select>
-        <select id="scopeViewSel">
-          <option value="ALL">Mọi lô (Chung + Giao)</option>
-          <option value="COMMON">Lô chung (chưa giao riêng)</option>
-          <option value="MINE">Lô được giao cho tôi</option>
-        </select>
-        <select id="liveSel">
-          <option value="0">Live: Tắt</option>
-          <option value="15">Live: 15s</option>
-          <option value="30" selected>Live: 30s</option>
-          <option value="60">Live: 60s</option>
-        </select>
-      </div>
-
-      <div class="fd-sec">
-        <div class="fd-label">Timeline &amp; Ngày</div>
-        <div class="tl-strip" data-tl-scope="dieudo">
-          <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
-          <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
-          <button type="button" class="tl-chip" data-tl="YESTERDAY">Hôm qua</button>
-          <button type="button" class="tl-chip" data-tl="3D">3 ngày</button>
-          <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
-          <button type="button" class="tl-chip" data-tl="OVERDUE">Trễ hạn</button>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          <input type="date" id="ddFromDate" class="tl-date" style="flex:1" />
-          <span>→</span>
-          <input type="date" id="ddToDate" class="tl-date" style="flex:1" />
-        </div>
-        <select id="ddStationSel" class="tl-date">
-          <option value="TAT_CA">Mọi máy In/Cắt</option>
-        </select>
-        <button type="button" class="ghost sm" id="btnDdClearDate">Xóa ngày</button>
-        <span id="ddTimelineMeta" class="tl-meta"></span>
-      </div>
-    </div>
-  </aside>
-</div>
-
-<div id="hoverZoomStage" class="zoom-stage hide">
-  <div id="hoverZoomCaption" style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
-  <div id="hoverZoomBody"></div>
-</div>
-
 </body>
 </html>
