@@ -136,18 +136,6 @@
     .pass-banner.warn { border-color:#fde68a; background:#fffbeb; color:#92400e; }
     .pass-banner.err { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
 
-
-    .nest-modal { position:fixed; inset:0; background:rgba(15,23,42,.65); display:flex; align-items:center; justify-content:center; padding:12px; z-index:120; }
-    .nest-box { background:#fff; border-radius:12px; width:100%; max-width:980px; max-height:88dvh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.35); }
-    .nest-hdr { padding:10px 14px; background:#0f172a; color:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-    .nest-body { padding:12px 14px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
-    .nest-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:10px; }
-    .nest-card { border:1px solid var(--line); border-radius:9px; padding:8px; background:#f8fafc; display:flex; flex-direction:column; gap:6px; }
-    .nest-thumb { width:100%; height:118px; border-radius:6px; background:#fff; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
-    .nest-thumb img, .nest-thumb canvas { width:100%; height:100%; object-fit:contain; display:block; }
-    .nest-name { font-size:11.5px; font-weight:700; word-break:break-all; color:var(--txt); }
-    .nest-meta { font-size:10.5px; color:var(--muted); display:flex; justify-content:space-between; gap:4px; }
-
     .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:90; }
     .modal-box { background:#fff; border-radius:12px; width:100%; max-width:380px; padding:16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,.25); }
 
@@ -468,40 +456,6 @@
   </form>
 </div>
 
-
-<div id="nestPreviewModal" class="nest-modal hide" onclick="if(event.target===this)closeNestPreview()">
-  <div class="nest-box">
-    <div class="nest-hdr">
-      <div style="min-width:0">
-        <div id="nestTitle" style="font-size:13.5px;font-weight:800">Xem nhanh thư mục Nesting</div>
-        <div id="nestSub" style="font-size:11px;color:#cbd5e1">Ưu tiên PNG &amp; DXF · Tự chặn tải nặng tránh treo máy</div>
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <label class="chk-done" style="background:#1e293b;color:#fff;border-color:#475569;margin:0">
-          Soi DXF/PNG cục bộ <input type="file" accept=".dxf,.png,.jpg,.jpeg,.webp" multiple id="nestLocalFiles" style="display:none" />
-        </label>
-        <a id="nestOpenDriveBtn" href="#" target="_blank" rel="noopener" class="chip" style="background:#0284c7;color:#fff;border-color:#0284c7">Mở Drive</a>
-        <button type="button" class="sec" onclick="closeNestPreview()">✕</button>
-      </div>
-    </div>
-    <div class="nest-body">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <input id="nestFilterInput" placeholder="Lọc tên file (.png, .dxf, lô...)" style="flex:1;min-width:200px" />
-        <select id="nestExtFilter">
-          <option value="ALL">Tất cả (PNG + DXF)</option>
-          <option value="PNG">Chỉ PNG / Ảnh</option>
-          <option value="DXF">Chỉ DXF</option>
-        </select>
-        <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px">
-          <input type="checkbox" id="nestHeavyGuard" checked /> Chặn tải file &gt; 40MB
-        </label>
-      </div>
-      <div id="nestStatus" style="font-size:12px;color:var(--muted)">Đang chờ chọn thư mục...</div>
-      <div id="nestGrid" class="nest-grid"></div>
-    </div>
-  </div>
-</div>
-
 <script>
 const APP_VERSION = 'v4.25-tem-nth';
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
@@ -518,217 +472,6 @@ const undoStack = [];
 const LAST_SCAN_MAP = new Map();
 let SCAN_SEQ = 0, liveTimer = null, camStream = null, camRaf = null, sheetMapState = {};
 let AUTH = (()=>{ try{return JSON.parse(localStorage.getItem(LS_AUTH_KEY)||'null');}catch(_){return null;} })();
-
-const NEST_CACHE = new Map();
-let NEST_FILES = [];
-
-function extractDriveFolderId(url) {
-  const s = String(url || '');
-  const m = s.match(/\/folders\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  return m ? m[1] : '';
-}
-function fmtBytes(bytes) {
-  const n = Number(bytes || 0);
-  if (!n) return '—';
-  if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + ' MB';
-  return Math.round(n / 1024) + ' KB';
-}
-function closeNestPreview() {
-  $('nestPreviewModal').classList.add('hide');
-}
-function parseDxfSegments(text) {
-  const lines = String(text || '').split(/\r?\n/);
-  const segs = [];
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const pushPt = (x, y) => {
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-    if (x < minX) minX = x; if (y < minY) minY = y;
-    if (x > maxX) maxX = x; if (y > maxY) maxY = y;
-  };
-  let i = 0;
-  while (i < lines.length - 1 && segs.length < 4000) {
-    const code = lines[i].trim(), val = lines[i + 1].trim();
-    if (code === '0' && val === 'LINE') {
-      let x1=0,y1=0,x2=0,y2=0; i += 2;
-      while (i < lines.length - 1 && lines[i].trim() !== '0') {
-        const c = lines[i].trim(), v = parseFloat(lines[i+1]);
-        if (c==='10') x1=v; else if (c==='20') y1=v; else if (c==='11') x2=v; else if (c==='21') y2=v;
-        i += 2;
-      }
-      pushPt(x1,y1); pushPt(x2,y2); segs.push(['L',x1,y1,x2,y2]);
-      continue;
-    }
-    if (code === '0' && val === 'LWPOLYLINE') {
-      const pts = []; i += 2;
-      let curX = null;
-      while (i < lines.length - 1 && lines[i].trim() !== '0') {
-        const c = lines[i].trim(), v = parseFloat(lines[i+1]);
-        if (c==='10') curX = v;
-        else if (c==='20' && curX !== null) { pts.push([curX, v]); pushPt(curX, v); curX = null; }
-        i += 2;
-      }
-      for (let k = 1; k < pts.length; k++) segs.push(['L', pts[k-1][0], pts[k-1][1], pts[k][0], pts[k][1]]);
-      continue;
-    }
-    if (code === '0' && val === 'CIRCLE') {
-      let cx=0,cy=0,r=0; i += 2;
-      while (i < lines.length - 1 && lines[i].trim() !== '0') {
-        const c = lines[i].trim(), v = parseFloat(lines[i+1]);
-        if (c==='10') cx=v; else if (c==='20') cy=v; else if (c==='40') r=v;
-        i += 2;
-      }
-      if (r > 0) { pushPt(cx-r,cy-r); pushPt(cx+r,cy+r); segs.push(['C',cx,cy,r]); }
-      continue;
-    }
-    i += 2;
-  }
-  return { segs, minX, minY, maxX, maxY };
-}
-function drawDxfToCanvas(canvas, dxfText) {
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width = 320, h = canvas.height = 200;
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-  const { segs, minX, minY, maxX, maxY } = parseDxfSegments(dxfText);
-  if (!segs.length || !Number.isFinite(minX)) {
-    ctx.fillStyle = '#64748b'; ctx.font = '12px sans-serif';
-    ctx.fillText('DXF nhị phân / không có vector đọc nhanh', 14, 100);
-    return;
-  }
-  const spanX = Math.max(1e-6, maxX - minX), spanY = Math.max(1e-6, maxY - minY);
-  const pad = 16, scale = Math.min((w - pad*2)/spanX, (h - pad*2)/spanY);
-  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
-  for (const s of segs) {
-    ctx.beginPath();
-    if (s[0] === 'L') {
-      const [,x1,y1,x2,y2] = s;
-      ctx.moveTo(pad + (x1-minX)*scale, h - pad - (y1-minY)*scale);
-      ctx.lineTo(pad + (x2-minX)*scale, h - pad - (y2-minY)*scale);
-    } else if (s[0] === 'C') {
-      const [,cx,cy,r] = s;
-      ctx.arc(pad + (cx-minX)*scale, h - pad - (cy-minY)*scale, Math.max(1, r*scale), 0, Math.PI*2);
-    }
-    ctx.stroke();
-  }
-}
-function fetchDxfPreviewAsync(f, idx) {
-  if (!f || !f.id || f._loadingDxf || f.localText || f.previewDataUrl) return;
-  const size = Number(f.size || 0);
-  if (size > 25 * 1024 * 1024) {
-    f._dxfMsg = 'DXF > 25MB (chặn tải)';
-    return;
-  }
-  f._loadingDxf = true;
-  const url = `${API_URL}?op=dxf_preview&file_id=${encodeURIComponent(f.id)}&max_bytes=1200000`;
-  fetch(url, { cache: 'no-store' })
-    .then(r => r.json())
-    .then(data => {
-      f._loadingDxf = false;
-      if (data && data.ok && data.dxf_text) {
-        f.localText = data.dxf_text;
-        const cv = document.getElementById('dxfCanvas_' + idx);
-        if (cv) drawDxfToCanvas(cv, f.localText);
-      } else {
-        f._dxfMsg = (data && data.loi) || 'Không đọc được DXF từ Drive';
-        const cv = document.getElementById('dxfCanvas_' + idx);
-        if (cv) {
-          const ctx = cv.getContext('2d');
-          ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, cv.width, cv.height);
-          ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
-          ctx.fillText(f._dxfMsg, 10, 95);
-        }
-      }
-    })
-    .catch(() => {
-      f._loadingDxf = false;
-      f._dxfMsg = 'Lỗi tải DXF';
-    });
-}
-
-function renderNestGrid() {
-  const q = ($('nestFilterInput').value || '').trim().toLowerCase();
-  const ext = $('nestExtFilter').value;
-  const guardHeavy = $('nestHeavyGuard').checked;
-  const filtered = NEST_FILES.filter(f => {
-    const name = String(f.name || '').toLowerCase();
-    const isDxf = name.endsWith('.dxf');
-    const isImg = /\.(png|jpe?g|webp|gif)$/.test(name);
-    if (ext === 'PNG' && !isImg) return false;
-    if (ext === 'DXF' && !isDxf) return false;
-    if (q && !name.includes(q)) return false;
-    return true;
-  });
-  $('nestGrid').innerHTML = filtered.map((f, idx) => {
-    const name = f.name || 'file';
-    const lower = name.toLowerCase();
-    const size = Number(f.size || 0);
-    const isHeavy = guardHeavy && size > 40 * 1024 * 1024;
-    const isDxf = lower.endsWith('.dxf');
-    let thumbHtml = '<span style="font-size:11px;color:#64748b">File nặng · mở Drive</span>';
-    if (f.localDataUrl && !isDxf) {
-      thumbHtml = `<img src="${f.localDataUrl}" alt="${name}" loading="lazy" />`;
-    } else if (f.id && !isDxf && !isHeavy) {
-      thumbHtml = `<img src="https://lh3.googleusercontent.com/d/${f.id}=s400" alt="${name}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'PNG/Drive',style:'font-size:11px;color:#64748b'}))" />`;
-    } else if (isDxf) {
-      thumbHtml = `<canvas id="dxfCanvas_${idx}" width="320" height="200"></canvas>`;
-    }
-    return `
-      <div class="nest-card">
-        <div class="nest-thumb">${thumbHtml}</div>
-        <div class="nest-name">${name}</div>
-        <div class="nest-meta"><span>${isDxf?'DXF':'PNG'}</span><span>${fmtBytes(size)}</span></div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap">
-          ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener" class="chip" style="padding:2px 7px">Mở</a>` : ''}
-          ${isDxf ? `<span class="chip" style="padding:2px 7px" onclick="fetchDxfPreviewAsync(NEST_FILES[${idx}],${idx})">Soi DXF</span>` : ''}
-        </div>
-      </div>`;
-  }).join('') || '<div style="font-size:12px;color:var(--muted)">Chưa có file PNG/DXF trong danh sách. Dùng nút "Soi DXF/PNG cục bộ" hoặc cấu hình endpoint folder_files trên Apps Script.</div>';
-
-  filtered.forEach((f, idx) => {
-    if (String(f.name||'').toLowerCase().endsWith('.dxf')) {
-      const cv = document.getElementById('dxfCanvas_' + idx);
-      if (f.localText && cv) {
-        drawDxfToCanvas(cv, f.localText);
-      } else if (cv) {
-        const ctx = cv.getContext('2d');
-        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
-        ctx.fillText(f._dxfMsg || 'Đang soi DXF...', 12, 100);
-        fetchDxfPreviewAsync(f, idx);
-      }
-    }
-  });
-}
-async function openNestPreview(driveUrl, batchId) {
-  const url = decodeURIComponent(driveUrl || '');
-  $('nestPreviewModal').classList.remove('hide');
-  $('nestTitle').textContent = `Xem nhanh Nesting · ${batchId || 'Thư mục'}`;
-  $('nestSub').textContent = 'Ưu tiên PNG & DXF · Tự chặn tải nặng tránh treo máy';
-  $('nestOpenDriveBtn').href = url || '#';
-  const folderId = extractDriveFolderId(url);
-  if (NEST_CACHE.has(folderId || url)) {
-    NEST_FILES = NEST_CACHE.get(folderId || url);
-    $('nestStatus').textContent = `Đã tải ${NEST_FILES.length} file (cache).`;
-    renderNestGrid();
-    return;
-  }
-  NEST_FILES = [];
-  $('nestStatus').textContent = 'Đang kiểm tra danh sách file trong thư mục...';
-  renderNestGrid();
-  if (!folderId) { $('nestStatus').textContent = 'Không tách được ID thư mục Drive.'; return; }
-  try {
-    const res = await fetch(`${API_URL}?op=folder_files&folder_id=${encodeURIComponent(folderId)}&limit=60`, { cache:'no-store' });
-    const data = await res.json();
-    if (data && Array.isArray(data.files)) {
-      NEST_FILES = data.files.filter(f => /\.(png|jpe?g|webp|dxf)$/i.test(String(f.name || '')));
-      NEST_CACHE.set(folderId, NEST_FILES);
-      $('nestStatus').textContent = `Tìm thấy ${NEST_FILES.length} file PNG/DXF.`;
-      renderNestGrid();
-      return;
-    }
-  } catch (_) {}
-  $('nestStatus').textContent = 'Backend chưa bật op=folder_files (hoặc thư mục riêng tư). Bấm "Soi DXF/PNG cục bộ" để xem trực tiếp trên máy.';
-}
-
 const $ = id => document.getElementById(id);
 
 let state = { items:[], stageFilter:'TAT_CA', customerFilter:'TAT_CA', stationFilter:'TAT_CA', workerFilter:'TAT_CA', agingOnly:false, q:'', viewMode:'overview', page:1, pageSize:20, expandedBatches:new Set() };
@@ -756,30 +499,7 @@ function updateAuthUI() {
     $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage}`;
     $('btnAuthAction').textContent = 'Đăng xuất';
     $('btnAuthAction').className = 'sec';
-    $('btnAuthAction').onclick = () => { AUTH = null; localStorage.removeItem(LS_AUTH_KEY); 
-$('nestFilterInput').addEventListener('input', renderNestGrid);
-$('nestExtFilter').addEventListener('change', renderNestGrid);
-$('nestHeavyGuard').addEventListener('change', renderNestGrid);
-$('nestLocalFiles').addEventListener('change', async e => {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) return;
-  const added = [];
-  for (const f of files) {
-    const lower = f.name.toLowerCase();
-    if (lower.endsWith('.dxf')) {
-      const sampleText = f.size > 25 * 1024 * 1024 ? await f.slice(0, 2 * 1024 * 1024).text() : await f.text();
-      added.push({ name: f.name, size: f.size, localText: sampleText, url: '' });
-    } else {
-      const dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
-      added.push({ name: f.name, size: f.size, localDataUrl: dataUrl, url: '' });
-    }
-  }
-  NEST_FILES = [...added, ...NEST_FILES];
-  $('nestStatus').textContent = `Đã nạp ${added.length} file cục bộ (đọc mẫu đầu nếu DXF > 25MB).`;
-  renderNestGrid();
-});
-
-updateAuthUI(); };
+    $('btnAuthAction').onclick = () => { AUTH = null; localStorage.removeItem(LS_AUTH_KEY); updateAuthUI(); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuthAction').textContent = 'Đăng nhập';
@@ -921,9 +641,7 @@ function getFilteredItems(){
 
 function renderBatchItem(b, orderNorm=''){
   const st = normStatus(b.status), hot = b.aging_h>=24 && st!=='ĐÃ_CẮT_XONG', own = getAssignments()[b.batch_id];
-  const link = b.drive_folder_url
-    ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive</a><button type="button" class="sec" style="padding:2px 7px;font-size:11px" data-drive="${encodeURIComponent(b.drive_folder_url)}" data-batch="${String(b.batch_id||'').replace(/"/g,'&quot;')}" onclick="openNestPreview(decodeURIComponent(this.dataset.drive),this.dataset.batch)">Xem nhanh</button></div>`
-    : `<span style="font-size:11.5px;color:var(--muted)">Chưa có link</span>`;
+  const link = b.drive_folder_url ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive</a>` : `<span style="font-size:11.5px;color:var(--muted)">Chưa có link</span>`;
   return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · In: ${b.need_print?'CÓ':'KHÔNG'}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
 }
 
