@@ -737,7 +737,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.2-MES</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.3-HARDENED</span></div>
       </div>
     </div>
 
@@ -1498,7 +1498,7 @@ function renderEventsTable() {
 const LEADER_ROLES = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
 function isLeaderOrMgmt() {
   const name = String(AUTH?.staff || '').trim().toLowerCase();
-  if (!name) return true; // chưa đăng nhập: cho xem tổng quan
+  if (!name) return false; // bắt buộc đăng nhập để mở đầy đủ điều hành
   const allowed = (CATALOG.config?.gate_approvers && CATALOG.config.gate_approvers.length)
     ? CATALOG.config.gate_approvers.map(x => String(x).toLowerCase())
     : LEADER_ROLES.map(x => x.toLowerCase());
@@ -2630,8 +2630,22 @@ function updateOutboxBtn(q) {
   const btn = $('btnRetry'); btn.disabled = !q.length; btn.textContent = `Gửi lại (${q.length})`;
 }
 async function postJson(payload) {
-  try { await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}); }
-  catch(_){ const q = getOutbox(); q.push(payload); localStorage.setItem(LS.outbox,JSON.stringify(q)); updateOutboxBtn(q); }
+  const reqPayload = Object.assign({ request_id: 'REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2,6) }, payload);
+  try {
+    const r = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(reqPayload)});
+    const txt = await r.text();
+    let d = null;
+    try { d = JSON.parse(txt); } catch(_){}
+    if (d && d.ok === false) {
+      showToast('BE từ chối: ' + (d.loi || d.error || 'KHONG_HOP_LE'), 'err');
+      return { ok:false, data:d };
+    }
+    return { ok:true, data:d };
+  } catch(_) {
+    const q = getOutbox(); q.push(reqPayload); localStorage.setItem(LS.outbox,JSON.stringify(q)); updateOutboxBtn(q);
+    showToast('Đã lưu vào hàng đợi gửi lại (Outbox)', 'warn');
+    return { ok:false, queued:true };
+  }
 }
 async function retryOutbox() {
   const q = getOutbox(); if(!q.length) return;
@@ -2750,45 +2764,7 @@ async function loadBoard(force=false) {
     try {
       const r = await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA`, { cache: 'no-store', signal: ctrl?.signal });
       const d = await r.json();
-      state.items = enrich(d.items||[]);
-
-      // Tự gán trạm còn thiếu ở client trước, chỉ đẩy những lô THỰC SỰ đổi sau 2.5s
-      const as = getAssign();
-      const printers = getPrinters();
-      const cutters = getCutters().filter(s => s !== 'CẮT_TAY');
-      const dirtyUpdates = [];
-      const sorted = state.items.filter(b => b.status !== 'ĐÃ_CẮT_XONG').slice()
-        .sort((a,b) => (a.status==='LỖI_TÁI_NESTING'?0:1)-(b.status==='LỖI_TÁI_NESTING'?0:1) || b.area_num - a.area_num);
-      for (const b of sorted) {
-        let did = false;
-        if (b.need_print && !b.print_station && printers.length) {
-          b.print_station = pickLeastLoaded(printers, 'print_station', state.items);
-          did = true;
-        }
-        if (!b.cut_station && cutters.length) {
-          b.cut_station = pickLeastLoaded(cutters, 'cut_station', state.items);
-          did = true;
-        }
-        if (did) {
-          const prev = as[b.batch_id] || {};
-          as[b.batch_id] = { ...prev, print_station: b.print_station || prev.print_station || '', cut_station: b.cut_station || prev.cut_station || '', at: prev.at || Date.now() };
-          dirtyUpdates.push({
-            batch_id: b.batch_id,
-            print_station: b.print_station || '',
-            cut_station: b.cut_station || '',
-            worker: b.assigned_worker || as[b.batch_id]?.worker || ''
-          });
-        }
-      }
-      if (dirtyUpdates.length) {
-        saveAssign(as);
-        setTimeout(() => {
-          postJson({
-            op: 'giao_viec_hang_loat',
-            request_id: 'AUTO_LOAD_' + Date.now(),
-            actor: actor(),
-            updates: dirtyUpdates.slice(0, 25)
-          });
+      state.items = enrich(d.items||[]););
         }, 2500);
       }
 
@@ -3151,17 +3127,7 @@ async function openNestPreview(driveUrl, batchId) {
     .catch(() => {})
     .finally(() => { if (timer) clearTimeout(timer); });
 
-  // Fallback trực quan: nhúng khung Drive Folder (khi thư mục chia sẻ quyền xem) + giữ nút Soi file máy
-  $('nestStatus').innerHTML = `Backend chưa trả danh sách JSON cho thư mục <code>${fid}</code>. Đang mở khung Drive nhúng bên dưới (hoặc bấm <b>Soi file máy</b>).`;
-  $('nestGrid').innerHTML = `
-    <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">
-      <iframe src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(fid)}#grid"
-        style="width:100%;height:70dvh;min-height:520px;border:1px solid var(--line2);border-radius:0px;background:#fff"
-        loading="lazy"></iframe>
-      <div style="font-size:11.5px;color:var(--muted)">
-        Nếu khung Drive trắng do quyền riêng tư/đăng nhập, bấm <b>Mở Drive</b> ở góc trên hoặc <b>Soi file máy</b> để xem DXF/PNG offline.
-      </div>
-    </div>`;
+
 }
 
 /* TEM & ĐỒNG BỘ */
@@ -3609,7 +3575,7 @@ function addDesignRow(p={}){
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
   if(v!=='quetpass') stopCam(); ['controltower','dieudo','dieuphoi','tomay','viectoi','qc','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  if(v==='controltower') renderControlTower(); if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ EVENTS_CACHE = d.nhat_ky || []; renderEventsTable(); });
+  if(v==='controltower') renderControlTower(); if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{ EVENTS_CACHE = Array.isArray(d?.nhat_ky) ? d.nhat_ky : []; renderEventsTable(); }).catch(err=>{ EVENTS_CACHE = []; renderEventsTable(); showToast('Không tải được nhật ký: '+(err?.message||'lỗi mạng'),'warn'); });
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
@@ -3638,7 +3604,7 @@ $('quickSearch').addEventListener('input',e=>{ state.q=e.target.value.trim(); st
 $('sortSel').addEventListener('change',renderBoard);
 $('chkAging').addEventListener('change',e=>{ state.aging=e.target.checked; state.page=1; renderBoard(); });
 $('btnToggleAssign').addEventListener('click',()=>$('assignDrawer').classList.toggle('hide'));
-$('btnAddWorker').addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const e=getWorkers().filter(x=>!DEFAULT_WORKERS.includes(x)); if(!DEFAULT_WORKERS.includes(n)&&!e.includes(n)){e.push(n);localStorage.setItem(LS.workers,JSON.stringify(e));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
+$('btnAddWorker').addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const base=getWorkers(); const extra=(()=>{ try{return JSON.parse(localStorage.getItem(LS.workers)||'[]');}catch(_){return [];} })(); if(!base.includes(n)&&!extra.includes(n)){extra.push(n);localStorage.setItem(LS.workers,JSON.stringify(extra)); CATALOG.workers=Array.from(new Set([...base,...extra]));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
 $('btnClearWorker').addEventListener('click',()=>{ state.worker='TAT_CA'; $('workerFilterLabel').textContent='Người: Tất cả'; renderBoard(); renderWorkload(); });
 $('btnClearHist').addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS.hist); renderHist(); });
 $('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('hide'));
