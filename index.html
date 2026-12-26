@@ -52,6 +52,9 @@
     .dot-ok { background:var(--ok); } .dot-err { background:var(--err); } .dot-warn { background:var(--warn); }
 
     .workspace { padding:12px 14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .view-panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
+    .view-panel.hide, .hide { display:none !important; }
+
     .top-toolbar { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
     .top-toolbar .summary { font-size:12px; color:var(--muted); margin-left:auto; }
 
@@ -118,7 +121,6 @@
     td input, td select { width:100%; padding:4px 6px; font-size:12px; }
     pre { margin:0; font-size:10.5px; white-space:pre-wrap; word-break:break-word; max-height:92px; overflow:auto; color:#334155; }
     a { color:var(--brand); font-weight:600; text-decoration:none; }
-    .hide { display:none; }
 
     @media (max-width:960px) {
       .app { grid-template-columns:1fr; }
@@ -134,7 +136,7 @@
 </head>
 <body>
 <div class="app">
-  <!-- CỘT TRÁI (1/5): CHỈ CHỌN MODULE, CA, LỊCH SỬ -->
+  <!-- CỘT TRÁI (1/5) -->
   <aside class="sidebar">
     <div class="brand-box">
       <div class="brand-logo">NTH</div>
@@ -176,11 +178,11 @@
     <div class="card" style="padding:6px 7px"><pre id="logBox"></pre></div>
   </aside>
 
-  <!-- CỘT PHẢI (5/5): CHỈ HIỆN NỘI DUNG CỦA MODULE ĐANG CHỌN -->
+  <!-- CỘT PHẢI (5/5) -->
   <main class="workspace" id="workspace">
 
     <!-- MODULE 1: ĐIỀU ĐỘ & TRA CỨU -->
-    <section id="view-dieudo" style="display:flex;flex-direction:column;gap:10px">
+    <section id="view-dieudo" class="view-panel">
       <div class="top-toolbar">
         <input id="orderInput" placeholder="Nhập / bắn mã đơn (vd: 68115037PM-1)..." style="min-width:220px;flex:1" />
         <button id="btnLookup">Tra cứu</button>
@@ -266,7 +268,7 @@
     </section>
 
     <!-- MODULE 2: ĐẨY LÔ & TẠO QR TẤM -->
-    <section id="view-daylo" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <section id="view-daylo" class="view-panel hide">
       <div class="card">
         <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN)</h2></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
@@ -316,7 +318,7 @@
     </section>
 
     <!-- MODULE 3: QUÉT QR GHI NHẬN PASS CÔNG ĐOẠN -->
-    <section id="view-quetpass" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <section id="view-quetpass" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
           <h2>Quét QR ghi nhận PASS công đoạn</h2>
@@ -339,8 +341,8 @@
                 Quét ảnh <input type="file" accept="image/*" id="passImgFile" style="display:none" />
               </label>
             </div>
-            <div style="display:flex;gap:6px">
-              <input id="passCodeInput" class="scan-input" placeholder="Bắn / nhập mã NTH-...-T01 hoặc mã lô/đơn..." />
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <input id="passCodeInput" class="scan-input" style="flex:1;min-width:180px" placeholder="Bắn / nhập mã NTH-...-T01 hoặc mã lô/đơn..." />
               <button class="ok" id="btnPassSubmit">Ghi PASS</button>
               <button class="err" id="btnPassErr">Báo lỗi</button>
             </div>
@@ -364,7 +366,7 @@
     </section>
 
     <!-- MODULE 4: NHẬT KÝ QUÉT -->
-    <section id="view-nhatky" class="hide">
+    <section id="view-nhatky" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
           <h2>Nhật ký quét trực tiếp (NHẬT_KÝ_QUÉT)</h2>
@@ -386,12 +388,12 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
-const LS_KEY = 'nth_vi_board_v2';
-const LS_ASSIGN_KEY = 'nth_vi_assign_v2';
-const LS_WORKERS_KEY = 'nth_vi_workers_v2';
-const LS_HIST_KEY = 'nth_vi_hist_v2';
-const LS_SHEET_KEY = 'nth_vi_sheets_v2';
-const LS_OUTBOX_KEY = 'nth_vi_outbox_v2';
+const LS_KEY = 'nth_vi_board_v3';
+const LS_ASSIGN_KEY = 'nth_vi_assign_v3';
+const LS_WORKERS_KEY = 'nth_vi_workers_v3';
+const LS_HIST_KEY = 'nth_vi_hist_v3';
+const LS_SHEET_KEY = 'nth_vi_sheets_v3';
+const LS_OUTBOX_KEY = 'nth_vi_outbox_v3';
 const DEFAULT_WORKERS = ['Mạnh', 'Bình', 'Thu', 'Thợ In 1', 'Thợ Cắt 1', 'QC'];
 const inflight = new Set();
 const undoStack = [];
@@ -440,11 +442,13 @@ function renderHistory(){
   $('historyList').innerHTML = list.map(h => `<div class="h-item" onclick="quickLookup('${(h.code||'').replace(/'/g,"\\'")}')"><span><i class="dot dot-${h.level}"></i><b>${h.code}</b> · ${h.action}</span><span style="color:var(--muted);font-size:10.5px">${h.t}</span></div>`).join('');
 }
 
-/* CÔ LẬP MÀN HÌNH 1-1 THEO MODULE BÊN TRÁI */
 function switchView(view){
   document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x.dataset.view === view));
-  ['dieudo', 'daylo', 'quetpass', 'nhatky'].forEach(v => $('view-' + v).classList.toggle('hide', v !== view));
+  ['dieudo', 'daylo', 'quetpass', 'nhatky'].forEach(v => {
+    $('view-' + v).classList.toggle('hide', v !== view);
+  });
   if (view !== 'quetpass') stopPassCam();
+  if (view === 'quetpass') setTimeout(() => $('passCodeInput')?.focus(), 50);
   if (view === 'nhatky') loadEventsLog();
 }
 function quickLookup(code){
@@ -552,7 +556,7 @@ function getFilteredItems(){
 function renderBatchItem(b, orderNorm=''){
   const st = normStatus(b.status), hot = b.aging_h>=24 && st!=='ĐÃ_CẮT_XONG', own = getAssignments()[b.batch_id];
   const link = b.drive_folder_url ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive</a>` : `<span style="font-size:11.5px;color:var(--muted)">Chưa có link</span>`;
-  return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · In: ${b.need_print?'CÓ':'KHÔNG'}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)},'${b.cut_station||'CẮT_1'}')">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
+  return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · In: ${b.need_print?'CÓ':'KHÔNG'}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
 }
 
 function renderBoard(){
@@ -643,7 +647,6 @@ async function doLookup(){
   pushHistory(ord,'TRA_ĐƠN','ok');
 }
 
-/* QUÉT QR GHI NHẬN PASS CÔNG ĐOẠN */
 function parseQrCode(raw){
   const code = String(raw||'').trim().toUpperCase();
   const isSheet = code.startsWith('NTH-') || code.startsWith('NTHS-');
@@ -748,7 +751,6 @@ async function scanPassImage(file){
   await submitQrPass(String(codes[0].rawValue||'').trim().toUpperCase(), false);
 }
 
-/* QR TẤM TRONG ĐẨY LÔ */
 function makeSheetCode(batchId, idx, rework){
   const clean = String(batchId||'LO').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'');
   const num = String(idx).padStart(2,'0');
