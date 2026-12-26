@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ, Đẩy Lô & Quét PASS</title>
+  <title>NTH - Nền Tảng Quét Công Đoạn, Điều Độ & Đẩy Lô</title>
   <style>
     :root {
       --bg:#eef2f7; --panel:#ffffff; --panel2:#f8fafc; --line:#cbd5e1;
@@ -31,8 +31,7 @@
     .nav-btn.active { background:var(--brand); border-color:var(--brand); color:#fff; }
 
     .actor-box { border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; padding:7px; display:flex; flex-direction:column; gap:5px; }
-    .actor-row { display:flex; gap:4px; flex-wrap:wrap; }
-    .actor-row input { flex:1 1 90px; min-width:0; }
+    .actor-row { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
 
     input, select, textarea, button { padding:6px 8px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--txt); font-size:12px; max-width:100%; }
     textarea { width:100%; min-height:76px; resize:vertical; }
@@ -40,6 +39,7 @@
     button.sec { background:#fff; color:var(--txt); border-color:var(--line); }
     button.ok { background:var(--ok); border-color:var(--ok); }
     button.err { background:var(--err); border-color:var(--err); }
+    button.warn { background:var(--warn); border-color:var(--warn); }
     button:disabled { opacity:.5; cursor:not-allowed; }
 
     .status-line { display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap; font-size:11px; color:var(--muted); }
@@ -59,13 +59,11 @@
     .top-toolbar .summary { font-size:12px; color:var(--muted); margin-left:auto; }
 
     .kpi-strip { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
-    .workspace.w-compact .kpi-strip { grid-template-columns:repeat(3, minmax(0,1fr)); }
-    .workspace.w-narrow .kpi-strip { grid-template-columns:repeat(2, minmax(0,1fr)); }
     .kpi { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:8px 10px; cursor:pointer; min-width:0; }
     .kpi.active { border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand); background:#eff6ff; }
     .kpi .t { font-size:11px; color:var(--muted); font-weight:700; }
     .kpi .v { font-size:19px; font-weight:800; }
-    .kpi .s { font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .kpi .s { font-size:11px; color:var(--muted); }
 
     .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px 13px; min-width:0; }
     .card-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
@@ -76,7 +74,6 @@
     .chip.active { background:var(--brand); color:#fff; border-color:var(--brand); }
 
     .grid-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(172px,1fr)); gap:7px; }
-    .workspace.w-narrow .grid-cards { grid-template-columns:repeat(2, minmax(0,1fr)); }
     .mini-box { border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:var(--panel2); cursor:pointer; min-width:0; }
     .mini-box.active { border-color:var(--brand); background:#eff6ff; }
     .meter { height:5px; border-radius:999px; background:#e2e8f0; overflow:hidden; margin-top:5px; display:flex; }
@@ -112,9 +109,13 @@
     .pass-hero { display:grid; grid-template-columns:minmax(260px, 1fr) minmax(260px, 1fr); gap:10px; }
     @media (max-width:780px) { .pass-hero { grid-template-columns:1fr; } }
     .pass-banner { padding:10px 12px; border-radius:8px; border:1px solid #bbf7d0; background:#f0fdf4; color:#166534; font-weight:700; font-size:13px; }
+    .pass-banner.warn { border-color:#fde68a; background:#fffbeb; color:#92400e; }
     .pass-banner.err { border-color:#fecaca; background:#fef2f2; color:#991b1b; }
 
-    .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:8px; }
+    .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:90; }
+    .modal-box { background:#fff; border-radius:12px; width:100%; max-width:380px; padding:16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,.25); }
+
+    .table-wrap { overflow-x:auto; margin-bottom:8px; }
     table { width:100%; min-width:740px; border-collapse:collapse; font-size:12px; }
     th, td { border:1px solid var(--line); padding:5px; text-align:left; }
     th { background:#f1f5f9; }
@@ -130,7 +131,6 @@
       .top-toolbar .summary { margin-left:0; width:100%; }
       .batch-item { grid-template-columns:1fr; }
     }
-    @media (max-width:520px) { .grid-cards { grid-template-columns:1fr; } }
     @media print { .sidebar, .top-toolbar, .kpi-strip, .no-print { display:none !important; } body { background:#fff; } .workspace { padding:0; } .card { border:0; } }
   </style>
 </head>
@@ -142,7 +142,7 @@
       <div class="brand-logo">NTH</div>
       <div>
         <h1>NTH - ĐIỀU ĐỘ</h1>
-        <div class="sub">1:5 · Cô lập module · Tiếng Việt</div>
+        <div class="sub">1:5 · Cơ chế v4.24 · Tiếng Việt</div>
       </div>
     </div>
 
@@ -154,10 +154,13 @@
     </div>
 
     <div class="actor-box">
-      <div style="font-size:11px;font-weight:700;color:#166534">Người thao tác / Ca</div>
+      <div style="font-size:11px;font-weight:700;color:#166534">Phiên nhân sự & công đoạn</div>
       <div class="actor-row">
-        <input id="actorInput" placeholder="Bình / Mạnh / QC" />
-        <button class="sec" id="btnUndoLast" disabled>Hoàn tác</button>
+        <span id="authLabel" style="font-size:11.5px;font-weight:700;flex:1">Chưa đăng nhập</span>
+        <button class="warn" id="btnAuthAction" style="padding:4px 8px;font-size:11px">Đăng nhập</button>
+      </div>
+      <div class="actor-row">
+        <button class="sec" id="btnUndoLast" disabled style="flex:1">Hoàn tác</button>
       </div>
     </div>
 
@@ -221,9 +224,7 @@
           </div>
         </div>
         <div id="lookupMeta" style="font-size:12px;color:var(--muted);margin-bottom:6px">Chưa tra mã nào</div>
-        <div id="lookupResult">
-          <div class="empty-hero"><div>Nhập hoặc bắn mã đơn để xem lô & thao tác nhanh.</div></div>
-        </div>
+        <div id="lookupResult"><div class="empty-hero"><div>Nhập hoặc bắn mã đơn để xem lô & thao tác nhanh.</div></div></div>
       </div>
 
       <div class="card">
@@ -267,15 +268,15 @@
       </div>
     </section>
 
-    <!-- MODULE 2: ĐẨY LÔ & TẠO QR TẤM -->
+    <!-- MODULE 2: ĐẨY LÔ & QR TẤM -->
     <section id="view-daylo" class="view-panel hide">
       <div class="card">
         <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN)</h2></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          <input id="dCustomer" value="GEN" placeholder="Khách hàng" style="width:110px;flex:0 1 110px" />
-          <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px;flex:0 1 140px" />
-          <input id="dTag" placeholder="Tên lô / Nhãn thiết kế (vd: GEN 26-12 B2)" style="min-width:190px;flex:1 1 200px" />
-          <input id="dDrive" placeholder="Link thư mục Drive file nesting" style="min-width:220px;flex:2 1 260px" />
+          <input id="dCustomer" value="GEN" placeholder="Khách hàng" style="width:110px" />
+          <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
+          <input id="dTag" placeholder="Tên lô / Nhãn thiết kế (vd: GEN 26-12 B2)" style="min-width:190px;flex:1" />
+          <input id="dDrive" placeholder="Link thư mục Drive file nesting" style="min-width:220px;flex:2" />
         </div>
         <div class="table-wrap">
           <table>
@@ -295,9 +296,7 @@
         </div>
         <textarea id="dOrders" placeholder="#68115037PM-1
 #68115037PM-2"></textarea>
-        <div class="actions">
-          <button class="ok" id="btnPushBatch">Đẩy lô & Sinh QR tấm</button>
-        </div>
+        <div class="actions"><button class="ok" id="btnPushBatch">Đẩy lô & Sinh QR tấm</button></div>
       </div>
 
       <div class="card">
@@ -317,18 +316,18 @@
       </div>
     </section>
 
-    <!-- MODULE 3: QUÉT QR GHI NHẬN PASS CÔNG ĐOẠN -->
+    <!-- MODULE 3: QUÉT QR GHI PASS ĐA CÔNG ĐOẠN -->
     <section id="view-quetpass" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
-          <h2>Quét QR ghi nhận PASS công đoạn</h2>
+          <h2>Quét QR ghi PASS công đoạn (chống trùng 8s · gắn tài khoản)</h2>
           <span id="passStatusText" style="font-size:12px;color:var(--muted)">Chờ quét mã</span>
         </div>
         <div class="pass-hero">
           <div style="display:flex;flex-direction:column;gap:8px">
             <div style="display:flex;flex-wrap:wrap;gap:6px">
               <select id="passStageSelect" style="flex:1">
-                <option value="AUTO">Tự động theo lô / tấm</option>
+                <option value="AUTO">Tự động theo lô / tài khoản</option>
                 <option value="IN_UV|XONG_IN">PASS In UV (XONG_IN)</option>
                 <option value="CẮT_1|XONG_CẮT">PASS Cắt 1 (XONG_CẮT)</option>
                 <option value="CẮT_2|XONG_CẮT">PASS Cắt 2 (XONG_CẮT)</option>
@@ -342,11 +341,11 @@
               </label>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <input id="passCodeInput" class="scan-input" style="flex:1;min-width:180px" placeholder="Bắn / nhập mã NTH-...-T01 hoặc mã lô/đơn..." />
+              <input id="passCodeInput" style="flex:1;min-width:180px;border:2px solid var(--brand2);font-weight:700" placeholder="Bắn / nhập mã NTH-...-T01 hoặc mã lô/đơn..." />
               <button class="ok" id="btnPassSubmit">Ghi PASS</button>
               <button class="err" id="btnPassErr">Báo lỗi</button>
             </div>
-            <div id="passBanner" class="pass-banner">Sẵn sàng ghi nhận PASS vào NHẬT_KÝ_QUÉT.</div>
+            <div id="passBanner" class="pass-banner">Sẵn sàng ghi PASS vào NHẬT_KÝ_QUÉT.</div>
           </div>
           <div>
             <video id="passVideo" playsinline muted style="width:100%;max-height:280px;border-radius:8px;background:#0f172a;display:block"></video>
@@ -382,35 +381,55 @@
         </div>
       </div>
     </section>
-
   </main>
+</div>
+
+<!-- MODAL ĐĂNG NHẬP NHÂN SỰ (THEO V4.24) -->
+<div id="loginModal" class="modal-bg hide">
+  <form class="modal-box" id="loginForm">
+    <h3 style="margin:0;font-size:15px">Đăng nhập nhân sự & công đoạn</h3>
+    <label style="font-size:12px">1. Nhân sự
+      <select id="lStaff" style="width:100%;margin-top:4px"></select>
+    </label>
+    <label style="font-size:12px">2. Mật khẩu
+      <input id="lPass" type="password" placeholder="Nhập mật khẩu..." style="width:100%;margin-top:4px" />
+    </label>
+    <label style="font-size:12px">3. Công đoạn làm việc
+      <select id="lStage" style="width:100%;margin-top:4px">
+        <option value="QC Kiểm tra">QC Kiểm tra</option>
+        <option value="Thiết kế">Thiết kế</option>
+        <option value="In UV">In UV</option>
+        <option value="Cắt Laser / CNC">Cắt Laser / CNC</option>
+        <option value="Cắt tay">Cắt tay</option>
+        <option value="Đóng gói / Xuất kho">Đóng gói / Xuất kho</option>
+      </select>
+    </label>
+    <div id="lErr" style="font-size:12px;color:var(--err)" class="hide"></div>
+    <div style="display:flex;justify-content:flex-end;gap:6px">
+      <button type="button" class="sec" id="btnLoginCancel">Đóng</button>
+      <button type="submit" class="ok">Đăng nhập</button>
+    </div>
+  </form>
 </div>
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
-const LS_KEY = 'nth_vi_board_v3';
-const LS_ASSIGN_KEY = 'nth_vi_assign_v3';
-const LS_WORKERS_KEY = 'nth_vi_workers_v3';
-const LS_HIST_KEY = 'nth_vi_hist_v3';
-const LS_SHEET_KEY = 'nth_vi_sheets_v3';
-const LS_OUTBOX_KEY = 'nth_vi_outbox_v3';
+const LS_KEY = 'nth_vi_board_v4';
+const LS_AUTH_KEY = 'nth_vi_auth_v4';
+const LS_ASSIGN_KEY = 'nth_vi_assign_v4';
+const LS_WORKERS_KEY = 'nth_vi_workers_v4';
+const LS_HIST_KEY = 'nth_vi_hist_v4';
+const LS_SHEET_KEY = 'nth_vi_sheets_v4';
+const LS_OUTBOX_KEY = 'nth_vi_outbox_v4';
 const DEFAULT_WORKERS = ['Mạnh', 'Bình', 'Thu', 'Thợ In 1', 'Thợ Cắt 1', 'QC'];
 const inflight = new Set();
 const undoStack = [];
-let liveTimer = null, camStream = null, camRaf = null, sheetMapState = {}, lastScanTs = 0, lastScanCode = '';
+const LAST_SCAN_MAP = new Map(); // Chống trùng 8s kiểu v4.24
+let SCAN_SEQ = 0, liveTimer = null, camStream = null, camRaf = null, sheetMapState = {};
+let AUTH = (()=>{ try{return JSON.parse(localStorage.getItem(LS_AUTH_KEY)||'null');}catch(_){return null;} })();
 const $ = id => document.getElementById(id);
 
 let state = { items:[], stageFilter:'TAT_CA', customerFilter:'TAT_CA', stationFilter:'TAT_CA', workerFilter:'TAT_CA', agingOnly:false, q:'' };
-
-function syncWorkspaceLayout() {
-  const ws = $('workspace');
-  if (!ws) return;
-  const w = ws.clientWidth;
-  ws.classList.toggle('w-compact', w < 1050 && w >= 640);
-  ws.classList.toggle('w-narrow', w < 640);
-}
-if (window.ResizeObserver) new ResizeObserver(syncWorkspaceLayout).observe($('workspace'));
-window.addEventListener('resize', syncWorkspaceLayout);
 
 const log = msg => { const t = new Date().toLocaleTimeString('vi-VN'); $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent; };
 const normOrder = raw => String(raw||'').trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase();
@@ -427,11 +446,40 @@ const saveAssignments = m => localStorage.setItem(LS_ASSIGN_KEY, JSON.stringify(
 const getWorkers = () => { try{ const extra = JSON.parse(localStorage.getItem(LS_WORKERS_KEY)||'[]'); return Array.from(new Set([...DEFAULT_WORKERS,...(Array.isArray(extra)?extra:[])])); }catch(_){ return DEFAULT_WORKERS.slice(); } };
 const getHistory = () => { try{ return JSON.parse(localStorage.getItem(LS_HIST_KEY)||'[]'); }catch(_){ return []; } };
 const getOutbox = () => { try{ return JSON.parse(localStorage.getItem(LS_OUTBOX_KEY)||'[]'); }catch(_){ return []; } };
+const currentActor = () => (AUTH && AUTH.staff) || 'WEB';
+
+function updateAuthUI() {
+  if (AUTH && AUTH.staff) {
+    $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage}`;
+    $('btnAuthAction').textContent = 'Đăng xuất';
+    $('btnAuthAction').className = 'sec';
+    $('btnAuthAction').onclick = () => { AUTH = null; localStorage.removeItem(LS_AUTH_KEY); updateAuthUI(); };
+  } else {
+    $('authLabel').textContent = 'Chưa đăng nhập';
+    $('btnAuthAction').textContent = 'Đăng nhập';
+    $('btnAuthAction').className = 'warn';
+    $('btnAuthAction').onclick = openLoginModal;
+  }
+}
+function openLoginModal() {
+  $('lStaff').innerHTML = getWorkers().map(w => `<option value="${w}">${w}</option>`).join('');
+  $('lErr').classList.add('hide');
+  $('loginModal').classList.remove('hide');
+}
+function closeLoginModal() { $('loginModal').classList.add('hide'); }
+async function submitLogin(e) {
+  e.preventDefault();
+  const staff = $('lStaff').value, password = $('lPass').value, stage = $('lStage').value;
+  AUTH = { staff, stage, at: Date.now() };
+  localStorage.setItem(LS_AUTH_KEY, JSON.stringify(AUTH));
+  updateAuthUI();
+  closeLoginModal();
+  log(`ĐĂNG NHẬP: ${staff} (${stage})`);
+}
+
 function setOutbox(arr) {
   localStorage.setItem(LS_OUTBOX_KEY, JSON.stringify(arr));
-  const btn = $('btnRetryOutbox');
-  btn.disabled = !arr.length;
-  btn.textContent = `Gửi lại (${arr.length})`;
+  const btn = $('btnRetryOutbox'); btn.disabled = !arr.length; btn.textContent = `Gửi lại (${arr.length})`;
 }
 function pushHistory(code, action, level='ok'){
   const list = getHistory(); list.unshift({ code:code||'-', action, level, t:new Date().toLocaleTimeString('vi-VN') });
@@ -444,9 +492,7 @@ function renderHistory(){
 
 function switchView(view){
   document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x.dataset.view === view));
-  ['dieudo', 'daylo', 'quetpass', 'nhatky'].forEach(v => {
-    $('view-' + v).classList.toggle('hide', v !== view);
-  });
+  ['dieudo', 'daylo', 'quetpass', 'nhatky'].forEach(v => $('view-' + v).classList.toggle('hide', v !== view));
   if (view !== 'quetpass') stopPassCam();
   if (view === 'quetpass') setTimeout(() => $('passCodeInput')?.focus(), 50);
   if (view === 'nhatky') loadEventsLog();
@@ -454,14 +500,8 @@ function switchView(view){
 function quickLookup(code){
   if(!code || code==='-') return;
   const u = String(code).toUpperCase();
-  if(u.startsWith('NTH-') || u.startsWith('NTHS-')){
-    switchView('quetpass');
-    $('passCodeInput').value = u;
-    return;
-  }
-  switchView('dieudo');
-  $('orderInput').value = code;
-  doLookup();
+  if(u.startsWith('NTH-') || u.startsWith('NTHS-')){ switchView('quetpass'); $('passCodeInput').value = u; return; }
+  switchView('dieudo'); $('orderInput').value = code; doLookup();
 }
 
 function renderWorkerSelect(){
@@ -598,8 +638,7 @@ function renderUndoButton(){
 }
 async function undoLastAction(){
   const top = undoStack.shift(); renderUndoButton(); if(!top) return;
-  const actor = ($('actorInput').value||'').trim()||'HOÀN_TÁC_WEB';
-  await postJson({op:'hoan_tac',request_id:'HT_'+Date.now(),target_type:'LÔ',target_id:top.batchId,batch_id:top.batchId,order_norm:top.orderNorm,station:top.station,prev_status:top.prevStatus,actor});
+  await postJson({op:'hoan_tac',request_id:'HT_'+Date.now(),target_type:'LÔ',target_id:top.batchId,batch_id:top.batchId,order_norm:top.orderNorm,station:top.station,prev_status:top.prevStatus,actor:currentActor()});
   pushHistory(top.batchId,`Hoàn tác → ${top.prevStatus}`,'warn'); log(`HOÀN TÁC ${top.batchId} -> ${top.prevStatus}`);
   localStorage.removeItem(LS_KEY); setTimeout(()=>loadBoard(true),1200);
 }
@@ -607,7 +646,7 @@ async function assignBatch(batchId, orderNorm){
   const worker = $('workerSelect').value, machine = $('machineAssignSelect').value;
   const map = getAssignments(); map[batchId]={worker,machine,at:Date.now()}; saveAssignments(map);
   renderWorkloadBoard(); renderBoard();
-  await postJson({op:'ghi_quet',request_id:'GV_'+Date.now(),target_type:'LÔ',target_id:batchId,batch_id:batchId,order_norm:orderNorm||'',station:machine,action:'GIAO_VIỆC',actor:($('actorInput').value||'').trim()||'ĐIỀU_ĐỘ',note:`Giao ${worker} @ ${machine}`});
+  await postJson({op:'ghi_quet',request_id:'GV_'+Date.now(),target_type:'LÔ',target_id:batchId,batch_id:batchId,order_norm:orderNorm||'',station:machine,action:'GIAO_VIỆC',actor:currentActor(),note:`Giao ${worker} @ ${machine}`});
   pushHistory(batchId,`Giao ${worker}`,'ok'); log(`GIAO VIỆC ${batchId} -> ${worker}@${machine}`);
 }
 async function sendEvent(batchId, orderNorm, station, action){
@@ -615,9 +654,8 @@ async function sendEvent(batchId, orderNorm, station, action){
   const cur = state.items.find(x=>x.batch_id===batchId);
   undoStack.unshift({batchId,orderNorm,station,action,prevStatus:cur?normStatus(cur.status):'CHỜ_CẮT'});
   if(undoStack.length>20) undoStack.pop(); renderUndoButton();
-  const actor = ($('actorInput').value||'').trim()||'WEB';
   try{
-    await postJson({op:'ghi_quet',request_id:'QK_'+Date.now(),target_type:'LÔ',target_id:batchId,batch_id:batchId,order_norm:orderNorm,station,action,actor});
+    await postJson({op:'ghi_quet',request_id:'QK_'+Date.now(),target_type:'LÔ',target_id:batchId,batch_id:batchId,order_norm:orderNorm,station,action,actor:currentActor()});
     pushHistory(orderNorm||batchId,action,action==='LỖI_QC'?'err':'ok'); log(`GỬI ${action} -> ${batchId}`);
     localStorage.removeItem(LS_KEY); setTimeout(()=>{ loadBoard(true); if(normOrder($('orderInput').value)) doLookup(); },1500);
   }finally{ setTimeout(()=>inflight.delete(key),1500); }
@@ -639,9 +677,12 @@ async function loadBoard(forceLive=false){
 
 async function doLookup(){
   const raw = ($('orderInput').value||'').trim(); if(!raw) return;
+  const seq = ++SCAN_SEQ;
   const ord = normOrder(raw); $('lookupMeta').textContent=`Đang tra ${ord}...`;
   const res = await fetch(`${API_URL}?op=tra_don&ma_don=${encodeURIComponent(ord)}`,{cache:'no-store'});
-  const data = await res.json(); const batches = enrichItems(data.batches||[]);
+  const data = await res.json();
+  if (seq !== SCAN_SEQ) return; // Hủy kết quả cũ theo cơ chế v4.24
+  const batches = enrichItems(data.batches||[]);
   $('lookupMeta').textContent=`${ord} — ${batches.length} lô`;
   $('lookupResult').innerHTML = batches.length?batches.map(b=>renderBatchItem(b,ord)).join(''):'<div style="font-size:12px;color:var(--muted)">Chưa có lô ánh xạ mã này.</div>';
   pushHistory(ord,'TRA_ĐƠN','ok');
@@ -657,47 +698,42 @@ function parseQrCode(raw){
 function resolvePassAction(parsed, forceErr){
   if (forceErr) return { station: 'QC', action: 'LỖI_QC' };
   const sel = $('passStageSelect').value;
-  if (sel !== 'AUTO') {
-    const [station, action] = sel.split('|');
-    return { station, action };
-  }
+  if (sel !== 'AUTO') { const [station, action] = sel.split('|'); return { station, action }; }
   const hit = state.items.find(b => String(b.batch_id||'').toUpperCase().replace(/[^A-Z0-9]/g,'') === parsed.batchGuess.replace(/[^A-Z0-9]/g,''));
   if (hit) {
     const st = normStatus(hit.status);
     if (st === 'CHỜ_IN_UV') return { station: 'IN_UV', action: 'XONG_IN' };
     if (st === 'CHỜ_CẮT') return { station: hit.cut_station || 'CẮT_1', action: 'XONG_CẮT' };
   }
-  return { station: 'QC', action: 'PASS_QC' };
+  return { station: (AUTH && AUTH.stage) || 'QC', action: 'PASS_QC' };
 }
 async function submitQrPass(rawCode, forceErr = false){
   const parsed = parseQrCode(rawCode);
   if (!parsed.code) return;
-  const now = Date.now();
-  if (!forceErr && parsed.code === lastScanCode && now - lastScanTs < 2000) return;
-  lastScanCode = parsed.code; lastScanTs = now;
+  const now = Date.now(), key = parsed.code.toLowerCase();
+  // Chống quét đúp 8 giây theo v4.24
+  if (!forceErr && LAST_SCAN_MAP.has(key) && now - LAST_SCAN_MAP.get(key) < 8000) {
+    const b = $('passBanner'); b.className = 'pass-banner warn';
+    b.textContent = `Cảnh báo trùng 8s: ${parsed.code} vừa mới quét!`;
+    return;
+  }
+  LAST_SCAN_MAP.set(key, now);
 
   const { station, action } = resolvePassAction(parsed, forceErr);
-  const actor = ($('actorInput').value||'').trim()||'QUÉT_QR';
+  const actor = currentActor();
   const targetType = parsed.isSheet ? 'TẤM' : 'LÔ';
 
-  const cachedMap = (()=>{ try{return JSON.parse(localStorage.getItem(LS_SHEET_KEY)||'{}');}catch(_){return {};} })();
   if (parsed.isSheet) {
+    const cachedMap = (()=>{ try{return JSON.parse(localStorage.getItem(LS_SHEET_KEY)||'{}');}catch(_){return {};} })();
     cachedMap[parsed.code] = { hanh_dong: action, actor, ts: now };
     localStorage.setItem(LS_SHEET_KEY, JSON.stringify(cachedMap));
     sheetMapState[parsed.code] = cachedMap[parsed.code];
   }
 
   await postJson({
-    op: 'ghi_quet',
-    request_id: 'PASS_' + now + '_' + Math.random().toString(36).slice(2,5),
-    target_type: targetType,
-    target_id: parsed.code,
-    ma_tam: parsed.isSheet ? parsed.code : '',
-    batch_id: parsed.batchGuess,
-    order_norm: parsed.code,
-    station,
-    action,
-    actor,
+    op: 'ghi_quet', request_id: 'PASS_' + now + '_' + Math.random().toString(36).slice(2,5),
+    target_type: targetType, target_id: parsed.code, ma_tam: parsed.isSheet ? parsed.code : '',
+    batch_id: parsed.batchGuess, order_norm: parsed.code, station, action, actor,
     note: `Quét QR ${action} @ ${station}`
   });
 
@@ -711,26 +747,20 @@ async function submitQrPass(rawCode, forceErr = false){
   const tr = document.createElement('tr');
   tr.innerHTML = `<td>${new Date().toLocaleTimeString('vi-VN')}</td><td><b>${parsed.code}</b></td><td>${parsed.batchGuess}</td><td>${station}</td><td>${action}</td><td>${actor}</td>`;
   $('passSessionTbody').prepend(tr);
-  $('passCodeInput').value = '';
-  $('passCodeInput').focus();
-  localStorage.removeItem(LS_KEY);
-  setTimeout(() => loadBoard(true), 1500);
+  $('passCodeInput').value = ''; $('passCodeInput').focus();
+  localStorage.removeItem(LS_KEY); setTimeout(() => loadBoard(true), 1500);
 }
 async function startPassCam(){
   if(!('BarcodeDetector' in window)) return alert('Trình duyệt không hỗ trợ quét trực tiếp; dùng Quét ảnh hoặc súng bắn mã.');
   const detector = new BarcodeDetector({formats:['qr_code']});
   camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
   const v = $('passVideo'); v.srcObject = camStream; await v.play();
-  $('btnPassCamStop').disabled = false;
-  $('passStatusText').textContent = 'Đang quét camera...';
+  $('btnPassCamStop').disabled = false; $('passStatusText').textContent = 'Đang quét camera...';
   const tick = async () => {
     if (!camStream) return;
     try {
       const codes = await detector.detect(v);
-      if (codes?.length) {
-        const val = String(codes[0].rawValue||'').trim().toUpperCase();
-        if (val) await submitQrPass(val, false);
-      }
+      if (codes?.length) { const val = String(codes[0].rawValue||'').trim().toUpperCase(); if (val) await submitQrPass(val, false); }
     } catch (_) {}
     camRaf = requestAnimationFrame(tick);
   };
@@ -739,9 +769,7 @@ async function startPassCam(){
 function stopPassCam(){
   if(camRaf) cancelAnimationFrame(camRaf);
   if(camStream) camStream.getTracks().forEach(t=>t.stop());
-  camStream = null;
-  $('btnPassCamStop').disabled = true;
-  $('passStatusText').textContent = 'Đã tắt camera';
+  camStream = null; $('btnPassCamStop').disabled = true; $('passStatusText').textContent = 'Đã tắt camera';
 }
 async function scanPassImage(file){
   if(!file || !('BarcodeDetector' in window)) return alert('Không hỗ trợ đọc QR từ ảnh trên trình duyệt này.');
@@ -758,11 +786,8 @@ function makeSheetCode(batchId, idx, rework){
   return `NTH-${clean}-T${num}${rw?'-'+rw:''}`;
 }
 function openBatchQrInDayLo(batchId, qty){
-  $('qrBatchId').value = batchId;
-  $('qrCount').value = Math.max(1,Number(qty||1));
-  switchView('daylo');
-  renderSheetQrList();
-  syncSheetStatus();
+  $('qrBatchId').value = batchId; $('qrCount').value = Math.max(1,Number(qty||1));
+  switchView('daylo'); renderSheetQrList(); syncSheetStatus();
 }
 function downloadQr(code){
   const img = `https://quickchart.io/qr?size=240&margin=2&text=${encodeURIComponent(code)}`;
@@ -820,7 +845,7 @@ async function pushDesignBatch(){
   const orders = $('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean);
   if(!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
   const tag = $('dTag').value.trim() || ($('dCustomer').value.trim()||'GEN')+'-LO';
-  await postJson({op:'tao_lo',request_id:'LO_'+Date.now(),customer:$('dCustomer').value.trim()||'GEN',source_tab:$('dTab').value.trim()||'DATA TỔNG',design_tag:tag,drive_folder_url:$('dDrive').value.trim(),designer:($('actorInput').value||'').trim()||'THIẾT_KẾ',batches:rows,orders});
+  await postJson({op:'tao_lo',request_id:'LO_'+Date.now(),customer:$('dCustomer').value.trim()||'GEN',source_tab:$('dTab').value.trim()||'DATA TỔNG',design_tag:tag,drive_folder_url:$('dDrive').value.trim(),designer:currentActor(),batches:rows,orders});
   pushHistory(tag,`ĐẨY ${rows.length} lô`,'ok');
   $('qrBatchId').value = tag.replace(/\s+/g,'-').toUpperCase();
   $('qrCount').value = rows.reduce((s,r)=>s+Math.max(1,Number(r.qty_sheets||1)),0);
@@ -866,9 +891,11 @@ $('passCodeInput').addEventListener('keydown',e=>{ if(e.key==='Enter') submitQrP
 $('btnLoadEvents').addEventListener('click',loadEventsLog);
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
 $('btnPushBatch').addEventListener('click',pushDesignBatch);
+$('btnLoginCancel').addEventListener('click',closeLoginModal);
+$('loginForm').addEventListener('submit',submitLogin);
 
-setOutbox(getOutbox());
-syncWorkspaceLayout(); renderWorkerSelect(); renderHistory(); renderUndoButton();
+updateAuthUI(); setOutbox(getOutbox());
+renderWorkerSelect(); renderHistory(); renderUndoButton();
 addDesignRow({mat:'M2',w:910,h:730,q:1,area:'0.6643'});
 loadBoard(false); setupLiveSync();
 </script>
