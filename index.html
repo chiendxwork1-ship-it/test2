@@ -140,6 +140,7 @@
     <nav class="nav">
       <button class="nav-btn active" data-view="dieudo"><span>Điều độ &amp; Tra cứu</span><span>›</span></button>
       <button class="nav-btn" data-view="dieuphoi"><span>Kế hoạch &amp; Điều phối</span><span>›</span></button>
+      <button class="nav-btn" data-view="tomay"><span>Bàn Tổ máy</span><span>›</span></button>
       <button class="nav-btn" data-view="daylo"><span>Đẩy lô &amp; Tem</span><span>›</span></button>
       <button class="nav-btn" data-view="quetpass"><span>Quét PASS</span><span>›</span></button>
       <button class="nav-btn" data-view="nhatky"><span>Nhật ký</span><span>›</span></button>
@@ -299,6 +300,41 @@
             </thead>
             <tbody id="gateTbody"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    
+    <section id="view-tomay" class="view hide">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Bàn Tổ máy (Tổ trưởng &amp; Máy) <span class="pill info" id="tomayRoleBadge">Chỉ lô đã qua cửa</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <select id="tomayGroupFilter">
+              <option value="ALL">Tất cả cụm</option>
+              <option value="PRINT">Cụm In (IN_1, IN_2)</option>
+              <option value="CUT">Cụm Cắt (CẮT_1..7)</option>
+              <option value="HAND">Cắt tay</option>
+              <option value="UNASSIGNED">Chưa gán người</option>
+            </select>
+            <select id="tomayScopeFilter">
+              <option value="ALL">Lô chung + Lô được giao</option>
+              <option value="MINE">Chỉ lô được giao cho tôi</option>
+              <option value="COMMON">Chỉ lô chung (mặc định)</option>
+            </select>
+            <button type="button" class="ghost sm" id="btnTomayRefresh">Tải lại</button>
+          </div>
+        </div>
+        <div id="tomayLoadSummary" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px">
+          <div class="card" style="background:var(--panel2)">
+            <div class="card-top"><div class="card-title">1. Lô được giao riêng (ưu tiên)</div><span class="pill warn" id="cntMineGate">0</span></div>
+            <div id="tomayMineList" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+          <div class="card" style="background:var(--panel2)">
+            <div class="card-top"><div class="card-title">2. Lô chung của tổ / máy (mặc định)</div><span class="pill info" id="cntCommonGate">0</span></div>
+            <div id="tomayCommonList" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -564,7 +600,7 @@ async function approveAndReleaseBatch(batchId) {
     leader_override: Boolean(worker)
   });
   pushHist(batchId, `Duyệt cửa (${mode})`, 'ok');
-  renderBoard(); renderGateTable(); renderGateTable();
+  renderBoard(); renderGateTable(); renderTomayBoard(); renderGateTable();
 }
 
 const normOrder = v => String(v||'').trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase();
@@ -639,6 +675,19 @@ $('scopeViewSel')?.addEventListener('change', () => { state.page = 1; renderBoar
 $('gateScopeFilter')?.addEventListener('change', renderGateTable);
 $('btnRefreshGate')?.addEventListener('click', () => loadBoard(true));
 
+
+$('lStaff')?.addEventListener('change', () => {
+  const name = $('lStaff').value;
+  const meta = (CATALOG.staffMeta || []).find(x => (x.ten || x['Họ và tên']) === name);
+  if (meta && meta.cong_doan && $('lStage')) {
+    const opts = Array.from($('lStage').options).map(o => o.value);
+    if (opts.includes(meta.cong_doan)) $('lStage').value = meta.cong_doan;
+  }
+});
+$('btnTomayRefresh')?.addEventListener('click', () => loadBoard(true));
+$('tomayGroupFilter')?.addEventListener('change', renderTomayBoard);
+$('tomayScopeFilter')?.addEventListener('change', renderTomayBoard);
+
 updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
@@ -701,6 +750,78 @@ function filteredItems() {
 }
 
 function pillClass(st) { return st==='LỖI_TÁI_NESTING'?'err':st==='CHỜ_IN_UV'?'warn':st==='ĐÃ_CẮT_XONG'?'ok':'info'; }
+
+
+function isReleasedToShop(b) {
+  const gs = String(b.gate_status || '').toUpperCase();
+  const dl = String(b.deadline_at || '').trim();
+  return (gs === 'ĐÃ_DUYỆT' || gs === 'APPROVED' || gs === 'OPEN') && Boolean(dl);
+}
+function renderTomayCard(b, isMine) {
+  const mode = String(b.assign_mode || 'DEFAULT').toUpperCase();
+  const who = b.assigned_worker || getAssign()[b.batch_id]?.worker || 'Mặc định tổ';
+  const st = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
+  const stations = getAllStations().filter(s => s !== 'QC');
+  const workers = getWorkers();
+  return `<div class="lookup-item">
+    <div style="min-width:220px;flex:1">
+      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+        <b>${b.batch_id}</b>
+        <span class="pill ${isMine?'warn':'info'}">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
+        <span class="pill">${mode}</span>
+        <span style="font-size:11px;color:var(--muted)">Hạn: ${String(b.deadline_at||'').replace('T',' ').slice(0,16)}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${b.customer} · <b>${b.material||'-'}</b> · ${b.area_num.toFixed(2)} m² · <b>${st}</b> · Người: <b>${who}</b></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+        <select style="font-size:11px;padding:3px" onchange="assignBatch('${b.batch_id}','',this.value)">${stations.map(s=>`<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('')}</select>
+        <select style="font-size:11px;padding:3px" onchange="assignBatch('${b.batch_id}','','',this.value)"><option value="">-- Mặc định --</option>${workers.map(w=>`<option value="${w}" ${who===w?'selected':''}>${w}</option>`).join('')}</select>
+        <button class="ok sm" onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Xong cắt</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderTomayBoard() {
+  if (!$('tomayMineList')) return;
+  const released = state.items.filter(isReleasedToShop);
+  const grp = $('tomayGroupFilter')?.value || 'ALL';
+  const scp = $('tomayScopeFilter')?.value || 'ALL';
+  const me = String(AUTH?.staff || '').trim();
+  const as = getAssign();
+
+  const filtered = released.filter(b => {
+    const pSt = String(b.print_station || '').toUpperCase();
+    const cSt = String(b.cut_station || '').toUpperCase();
+    const who = b.assigned_worker || as[b.batch_id]?.worker || '';
+    if (grp === 'PRINT' && !(b.need_print && b.status === 'CHỜ_IN_UV')) return false;
+    if (grp === 'CUT' && !(cSt.startsWith('CẮT_') && cSt !== 'CẮT_TAY')) return false;
+    if (grp === 'HAND' && cSt !== 'CẮT_TAY') return false;
+    if (grp === 'UNASSIGNED' && who) return false;
+    return true;
+  });
+
+  const mine = filtered.filter(b => {
+    const who = b.assigned_worker || as[b.batch_id]?.worker || '';
+    return me ? who === me : Boolean(who);
+  });
+  const common = filtered.filter(b => {
+    const who = b.assigned_worker || as[b.batch_id]?.worker || '';
+    return !who || (me && who !== me && scp === 'COMMON');
+  });
+
+  const loadMap = new Map();
+  getAllStations().filter(s => s !== 'QC').forEach(s => loadMap.set(s, 0));
+  released.forEach(b => {
+    if (b.status === 'ĐÃ_CẮT_XONG') return;
+    const key = (b.need_print && b.status === 'CHỜ_IN_UV') ? (b.print_station || 'IN_1') : (b.cut_station || 'CẮT_1');
+    if (loadMap.has(key)) loadMap.set(key, loadMap.get(key) + b.area_num);
+  });
+  $('tomayLoadSummary').innerHTML = Array.from(loadMap.entries()).map(([k, v]) => `<span class="pill">${k}: <b>${v.toFixed(1)} m²</b></span>`).join('');
+
+  $('cntMineGate').textContent = mine.length;
+  $('cntCommonGate').textContent = common.length;
+  $('tomayMineList').innerHTML = scp === 'COMMON' ? '<div style="color:var(--muted)">Đang ẩn theo bộ lọc Lô chung.</div>' : (mine.map(b => renderTomayCard(b, true)).join('') || '<div style="color:var(--muted)">Chưa có lô giao riêng.</div>');
+  $('tomayCommonList').innerHTML = scp === 'MINE' ? '<div style="color:var(--muted)">Đang ẩn theo bộ lọc Lô được giao.</div>' : (common.map(b => renderTomayCard(b, false)).join('') || '<div style="color:var(--muted)">Không có lô chung.</div>');
+}
 
 function renderBoard() {
   const list = filteredItems();
@@ -1179,8 +1300,8 @@ function addDesignRow(p={}){
 
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  ['dieudo','dieuphoi','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  if(v==='dieuphoi') renderGateTable(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ $('eventsTbody').innerHTML=(d.nhat_ky||[]).map(r=>`<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join(''); });
+  ['dieudo','dieuphoi','tomay','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
+  if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ $('eventsTbody').innerHTML=(d.nhat_ky||[]).map(r=>`<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join(''); });
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
