@@ -3,44 +3,70 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH Điều Độ — Thiết Kế / Queue / QC</title>
+  <title>NTH Điều Độ Thông Minh — Khách / Công Đoạn / Độ Tồn</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#f8fafc; --muted:#94a3b8; --ok:#22c55e; --err:#ef4444; --acc:#38bdf8; }
+    :root { --bg:#0b1220; --card:#131c2e; --card2:#0d1524; --line:#26354f; --txt:#f1f5f9; --muted:#94a3b8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --acc:#38bdf8; }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--txt); padding:14px; }
-    .wrap { max-width:1240px; margin:0 auto; display:grid; gap:12px; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-    .tab { padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--txt); cursor:pointer; font-weight:600; }
-    .tab.active { background:#0284c7; border-color:#0369a1; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:12px; }
+    .wrap { max-width:1360px; margin:0 auto; display:grid; gap:10px; }
     .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); padding:10px; border-radius:10px; border:1px solid var(--line); }
-    input, select, textarea, button { padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:#0f172a; color:var(--txt); font-size:13px; }
-    textarea { width:100%; min-height:76px; resize:vertical; }
+    .tabs { display:flex; gap:6px; }
+    .tab { padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--txt); cursor:pointer; font-weight:600; }
+    .tab.active { background:#0284c7; border-color:#0369a1; }
+    input, select, textarea, button { padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--txt); font-size:13px; }
+    textarea { width:100%; min-height:72px; resize:vertical; }
     button { cursor:pointer; background:#0284c7; border-color:#0369a1; font-weight:600; }
-    button.sec { background:#334155; border-color:#475569; }
+    button.sec { background:#23324d; border-color:#3a4f75; }
     button.ok { background:#15803d; border-color:#166534; }
+    button.warn { background:#b45309; border-color:#92400e; }
     button.err { background:#b91c1c; border-color:#991b1b; }
-    .grid { display:grid; grid-template-columns:1.1fr 1.4fr; gap:12px; }
-    @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card2); color:var(--muted); font-size:12px; cursor:pointer; font-weight:600; }
+    .chip.active { background:#0ea5e9; color:#06111f; border-color:#38bdf8; }
+    .grid-top { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+    @media (max-width:980px){ .grid-top{ grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; cursor:pointer; }
+    .kpi.active { outline:2px solid var(--acc); }
+    .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .kpi .val { font-size:20px; font-weight:800; margin-top:2px; }
+    .kpi .sub { font-size:11px; color:var(--muted); margin-top:2px; }
+    .main { display:grid; grid-template-columns:390px 1fr; gap:10px; align-items:start; }
+    @media (max-width:1020px){ .main{ grid-template-columns:1fr; } }
     .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
-    h3 { margin:0 0 8px; font-size:15px; color:var(--acc); }
-    .meta { color:var(--muted); font-size:12px; margin-bottom:6px; }
-    .item { border:1px solid var(--line); border-radius:8px; padding:9px; margin-bottom:8px; background:#0f172a; }
-    .row { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-    .badge { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#334155; }
-    .b-WAIT_PRINT { background:#854d0e; color:#fef08a; }
-    .b-WAIT_CUT { background:#1e40af; color:#bfdbfe; }
-    .b-CUT_DONE { background:#166534; color:#bbf7d0; }
-    .b-ERROR { background:#991b1b; color:#fecaca; }
-    .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+    h3 { margin:0 0 8px; font-size:14px; color:var(--acc); display:flex; justify-content:space-between; align-items:center; }
+    .meta { color:var(--muted); font-size:12px; }
+    .cust-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:8px; margin-bottom:10px; }
+    .cust-box { background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:8px; cursor:pointer; }
+    .cust-box.active { border-color:var(--acc); background:#10223b; }
+    .meter { height:6px; border-radius:999px; background:#1e293b; overflow:hidden; margin-top:6px; display:flex; }
+    .meter > i { display:block; height:100%; }
+    .m-print { background:var(--warn); }
+    .m-cut { background:#3b82f6; }
+    .m-err { background:var(--err); }
+    .m-done { background:var(--ok); }
+    .stage-group { margin-bottom:12px; }
+    .stage-hdr { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:8px; background:var(--card2); border-left:4px solid var(--acc); margin-bottom:6px; font-size:12px; font-weight:700; }
+    .stage-hdr.s-ERROR { border-left-color:var(--err); }
+    .stage-hdr.s-WAIT_PRINT { border-left-color:var(--warn); }
+    .stage-hdr.s-WAIT_CUT { border-left-color:#3b82f6; }
+    .stage-hdr.s-CUT_DONE { border-left-color:var(--ok); }
+    .batch-row { display:grid; grid-template-columns:1fr auto; gap:8px; background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:9px; margin-bottom:6px; }
+    .batch-row.hot { border-color:#f97316; }
+    .batch-row.err { border-color:var(--err); }
+    .badge { padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; background:#334155; }
+    .b-WAIT_PRINT { background:#78350f; color:#fef08a; }
+    .b-WAIT_CUT { background:#1e3a8a; color:#bfdbfe; }
+    .b-CUT_DONE { background:#14532d; color:#bbf7d0; }
+    .b-ERROR { background:#7f1d1d; color:#fecaca; }
+    .b-age { background:#3f1d0b; color:#fdba74; }
+    .actions { display:flex; gap:5px; flex-wrap:wrap; margin-top:7px; }
+    .next-step { margin-top:6px; padding:6px 8px; border-radius:6px; background:#091526; border:1px dashed #2e4a70; font-size:12px; color:#bae6fd; }
     table { width:100%; border-collapse:collapse; font-size:12px; }
     th, td { border:1px solid var(--line); padding:5px; text-align:left; }
-    th { background:#0f172a; color:var(--muted); }
+    th { background:var(--card2); color:var(--muted); }
     td input, td select { width:100%; padding:4px 6px; font-size:12px; }
-    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
-    .kpi { background:#0f172a; border:1px solid var(--line); border-radius:8px; padding:8px; }
-    .kpi b { font-size:18px; display:block; }
     a { color:#7dd3fc; text-decoration:none; }
-    pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:12px; color:#cbd5e1; max-height:190px; overflow:auto; }
+    pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:11px; color:#cbd5e1; max-height:150px; overflow:auto; }
     .hide { display:none; }
   </style>
 </head>
@@ -48,177 +74,347 @@
   <div class="wrap">
     <div class="bar">
       <div class="tabs">
-        <button class="tab active" data-tab="ops">Tra cứu & Queue</button>
+        <button class="tab active" data-tab="ops">Tra cứu & Điều độ</button>
         <button class="tab" data-tab="design">Thiết kế đẩy lô</button>
       </div>
-      <input id="actorInput" placeholder="Người thao tác (vd: Bình / Mạnh / Thợ In)" style="width:220px" />
-      <button class="sec" id="btnSummary">Cập nhật KPI</button>
+      <input id="actorInput" placeholder="Người thao tác (vd: Bình / Mạnh / QC)" style="width:210px" />
+      <select id="sortSelect" title="Ưu tiên độ tồn">
+        <option value="priority">Ưu tiên: Lỗi → Tồn lâu → Chờ In/Cắt</option>
+        <option value="area_desc">Diện tích m² giảm dần</option>
+        <option value="customer">Nhóm theo Khách A-Z</option>
+      </select>
+      <button class="sec" id="btnRefreshAll">Làm mới live</button>
+      <span class="meta" id="syncBadge">Đang tải...</span>
     </div>
 
-    <div class="kpis">
-      <div class="kpi"><span class="meta">WAIT_PRINT</span><b id="kPrint">-</b></div>
-      <div class="kpi"><span class="meta">WAIT_CUT</span><b id="kCut">-</b></div>
-      <div class="kpi"><span class="meta">CUT_DONE</span><b id="kDone">-</b></div>
-      <div class="kpi"><span class="meta">ERROR / m² chờ cắt</span><b id="kErr">-</b></div>
+    <!-- KPI LỌC NHANH THEO CÔNG ĐOẠN -->
+    <div class="grid-top">
+      <div class="kpi active" data-stage="ALL"><div class="lbl">Tổng lô tồn</div><div class="val" id="kAll">-</div><div class="sub" id="kAllSub">Tất cả khách</div></div>
+      <div class="kpi" data-stage="WAIT_PRINT"><div class="lbl">Chờ In UV</div><div class="val" id="kPrint">-</div><div class="sub" id="kPrintSub">need_print=TRUE</div></div>
+      <div class="kpi" data-stage="WAIT_CUT"><div class="lbl">Chờ Cắt / Đã In</div><div class="val" id="kCut">-</div><div class="sub" id="kCutSub">m² chờ cắt</div></div>
+      <div class="kpi" data-stage="ERROR"><div class="lbl">Lỗi / Tái-nesting</div><div class="val" id="kErr">-</div><div class="sub">Ưu tiên xử lý ngay</div></div>
+      <div class="kpi" data-stage="CUT_DONE"><div class="lbl">Xong Cắt / Chờ QC</div><div class="val" id="kDone">-</div><div class="sub">Sẵn sàng đóng gói</div></div>
     </div>
 
-    <!-- TAB 1: TRA CỨU & QUEUE -->
     <section id="tab-ops">
-      <div class="bar" style="margin-bottom:12px">
-        <input id="orderInput" placeholder="Quét / nhập mã đơn (vd: 68115037PM-1)" style="min-width:240px" />
-        <button id="btnLookup">Tra đơn</button>
-        <select id="stationSelect">
-          <option value="ALL">Queue: ALL</option>
-          <option value="PRINT">WAIT_PRINT (In UV)</option>
-          <option value="CUT_1">CUT_1</option>
-          <option value="CUT_2">CUT_2</option>
-          <option value="HAND_CUT">HAND_CUT</option>
-        </select>
-        <button class="sec" id="btnQueue">Tải Queue</button>
-      </div>
+      <div class="main">
+        <!-- CỘT TRÁI: TRA CỨU ĐƠN NHANH CHO MÁY / QC -->
+        <div class="card">
+          <h3>Tra cứu mã đơn (Scan / Lookup)</h3>
+          <div class="bar" style="padding:0;border:0;background:none;margin-bottom:8px">
+            <input id="orderInput" placeholder="Quét mã (vd: 68115037PM-1)" style="flex:1;min-width:170px" />
+            <button id="btnLookup">Tra</button>
+          </div>
+          <div class="chips" style="margin-bottom:8px">
+            <span class="chip" data-sample="68115037PM-1">68115037PM-1</span>
+            <span class="chip" data-sample="4179606668">4179606668</span>
+            <span class="chip" data-sample="E249791-01">E249791-01</span>
+          </div>
+          <div class="meta" id="lookupMeta" style="margin-bottom:8px">Chưa tra mã nào.</div>
+          <div id="lookupResult"></div>
 
-      <div class="grid">
-        <div class="card">
-          <h3>Tra cứu đơn (lookup)</h3>
-          <div class="meta" id="lookupMeta">Chưa tra mã nào.</div>
-          <div id="lookupList"></div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:12px 0" />
+          <h3>Log thao tác gần đây</h3>
+          <pre id="logBox"></pre>
         </div>
+
+        <!-- CỘT PHẢI: MA TRẬN THEO KHÁCH + CÔNG ĐOẠN + ĐỘ TỒN -->
         <div class="card">
-          <h3>Hàng đợi lô (queue)</h3>
-          <div class="meta" id="queueMeta">Đang chờ tải...</div>
-          <div id="queueList"></div>
+          <h3>
+            <span>Tổng quan tồn theo Khách & Công đoạn</span>
+            <span class="meta" id="filterSummary"></span>
+          </h3>
+          <div class="cust-grid" id="customerCards"></div>
+
+          <div class="bar" style="padding:6px 8px;margin-bottom:10px">
+            <span class="meta">Trạm cắt:</span>
+            <div class="chips" id="stationChips">
+              <span class="chip active" data-st="ALL">ALL</span>
+              <span class="chip" data-st="CUT_1">CUT_1</span>
+              <span class="chip" data-st="CUT_2">CUT_2</span>
+              <span class="chip" data-st="HAND_CUT">HAND_CUT</span>
+            </div>
+            <label class="meta" style="margin-left:auto;display:flex;align-items:center;gap:4px">
+              <input type="checkbox" id="chkAgingOnly" /> Chỉ lô tồn > 24h
+            </label>
+          </div>
+
+          <div id="stageBoard"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: THIẾT KẾ ĐẨY LÔ -->
     <section id="tab-design" class="hide">
       <div class="card">
         <h3>Thiết kế đẩy lô nesting (ghi thẳng BATCHES + BATCH_ORDER_MAP)</h3>
         <div class="bar" style="margin-bottom:10px;padding:0;border:0;background:none">
-          <input id="dCustomer" value="GEN" placeholder="Khách (GEN, TDA, UPE...)" style="width:110px" />
+          <input id="dCustomer" value="GEN" placeholder="Khách" style="width:110px" />
           <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
           <input id="dTag" placeholder="Tên lô / Design tag (vd: GEN 26-12 B2)" style="min-width:220px" />
           <input id="dDrive" placeholder="Link folder Drive file nesting" style="min-width:300px;flex:1" />
         </div>
-
         <div style="overflow:auto;margin-bottom:10px">
           <table>
             <thead>
               <tr>
-                <th style="width:160px">Vật liệu</th>
-                <th style="width:85px">Rộng (mm)</th>
-                <th style="width:85px">Dài (mm)</th>
-                <th style="width:70px">Số tấm</th>
+                <th style="width:150px">Vật liệu</th>
+                <th style="width:80px">Rộng</th>
+                <th style="width:80px">Dài</th>
+                <th style="width:65px">Tấm</th>
                 <th style="width:80px">m²</th>
                 <th style="width:105px">Trạm cắt</th>
-                <th style="width:70px">Cắt tay</th>
-                <th style="width:70px">Đơn lỗi</th>
+                <th style="width:65px">Cắt tay</th>
+                <th style="width:65px">Lỗi</th>
                 <th>Ghi chú</th>
-                <th style="width:52px">Xóa</th>
+                <th style="width:48px">Xóa</th>
               </tr>
             </thead>
             <tbody id="designRows"></tbody>
           </table>
         </div>
-
-        <div class="bar" style="margin-bottom:10px;padding:0;border:0;background:none">
+        <div class="bar" style="margin-bottom:8px;padding:0;border:0;background:none">
           <button class="sec" id="btnAddRow">+ Thêm dòng vật liệu</button>
-          <label style="font-size:12px;color:var(--muted)">Danh sách mã đơn (mỗi dòng hoặc phẩy 1 mã, giữ hậu tố -1/2):</label>
+          <span class="meta">Mã đơn (mỗi dòng 1 mã, giữ hậu tố -1/2):</span>
         </div>
         <textarea id="dOrders" placeholder="#68115037PM-1
-#68115037PM-2
-4179606668"></textarea>
-
-        <div class="actions" style="margin-top:10px">
-          <button class="ok" id="btnPushBatch">Đẩy lô lên Backend</button>
-        </div>
+#68115037PM-2"></textarea>
+        <div class="actions"><button class="ok" id="btnPushBatch">Đẩy lô lên Backend</button></div>
       </div>
     </section>
-
-    <div class="card">
-      <h3>Log phản hồi</h3>
-      <pre id="logBox"></pre>
-    </div>
   </div>
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
-const LS_QUEUE_KEY = 'nth_q_cache_v2';
+const LS_KEY = 'nth_smart_board_v1';
 const inflight = new Set();
 const $ = id => document.getElementById(id);
+
+let state = {
+  items: [],
+  stageFilter: 'ALL',
+  customerFilter: 'ALL',
+  stationFilter: 'ALL',
+  agingOnly: false
+};
 
 const log = msg => {
   const t = new Date().toLocaleTimeString('vi-VN');
   $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent;
 };
 const normOrder = raw => String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
-const badgeClass = st => ['WAIT_PRINT','WAIT_CUT','CUT_DONE','ERROR'].includes(st) ? 'b-' + st : '';
+const inferCustomer = b => {
+  const tag = String(b.design_tag || b.batch_id || '').toUpperCase();
+  if (tag.startsWith('GEN')) return 'GEN';
+  if (tag.startsWith('OANH')) return 'Ms Oanh';
+  if (tag.startsWith('TDA')) return 'TDA';
+  if (tag.startsWith('UPE')) return 'UPE';
+  if (tag.startsWith('WS') || tag.startsWith('STOCK')) return 'STOCK/WS';
+  return b.customer || 'KHÁC';
+};
+const calcAgingHours = b => {
+  const ref = b.updated_at || b.created_at;
+  if (!ref) return 0;
+  const ms = Date.now() - new Date(ref).getTime();
+  return Number.isFinite(ms) && ms > 0 ? Math.round(ms / 36e5) : 0;
+};
+const nextActionText = b => {
+  const st = String(b.status || '').toUpperCase();
+  if (st === 'ERROR') return '⚠ Lỗi QC / Tái-nesting — ưu tiên cắt bù trước khi ghép lô mới.';
+  if (st === 'WAIT_PRINT') return '🖨 Đang chờ In UV → bấm Xong In để đẩy sang ' + (b.cut_station || 'CUT_1');
+  if (st === 'WAIT_CUT') return (b.need_print ? '✂ Đã in xong, chờ ' : '✂ Chỉ cắt (bỏ qua In), chờ ') + (b.cut_station || 'CUT_1');
+  if (st === 'CUT_DONE') return '✅ Đã cắt xong → chuyển QC kiểm & đóng gói.';
+  return 'Theo dõi tiến độ.';
+};
 
-document.querySelectorAll('.tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    $('tab-ops').classList.toggle('hide', btn.dataset.tab !== 'ops');
-    $('tab-design').classList.toggle('hide', btn.dataset.tab !== 'design');
-  });
-});
-
-function addDesignRow(preset = {}) {
-  const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td><input class="m-mat" value="${preset.mat || 'M2'}" /></td>
-    <td><input class="m-w" type="number" value="${preset.w || 910}" /></td>
-    <td><input class="m-h" type="number" value="${preset.h || 730}" /></td>
-    <td><input class="m-q" type="number" value="${preset.q || 1}" /></td>
-    <td><input class="m-area" type="number" step="0.0001" value="${preset.area || '0.6643'}" /></td>
-    <td>
-      <select class="m-st">
-        <option value="CUT_1">CUT_1</option>
-        <option value="CUT_2">CUT_2</option>
-        <option value="HAND_CUT">HAND_CUT</option>
-      </select>
-    </td>
-    <td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand ? 'checked' : ''} /></td>
-    <td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err ? 'checked' : ''} /></td>
-    <td><input class="m-note" value="${preset.note || ''}" placeholder="HÚT / Gấp..." /></td>
-    <td><button class="err m-del" style="padding:3px 7px">X</button></td>
-  `;
-  const recalc = () => {
-    const w = Number(tr.querySelector('.m-w').value || 0);
-    const h = Number(tr.querySelector('.m-h').value || 0);
-    const q = Number(tr.querySelector('.m-q').value || 1);
-    tr.querySelector('.m-area').value = ((w * h * q) / 1e6).toFixed(4);
-  };
-  tr.querySelector('.m-w').addEventListener('input', recalc);
-  tr.querySelector('.m-h').addEventListener('input', recalc);
-  tr.querySelector('.m-q').addEventListener('input', recalc);
-  tr.querySelector('.m-hand').addEventListener('change', e => {
-    if (e.target.checked) tr.querySelector('.m-st').value = 'HAND_CUT';
-  });
-  tr.querySelector('.m-del').addEventListener('click', () => tr.remove());
-  $('designRows').appendChild(tr);
+function enrichItems(rawItems) {
+  return (rawItems || []).map(b => ({
+    ...b,
+    customer: inferCustomer(b),
+    aging_h: calcAgingHours(b),
+    area_num: Number(b.area_m2 || 0)
+  }));
 }
 
-function renderBatchCard(b, orderNorm = '') {
-  const driveLink = b.drive_folder_url
+function renderKPIs() {
+  const all = state.items;
+  const bySt = st => all.filter(x => String(x.status).toUpperCase() === st);
+  const printL = bySt('WAIT_PRINT');
+  const cutL = bySt('WAIT_CUT');
+  const errL = bySt('ERROR');
+  const doneL = bySt('CUT_DONE');
+  const cutArea = cutL.reduce((s, x) => s + x.area_num, 0);
+
+  $('kAll').textContent = all.length;
+  $('kAllSub').textContent = `${all.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m² tổng`;
+  $('kPrint').textContent = printL.length;
+  $('kPrintSub').textContent = `${printL.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m² chờ in`;
+  $('kCut').textContent = cutL.length;
+  $('kCutSub').textContent = `${cutArea.toFixed(2)} m² chờ cắt`;
+  $('kErr').textContent = errL.length;
+  $('kDone').textContent = doneL.length;
+}
+
+function renderCustomerMatrix() {
+  const map = new Map();
+  state.items.forEach(b => {
+    const c = b.customer;
+    if (!map.has(c)) map.set(c, { c, total:0, print:0, cut:0, err:0, done:0, areaWait:0 });
+    const g = map.get(c);
+    g.total++;
+    const st = String(b.status).toUpperCase();
+    if (st === 'WAIT_PRINT') { g.print++; g.areaWait += b.area_num; }
+    else if (st === 'WAIT_CUT') { g.cut++; g.areaWait += b.area_num; }
+    else if (st === 'ERROR') { g.err++; g.areaWait += b.area_num; }
+    else if (st === 'CUT_DONE') g.done++;
+  });
+
+  const boxes = [{ c:'ALL', total:state.items.length, print:0, cut:0, err:0, done:0, areaWait:0 }];
+  state.items.forEach(b => {
+    const st = String(b.status).toUpperCase();
+    if (st === 'WAIT_PRINT') { boxes[0].print++; boxes[0].areaWait += b.area_num; }
+    else if (st === 'WAIT_CUT') { boxes[0].cut++; boxes[0].areaWait += b.area_num; }
+    else if (st === 'ERROR') { boxes[0].err++; boxes[0].areaWait += b.area_num; }
+    else if (st === 'CUT_DONE') boxes[0].done++;
+  });
+  Array.from(map.values()).sort((a,b) => b.areaWait - a.areaWait).forEach(v => boxes.push(v));
+
+  $('customerCards').innerHTML = boxes.map(g => {
+    const t = Math.max(1, g.total);
+    return `
+      <div class="cust-box ${state.customerFilter === g.c ? 'active' : ''}" onclick="setCustomerFilter('${g.c}')">
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px">
+          <span>${g.c === 'ALL' ? 'Tất cả khách' : g.c}</span>
+          <span>${g.total} lô</span>
+        </div>
+        <div class="meta" style="margin-top:2px">In:${g.print} · Cắt:${g.cut} · Lỗi:${g.err} · Xong:${g.done}</div>
+        <div class="meta">Tồn: <b>${g.areaWait.toFixed(2)} m²</b></div>
+        <div class="meter">
+          <i class="m-err" style="width:${(g.err/t)*100}%"></i>
+          <i class="m-print" style="width:${(g.print/t)*100}%"></i>
+          <i class="m-cut" style="width:${(g.cut/t)*100}%"></i>
+          <i class="m-done" style="width:${(g.done/t)*100}%"></i>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function getFilteredItems() {
+  let list = state.items.slice();
+  if (state.stageFilter !== 'ALL') list = list.filter(b => String(b.status).toUpperCase() === state.stageFilter);
+  if (state.customerFilter !== 'ALL') list = list.filter(b => b.customer === state.customerFilter);
+  if (state.stationFilter !== 'ALL') list = list.filter(b => String(b.cut_station).toUpperCase() === state.stationFilter);
+  if (state.agingOnly) list = list.filter(b => b.aging_h >= 24);
+
+  const sortMode = $('sortSelect').value;
+  const rank = st => st === 'ERROR' ? 0 : st === 'WAIT_PRINT' ? 1 : st === 'WAIT_CUT' ? 2 : 3;
+  list.sort((a, b) => {
+    if (sortMode === 'area_desc') return b.area_num - a.area_num;
+    if (sortMode === 'customer') return a.customer.localeCompare(b.customer) || b.aging_h - a.aging_h;
+    const r = rank(String(a.status).toUpperCase()) - rank(String(b.status).toUpperCase());
+    return r || (b.aging_h - a.aging_h) || (b.area_num - a.area_num);
+  });
+  return list;
+}
+
+function renderBatchRow(b, orderNorm = '') {
+  const st = String(b.status || '').toUpperCase();
+  const hot = b.aging_h >= 24 && st !== 'CUT_DONE';
+  const linkHtml = b.drive_folder_url
     ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive nesting</a>`
-    : '<span class="meta">Chưa có link Drive</span>';
-  const bId = b.batch_id || '';
+    : `<span class="meta">Chưa có link Drive</span>`;
   return `
-    <div class="item">
-      <div class="row">
-        <strong>${bId}</strong>
-        <span class="badge ${badgeClass(b.status)}">${b.status || ''}</span>
+    <div class="batch-row ${st === 'ERROR' ? 'err' : hot ? 'hot' : ''}">
+      <div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <strong>${b.batch_id}</strong>
+          <span class="badge b-${st}">${st}</span>
+          <span class="badge">${b.customer}</span>
+          ${hot ? `<span class="badge b-age">Tồn ${b.aging_h}h</span>` : ''}
+        </div>
+        <div class="meta" style="margin-top:4px">
+          Tag: ${b.design_tag || '-'} · VL: <b>${b.material || '-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station || '-'}</b> · In: ${b.need_print ? 'CÓ' : 'KHÔNG'}
+        </div>
+        <div class="next-step">${nextActionText(b)}</div>
+        <div class="actions">
+          <button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button>
+          <button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station || 'CUT_1'}','DONE_CUT')">Xong Cắt</button>
+          <button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','QC_ERR')">Lỗi QC</button>
+        </div>
       </div>
-      <div class="meta">Tag: ${b.design_tag || '-'} | VL: ${b.material || '-'} | m²: ${b.area_m2 || 0} | Trạm: ${b.cut_station || '-'} | In: ${b.need_print ? 'CÓ' : 'KHÔNG'}</div>
-      <div>${driveLink}</div>
-      <div class="actions">
-        <button class="sec" onclick="sendEvent('${bId}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button>
-        <button class="ok" onclick="sendEvent('${bId}','${orderNorm}','${b.cut_station || 'CUT_1'}','DONE_CUT')">Xong Cắt</button>
-        <button class="err" onclick="sendEvent('${bId}','${orderNorm}','QC','QC_ERR')">Báo lỗi QC</button>
-      </div>
+      <div style="text-align:right;font-size:12px">${linkHtml}</div>
     </div>`;
+}
+
+function renderBoard() {
+  const list = getFilteredItems();
+  $('filterSummary').textContent = `Khách: ${state.customerFilter} · Công đoạn: ${state.stageFilter} · Trạm: ${state.stationFilter} · ${list.length} lô`;
+  if (!list.length) {
+    $('stageBoard').innerHTML = '<div class="meta">Không có lô khớp bộ lọc hiện tại.</div>';
+    return;
+  }
+  const orderStages = ['ERROR', 'WAIT_PRINT', 'WAIT_CUT', 'CUT_DONE'];
+  const labels = {
+    ERROR: '1. Lỗi / Tái-nesting (ưu tiên cao nhất)',
+    WAIT_PRINT: '2. Đang chờ In UV',
+    WAIT_CUT: '3. Chờ Cắt (đã in xong + lô chỉ cắt)',
+    CUT_DONE: '4. Đã cắt xong / Chờ QC'
+  };
+  $('stageBoard').innerHTML = orderStages.map(st => {
+    const grp = list.filter(x => String(x.status).toUpperCase() === st);
+    if (!grp.length) return '';
+    const areaSum = grp.reduce((s, x) => s + x.area_num, 0).toFixed(2);
+    return `
+      <div class="stage-group">
+        <div class="stage-hdr s-${st}">
+          <span>${labels[st]}</span>
+          <span>${grp.length} lô · ${areaSum} m²</span>
+        </div>
+        ${grp.map(b => renderBatchRow(b, '')).join('')}
+      </div>`;
+  }).join('');
+}
+
+function setCustomerFilter(c) {
+  state.customerFilter = c;
+  renderCustomerMatrix();
+  renderBoard();
+}
+
+async function loadBoard(forceLive = false) {
+  if (!forceLive) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (saved && Array.isArray(saved.items)) {
+        state.items = enrichItems(saved.items);
+        renderKPIs(); renderCustomerMatrix(); renderBoard();
+        $('syncBadge').textContent = 'Cache cục bộ (đang đối chiếu...)';
+      }
+    } catch (_) {}
+  }
+  try {
+    const res = await fetch(`${API_URL}?op=queue&station=ALL`, { cache: 'no-store' });
+    const data = await res.json();
+    state.items = enrichItems(data.items || []);
+    localStorage.setItem(LS_KEY, JSON.stringify({ ts: Date.now(), items: state.items }));
+    renderKPIs(); renderCustomerMatrix(); renderBoard();
+    $('syncBadge').textContent = 'Live ' + new Date().toLocaleTimeString('vi-VN');
+  } catch (e) {
+    $('syncBadge').textContent = 'Lỗi tải live';
+    log('QUEUE ERR: ' + e.message);
+  }
+}
+
+async function doLookup() {
+  const ord = normOrder($('orderInput').value);
+  if (!ord) return;
+  $('lookupMeta').textContent = `Đang tra ${ord}...`;
+  const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`, { cache: 'no-store' });
+  const data = await res.json();
+  const batches = enrichItems(data.batches || []);
+  $('lookupMeta').textContent = `Mã chuẩn: ${ord} — ${batches.length} lô liên quan`;
+  $('lookupResult').innerHTML = batches.length
+    ? batches.map(b => renderBatchRow(b, ord)).join('')
+    : '<div class="meta">Chưa có lô nào map mã này.</div>';
 }
 
 async function postJson(payload) {
@@ -228,45 +424,6 @@ async function postJson(payload) {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   });
-}
-
-async function pushDesignBatch() {
-  const rows = Array.from($('designRows').querySelectorAll('tr')).map(tr => {
-    const handCut = tr.querySelector('.m-hand').checked;
-    return {
-      material: tr.querySelector('.m-mat').value.trim(),
-      qty_sheets: Number(tr.querySelector('.m-q').value || 1),
-      area_m2: Number(tr.querySelector('.m-area').value || 0),
-      cut_station: tr.querySelector('.m-st').value,
-      need_print: !handCut,
-      hand_cut: handCut,
-      is_rework: tr.querySelector('.m-err').checked,
-      note: tr.querySelector('.m-note').value.trim()
-    };
-  }).filter(r => r.material);
-
-  const orders = $('dOrders').value
-    .split(/[\n,;]+/)
-    .map(normOrder)
-    .filter(Boolean);
-
-  if (!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
-  const payload = {
-    op: 'create_batch',
-    request_id: 'BATCH_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    customer: $('dCustomer').value.trim() || 'GEN',
-    source_tab: $('dTab').value.trim() || 'DATA TỔNG',
-    design_tag: $('dTag').value.trim(),
-    drive_folder_url: $('dDrive').value.trim(),
-    designer: ($('actorInput').value || '').trim() || 'DESIGN',
-    batches: rows,
-    orders
-  };
-
-  await postJson(payload);
-  log(`PUSH BATCH (${rows.length} lô, ${orders.length} mã) -> chờ 1.8s sync...`);
-  localStorage.removeItem(LS_QUEUE_KEY);
-  setTimeout(() => { doQueue(); doSummary(); }, 1800);
 }
 
 async function sendEvent(batchId, orderNorm, station, action) {
@@ -287,67 +444,110 @@ async function sendEvent(batchId, orderNorm, station, action) {
       actor
     });
     log(`SENT ${action} -> ${batchId} (${actor})`);
-    localStorage.removeItem(LS_QUEUE_KEY);
-    setTimeout(() => { doQueue(); doSummary(); if (normOrder($('orderInput').value)) doLookup(); }, 1500);
+    localStorage.removeItem(LS_KEY);
+    setTimeout(() => { loadBoard(true); if (normOrder($('orderInput').value)) doLookup(); }, 1500);
   } finally {
     setTimeout(() => inflight.delete(key), 1500);
   }
 }
 
-async function doLookup() {
-  const ord = normOrder($('orderInput').value);
-  if (!ord) return;
-  $('lookupMeta').textContent = `Đang tra ${ord}...`;
-  const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`, { cache: 'no-store' });
-  const data = await res.json();
-  const batches = data.batches || [];
-  $('lookupMeta').textContent = `Mã chuẩn: ${ord} — ${batches.length} lô`;
-  $('lookupList').innerHTML = batches.length ? batches.map(b => renderBatchCard(b, ord)).join('') : '<div class="meta">Không tìm thấy lô.</div>';
+function addDesignRow(preset = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input class="m-mat" value="${preset.mat || 'M2'}" /></td>
+    <td><input class="m-w" type="number" value="${preset.w || 910}" /></td>
+    <td><input class="m-h" type="number" value="${preset.h || 730}" /></td>
+    <td><input class="m-q" type="number" value="${preset.q || 1}" /></td>
+    <td><input class="m-area" type="number" step="0.0001" value="${preset.area || '0.6643'}" /></td>
+    <td><select class="m-st"><option value="CUT_1">CUT_1</option><option value="CUT_2">CUT_2</option><option value="HAND_CUT">HAND_CUT</option></select></td>
+    <td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand ? 'checked' : ''} /></td>
+    <td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err ? 'checked' : ''} /></td>
+    <td><input class="m-note" value="${preset.note || ''}" /></td>
+    <td><button class="err m-del" style="padding:3px 7px">X</button></td>
+  `;
+  const recalc = () => {
+    const w = Number(tr.querySelector('.m-w').value || 0);
+    const h = Number(tr.querySelector('.m-h').value || 0);
+    const q = Number(tr.querySelector('.m-q').value || 1);
+    tr.querySelector('.m-area').value = ((w * h * q) / 1e6).toFixed(4);
+  };
+  tr.querySelector('.m-w').addEventListener('input', recalc);
+  tr.querySelector('.m-h').addEventListener('input', recalc);
+  tr.querySelector('.m-q').addEventListener('input', recalc);
+  tr.querySelector('.m-hand').addEventListener('change', e => { if (e.target.checked) tr.querySelector('.m-st').value = 'HAND_CUT'; });
+  tr.querySelector('.m-del').addEventListener('click', () => tr.remove());
+  $('designRows').appendChild(tr);
 }
 
-function renderQueue(data) {
-  const items = data.items || [];
-  $('queueMeta').textContent = `Trạm: ${data.station || 'ALL'} — ${items.length} lô`;
-  $('queueList').innerHTML = items.length ? items.map(b => renderBatchCard(b, '')).join('') : '<div class="meta">Không có lô chờ.</div>';
+async function pushDesignBatch() {
+  const rows = Array.from($('designRows').querySelectorAll('tr')).map(tr => {
+    const handCut = tr.querySelector('.m-hand').checked;
+    return {
+      material: tr.querySelector('.m-mat').value.trim(),
+      qty_sheets: Number(tr.querySelector('.m-q').value || 1),
+      area_m2: Number(tr.querySelector('.m-area').value || 0),
+      cut_station: tr.querySelector('.m-st').value,
+      need_print: !handCut,
+      hand_cut: handCut,
+      is_rework: tr.querySelector('.m-err').checked,
+      note: tr.querySelector('.m-note').value.trim()
+    };
+  }).filter(r => r.material);
+  const orders = $('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean);
+  if (!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
+  await postJson({
+    op: 'create_batch',
+    request_id: 'BATCH_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    customer: $('dCustomer').value.trim() || 'GEN',
+    source_tab: $('dTab').value.trim() || 'DATA TỔNG',
+    design_tag: $('dTag').value.trim(),
+    drive_folder_url: $('dDrive').value.trim(),
+    designer: ($('actorInput').value || '').trim() || 'DESIGN',
+    batches: rows,
+    orders
+  });
+  log(`PUSH ${rows.length} lô, ${orders.length} mã`);
+  localStorage.removeItem(LS_KEY);
+  setTimeout(() => loadBoard(true), 1800);
 }
 
-async function doQueue() {
-  const st = $('stationSelect').value;
-  try {
-    const cached = JSON.parse(localStorage.getItem(LS_QUEUE_KEY) || '{}');
-    if (cached[st]) renderQueue(cached[st]);
-  } catch (_) {}
-  const res = await fetch(`${API_URL}?op=queue&station=${encodeURIComponent(st)}`, { cache: 'no-store' });
-  const data = await res.json();
-  renderQueue(data);
-  try {
-    const cached = JSON.parse(localStorage.getItem(LS_QUEUE_KEY) || '{}');
-    cached[st] = data;
-    localStorage.setItem(LS_QUEUE_KEY, JSON.stringify(cached));
-  } catch (_) {}
-}
-
-async function doSummary() {
-  const res = await fetch(`${API_URL}?op=summary`, { cache: 'no-store' });
-  const data = await res.json();
-  if (!data.ok) return;
-  $('kPrint').textContent = data.counts.WAIT_PRINT ?? 0;
-  $('kCut').textContent = data.counts.WAIT_CUT ?? 0;
-  $('kDone').textContent = data.counts.CUT_DONE ?? 0;
-  $('kErr').textContent = `${data.counts.ERROR ?? 0} / ${data.area_wait_cut ?? 0}`;
-}
-
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-ops').classList.toggle('hide', btn.dataset.tab !== 'ops');
+    $('tab-design').classList.toggle('hide', btn.dataset.tab !== 'design');
+  });
+});
+document.querySelectorAll('.kpi').forEach(k => {
+  k.addEventListener('click', () => {
+    document.querySelectorAll('.kpi').forEach(x => x.classList.remove('active'));
+    k.classList.add('active');
+    state.stageFilter = k.dataset.stage;
+    renderBoard();
+  });
+});
+document.querySelectorAll('#stationChips .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('#stationChips .chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    state.stationFilter = c.dataset.st;
+    renderBoard();
+  });
+});
+document.querySelectorAll('.chip[data-sample]').forEach(c => {
+  c.addEventListener('click', () => { $('orderInput').value = c.dataset.sample; doLookup(); });
+});
+$('chkAgingOnly').addEventListener('change', e => { state.agingOnly = e.target.checked; renderBoard(); });
+$('sortSelect').addEventListener('change', renderBoard);
+$('btnRefreshAll').addEventListener('click', () => loadBoard(true));
 $('btnLookup').addEventListener('click', doLookup);
-$('btnQueue').addEventListener('click', doQueue);
-$('btnSummary').addEventListener('click', doSummary);
-$('stationSelect').addEventListener('change', doQueue);
 $('orderInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
 $('btnAddRow').addEventListener('click', () => addDesignRow());
 $('btnPushBatch').addEventListener('click', pushDesignBatch);
 
 addDesignRow({ mat: 'M2', w: 910, h: 730, q: 1, area: '0.6643' });
-doQueue();
-doSummary();
+loadBoard(false);
 </script>
 </body>
 </html>
