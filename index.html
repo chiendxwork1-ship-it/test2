@@ -546,7 +546,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v48</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49</span></div>
       </div>
     </div>
 
@@ -2800,21 +2800,20 @@ async function openNestPreview(driveUrl, batchId) {
   $('nestGrid').innerHTML = embedHtml;
   $('nestStatus').innerHTML = `Đang mở thư mục <code>${fid}</code> · nếu cần soi DXF/PNG cục bộ hãy bấm <b>Soi file máy</b>.`;
 
+  // Chạy ngầm để làm ấm cache cho lần sau, KHÔNG ghi đè/giật lại iframe đang mở
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 1600) : null;
-  try {
-    const r = await fetch(`${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=80`, { cache: 'no-store', signal: ctrl?.signal });
-    const d = await r.json();
-    const files = Array.isArray(d?.files) ? d.files : (Array.isArray(d?.items) ? d.items : null);
-    if (d?.ok && files && files.length) {
-      NEST_FILES = files;
-      NEST_CACHE.set(fid, NEST_FILES);
-      $('nestStatus').textContent = `${NEST_FILES.length} file PNG/DXF`;
-      renderNestGrid();
-      return;
-    }
-  } catch (_) {}
-  finally { if (timer) clearTimeout(timer); }
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+  fetch(`${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=80`, { cache: 'no-store', signal: ctrl?.signal })
+    .then(r => r.json())
+    .then(d => {
+      const files = Array.isArray(d?.files) ? d.files : (Array.isArray(d?.items) ? d.items : null);
+      if (d?.ok && files && files.length) {
+        NEST_CACHE.set(fid, files);
+        if ($('nestStatus')) $('nestStatus').innerHTML = `Đã lưu cache ${files.length} file cho lần mở sau · <b>Soi file máy</b> để xem DXF/PNG trực tiếp.`;
+      }
+    })
+    .catch(() => {})
+    .finally(() => { if (timer) clearTimeout(timer); });
 
   // Fallback trực quan: nhúng khung Drive Folder (khi thư mục chia sẻ quyền xem) + giữ nút Soi file máy
   $('nestStatus').innerHTML = `Backend chưa trả danh sách JSON cho thư mục <code>${fid}</code>. Đang mở khung Drive nhúng bên dưới (hoặc bấm <b>Soi file máy</b>).`;
