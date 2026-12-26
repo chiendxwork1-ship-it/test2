@@ -438,20 +438,20 @@
     .tm-card.urgent .vt-anchor-hdr { background:#fef2f2; color:#991b1b; border-bottom:1px solid #fecaca; }
     .tm-card.assigned .vt-anchor-hdr { background:#eff6ff; color:#1e40af; border-bottom:1px solid #bfdbfe; }
     .vt-anchor-code {
-      font-size:14.5px; font-weight:800; letter-spacing:.2px;
+      font-size:15.5px; font-weight:900; letter-spacing:.35px;
       font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,sans-serif;
-      color:inherit;
+      color:#ffffff;
     }
     .vt-anchor-right { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
     .vt-anchor-stage {
-      background:#ffffff; color:#334155; border:1px solid var(--line2); border-radius:5px;
-      padding:2px 7px; font-size:10.5px; font-weight:700;
+      background:#ffffff; color:#0f172a; border-radius:5px;
+      padding:2px 8px; font-size:10.5px; font-weight:900; letter-spacing:.2px;
     }
     .vt-anchor-scope {
-      background:#ffffff; color:#475569; border:1px solid var(--line);
-      border-radius:5px; padding:2px 7px; font-size:10px; font-weight:600;
+      background:rgba(255,255,255,.16); color:#f8fafc; border:1px solid rgba(255,255,255,.28);
+      border-radius:5px; padding:2px 7px; font-size:10px; font-weight:700;
     }
-    .vt-anchor-dl { font-size:10.5px; color:var(--muted); font-weight:600; }
+    .vt-anchor-dl { font-size:10.5px; color:#e2e8f0; font-weight:600; }
     .tm-card { overflow:hidden; }
 
   
@@ -579,7 +579,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49-soft-fixed</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49-audited</span></div>
       </div>
     </div>
 
@@ -1089,7 +1089,6 @@ let CATALOG = {
   stages: [],
   config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
 };
-const DEFAULT_WORKERS = ['Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Mai Trọng Thảo', 'QC'];
 const FALLBACK_CATALOG = {
   workers: ['QC'],
   printers: ['IN_1'],
@@ -3258,7 +3257,7 @@ $('loginForm').addEventListener('submit',async e=>{
   } catch (_) {}
   AUTH = { staff, stage, at: Date.now() };
   localStorage.setItem(LS.auth, JSON.stringify(AUTH));
-  applyRoleNavigation(); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
+  updateAuthUI(); updateGateBadge();
   $('loginModal').classList.add('hide');
 });
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
