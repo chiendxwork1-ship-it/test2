@@ -288,7 +288,7 @@
           </div>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
-          Chưa duyệt, chưa phân luồng hoặc chưa đặt <b>Deadline hoàn thành</b> thì lô không xuống Tổ Máy. Tổ trưởng (vd: <b>Vũ Thị Thu</b>) có thể giao riêng hoặc để mặc định theo hệ thống.
+          Chưa duyệt hoặc chưa phân luồng thì lô chưa xuống Tổ Máy; <b>Deadline có thể để trống</b> (hoặc đặt sau) vẫn đẩy được. Tổ trưởng (vd: <b>Vũ Thị Thu</b>) có thể giao riêng hoặc để mặc định theo hệ thống.
         </div>
         <div class="tbl-wrap">
           <table>
@@ -519,13 +519,13 @@ function updateGateBadge() {
 }
 function isGateReady(b) {
   const approved = String(b.gate_status || 'CHỜ_DUYỆT').toUpperCase() === 'ĐÃ_DUYỆT';
-  const hasDeadline = Boolean(String(b.deadline_at || '').trim());
+  const hasDeadline = Boolean(String(b.deadline_at || '').trim()); // linh hoạt: không bắt buộc deadline
   const mode = String(b.assign_mode || 'DEFAULT').toUpperCase();
   const hasTarget = mode === 'MACHINE' ? Boolean(b.cut_station || b.print_station)
     : mode === 'PERSON' ? Boolean(b.assigned_worker)
     : mode === 'BOTH' ? Boolean((b.cut_station || b.print_station) && b.assigned_worker)
     : Boolean(b.cut_station || b.print_station);
-  return approved && hasDeadline && hasTarget;
+  return approved && hasTarget;
 }
 function renderGateTable() {
   const tb = $('gateTbody');
@@ -574,7 +574,7 @@ async function approveAndReleaseBatch(batchId) {
   const mode = $('mode_'+batchId)?.value || 'DEFAULT';
   const station = $('st_'+batchId)?.value || '';
   const worker = $('wk_'+batchId)?.value || '';
-  if (!deadline) return alert('Bắt buộc đặt deadline hoàn thành trước khi mở xuống Tổ Máy.');
+  const deadlineLabel = deadline || 'CHƯA_ĐẶT';
   const isPrint = station.startsWith('IN_');
   const cur = state.items.find(x => x.batch_id === batchId);
   if (cur) {
@@ -591,7 +591,7 @@ async function approveAndReleaseBatch(batchId) {
     request_id: 'GATE_' + Date.now() + '_' + batchId,
     batch_id: batchId,
     gate_status: 'ĐÃ_DUYỆT',
-    deadline_at: deadline,
+    deadline_at: deadline || '',
     assign_mode: mode,
     print_station: isPrint ? station : (cur?.print_station || ''),
     cut_station: !isPrint ? station : (cur?.cut_station || ''),
@@ -755,7 +755,7 @@ function pillClass(st) { return st==='LỖI_TÁI_NESTING'?'err':st==='CHỜ_IN_U
 function isReleasedToShop(b) {
   const gs = String(b.gate_status || '').toUpperCase();
   const dl = String(b.deadline_at || '').trim();
-  return (gs === 'ĐÃ_DUYỆT' || gs === 'APPROVED' || gs === 'OPEN') && Boolean(dl);
+  return (gs === 'ĐÃ_DUYỆT' || gs === 'APPROVED' || gs === 'OPEN');
 }
 function renderTomayCard(b, isMine) {
   const mode = String(b.assign_mode || 'DEFAULT').toUpperCase();
@@ -769,7 +769,7 @@ function renderTomayCard(b, isMine) {
         <b>${b.batch_id}</b>
         <span class="pill ${isMine?'warn':'info'}">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
         <span class="pill">${mode}</span>
-        <span style="font-size:11px;color:var(--muted)">Hạn: ${String(b.deadline_at||'').replace('T',' ').slice(0,16)}</span>
+        <span style="font-size:11px;color:var(--muted)">Hạn: ${String(b.deadline_at||'').trim() ? String(b.deadline_at||'').replace('T',' ').slice(0,16) : 'Chưa đặt hạn'}</span>
       </div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${b.customer} · <b>${b.material||'-'}</b> · ${b.area_num.toFixed(2)} m² · <b>${st}</b> · Người: <b>${who}</b></div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
