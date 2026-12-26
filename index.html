@@ -546,7 +546,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v46</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v47</span></div>
       </div>
     </div>
 
@@ -2750,18 +2750,75 @@ function renderNestGrid() {
 
 async function openNestPreview(driveUrl, batchId) {
   $('nestModal').classList.remove('hide');
+  // Fallback: nếu driveUrl rỗng, tìm trong state.items theo batchId hoặc design_tag
+  let resolvedUrl = String(driveUrl || '').trim();
+  if (!resolvedUrl && batchId) {
+    const match = state.items.find(x =>
+      String(x.batch_id || '').toUpperCase() === String(batchId).toUpperCase() ||
+      String(x.design_tag || '').toUpperCase() === String(batchId).toUpperCase()
+    );
+    if (match && match.drive_folder_url) resolvedUrl = String(match.drive_folder_url).trim();
+  }
+
   $('nestTitle').textContent = `Xem nhanh · ${batchId || 'Thư mục'}`;
-  $('nestOpenDrive').href = driveUrl || '#';
-  const fid = folderIdFromUrl(driveUrl);
-  if (NEST_CACHE.has(fid||driveUrl)) { NEST_FILES = NEST_CACHE.get(fid||driveUrl); $('nestStatus').textContent=`${NEST_FILES.length} file (cache)`; renderNestGrid(); return; }
-  NEST_FILES = []; $('nestStatus').textContent='Đang tải danh sách...'; renderNestGrid();
-  if (!fid) { $('nestStatus').textContent='Không có ID thư mục.'; return; }
-  try {
-    const r = await fetch(`${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=60`,{cache:'no-store'});
-    const d = await r.json();
-    if (d?.ok && Array.isArray(d.files)) { NEST_FILES = d.files; NEST_CACHE.set(fid,NEST_FILES); $('nestStatus').textContent=`${NEST_FILES.length} file PNG/DXF`; renderNestGrid(); return; }
-  } catch(_){}
-  $('nestStatus').textContent='Không lấy được danh sách từ Drive (dùng "Soi file máy").';
+  const openBtn = $('nestOpenDrive');
+  if (openBtn) {
+    openBtn.href = resolvedUrl || '#';
+    openBtn.style.opacity = resolvedUrl ? '1' : '.5';
+  }
+
+  const fid = folderIdFromUrl(resolvedUrl);
+  if (NEST_CACHE.has(fid || resolvedUrl)) {
+    const cached = NEST_CACHE.get(fid || resolvedUrl);
+    if (Array.isArray(cached) && cached.length) {
+      NEST_FILES = cached;
+      $('nestStatus').textContent = `${NEST_FILES.length} file (cache)`;
+      renderNestGrid();
+      return;
+    }
+  }
+
+  NEST_FILES = [];
+  $('nestStatus').textContent = 'Đang lấy danh sách file từ Drive...';
+  renderNestGrid();
+
+  if (!fid) {
+    $('nestStatus').innerHTML = 'Lô này chưa có link thư mục Drive. Bấm <b>Soi file máy</b> để mở trực tiếp PNG/DXF.';
+    return;
+  }
+
+  // Thử nhiều op/tham số phổ biến của Apps Script backend
+  const endpoints = [
+    `${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=80`,
+    `${API_URL}?op=danh_sach_file&folder_id=${encodeURIComponent(fid)}`,
+    `${API_URL}?op=drive_files&id=${encodeURIComponent(fid)}`
+  ];
+  for (const url of endpoints) {
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      const d = await r.json();
+      const files = Array.isArray(d?.files) ? d.files : (Array.isArray(d?.items) ? d.items : null);
+      if (d?.ok && files && files.length) {
+        NEST_FILES = files;
+        NEST_CACHE.set(fid, NEST_FILES);
+        $('nestStatus').textContent = `${NEST_FILES.length} file PNG/DXF`;
+        renderNestGrid();
+        return;
+      }
+    } catch (_) {}
+  }
+
+  // Fallback trực quan: nhúng khung Drive Folder (khi thư mục chia sẻ quyền xem) + giữ nút Soi file máy
+  $('nestStatus').innerHTML = `Backend chưa trả danh sách JSON cho thư mục <code>${fid}</code>. Đang mở khung Drive nhúng bên dưới (hoặc bấm <b>Soi file máy</b>).`;
+  $('nestGrid').innerHTML = `
+    <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">
+      <iframe src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(fid)}#grid"
+        style="width:100%;height:380px;border:1px solid var(--line2);border-radius:8px;background:#fff"
+        loading="lazy"></iframe>
+      <div style="font-size:11.5px;color:var(--muted)">
+        Nếu khung Drive trắng do quyền riêng tư/đăng nhập, bấm <b>Mở Drive</b> ở góc trên hoặc <b>Soi file máy</b> để xem DXF/PNG offline.
+      </div>
+    </div>`;
 }
 
 /* TEM & ĐỒNG BỘ */
@@ -3392,6 +3449,26 @@ $('lStaff')?.addEventListener('change', () => {
 });
 
 updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); renderHist(); addDesignRow(); loadBoard(false); setTimeout(syncCatalogFromBackend, 120);
+
+(function enableNestDrop(){
+  const modal = $('nestModal');
+  if (!modal) return;
+  modal.addEventListener('dragover', e => { e.preventDefault(); });
+  modal.addEventListener('drop', async e => {
+    e.preventDefault();
+    const fs = Array.from(e.dataTransfer?.files || []).filter(f => /\.(dxf|png|jpe?g|webp|gif)$/i.test(f.name));
+    if (!fs.length) return;
+    const add = [];
+    for (const f of fs) {
+      if (f.name.toLowerCase().endsWith('.dxf')) add.push({ name:f.name, size:f.size, localText: await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text()) });
+      else add.push({ name:f.name, size:f.size, localDataUrl: await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(f); }) });
+    }
+    NEST_FILES = [...add, ...NEST_FILES];
+    $('nestStatus').textContent = `Đã nạp ${add.length} file từ máy`;
+    renderNestGrid();
+  });
+})();
+
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
 
