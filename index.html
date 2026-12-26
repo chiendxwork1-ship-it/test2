@@ -260,19 +260,19 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v21</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v22</span></div>
       </div>
     </div>
 
     <nav class="nav">
-      <button class="nav-btn active" data-view="dieudo"><span>Điều độ &amp; Tra cứu</span><span>›</span></button>
-      <button class="nav-btn" data-view="dieuphoi"><span>Kế hoạch &amp; Điều phối</span><span>›</span></button>
-      <button class="nav-btn" data-view="tomay"><span>Bàn Tổ máy</span><span>›</span></button>
-      <button class="nav-btn" data-view="viectoi"><span>Việc của tôi</span><span>›</span></button>
+      <div style="font-size:10px;font-weight:700;color:var(--muted);padding:4px 10px 2px;text-transform:uppercase;letter-spacing:.4px">Thực thi</div>
+      <button class="nav-btn active" data-view="viectoi"><span>Việc của tôi</span><span>›</span></button>
+      <button class="nav-btn" data-view="quetpass"><span>Quét PASS &amp; Tem</span><span>›</span></button>
       <button class="nav-btn" data-view="qc"><span>QC Kiểm tra</span><span>›</span></button>
-      <button class="nav-btn" data-view="daylo"><span>Đẩy lô &amp; Tem</span><span>›</span></button>
-      <button class="nav-btn" data-view="quetpass"><span>Quét PASS</span><span>›</span></button>
-      <button class="nav-btn" data-view="nhatky"><span>Nhật ký</span><span>›</span></button>
+      <div style="font-size:10px;font-weight:700;color:var(--muted);padding:8px 10px 2px;text-transform:uppercase;letter-spacing:.4px">Điều hành</div>
+      <button class="nav-btn" data-view="tomay"><span>Bàn Tổ máy</span><span>›</span></button>
+      <button class="nav-btn" data-view="dieuphoi"><span>Cửa duyệt &amp; Đẩy lô</span><span>›</span></button>
+      <button class="nav-btn" data-view="dieudo"><span>Tra cứu &amp; Nhật ký</span><span>›</span></button>
     </nav>
 
     <div class="side-meta">
@@ -300,11 +300,12 @@
   </aside>
 
   <main class="main">
-    <section id="view-dieudo" class="view">
+    <section id="view-dieudo" class="view hide">
       <div class="bar">
         <input id="orderInput" placeholder="Mã đơn (vd: 68115037PM-1, 11)..." style="min-width:220px;flex:1.3" />
         <button id="btnLookup">Tra cứu</button>
         <button class="ok" id="btnQueue">Hàng đợi</button>
+        <button type="button" class="ghost sm" onclick="switchView('nhatky')">Nhật ký</button>
         <input id="quickSearch" placeholder="Lọc lô / VL / nhãn..." style="width:170px" />
         <select id="sortSel">
           <option value="priority">Ưu tiên: Lỗi → Tồn lâu</option>
@@ -436,6 +437,7 @@
           <div class="card-title">Cửa điều tiết Thiết kế → Tổ Máy <span class="pill warn" id="gateRoleBadge">Quyền duyệt: Chờ kiểm tra</span> <span class="pill info" id="gateCountsPill">Chờ: 0 · Đã duyệt: 0</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <select id="gateScopeFilter"><option value="PENDING_GATE" selected>Chờ duyệt cửa</option><option value="APPROVED">Đã duyệt (đã đẩy xuống máy)</option><option value="ALL">Tất cả lô</option></select>
+            <button type="button" class="ghost sm" onclick="switchView('daylo')">+ Đẩy lô mới</button>
             <button type="button" class="ghost sm" id="btnRefreshGate">Tải lại</button>
           </div>
         </div>
@@ -570,7 +572,7 @@
     </section>
 
     
-    <section id="view-viectoi" class="view hide">
+    <section id="view-viectoi" class="view">
       <div class="card">
         <div class="card-top">
           <div class="card-title">VIỆC CỦA TÔI (MÀN THỢ VẬN HÀNH) <span class="pill info" id="vtUserBadge">Chưa đăng nhập</span></div>
@@ -673,7 +675,7 @@
       <div class="card">
         <div class="card-top">
           <div class="card-title">Quét QR ghi PASS (chống trùng 8s)</div>
-          <span id="passStatus" style="font-size:12px;color:var(--muted)">Chờ quét</span>
+          <div style="display:flex;gap:6px;align-items:center"><button type="button" class="ghost sm" onclick="switchView('daylo')">🏷 Tạo / In tem lô</button><span id="passStatus" style="font-size:12px;color:var(--muted)">Chờ quét</span></div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px">
           <div style="display:flex;flex-direction:column;gap:8px">
@@ -865,7 +867,7 @@ function applyRoleNavigation() {
       btn.classList.remove('hide');
     } else {
       // Tổ viên: giữ Việc của tôi, Quét PASS, Nhật ký, và cho phép xem Điều độ/Bàn Tổ máy nếu muốn
-      const allowedForWorker = ['viectoi', 'qc', 'quetpass', 'tomay', 'dieudo'];
+      const allowedForWorker = ['viectoi', 'quetpass', 'qc'];
       btn.classList.toggle('hide', !allowedForWorker.includes(v));
     }
   });
