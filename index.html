@@ -429,6 +429,31 @@
       font-size:10.5px; gap:5px;
     }
 
+  
+    .vt-anchor-hdr {
+      display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+      margin:-8px -10px 4px -10px; padding:8px 11px;
+      background:#0f172a; color:#ffffff; border-radius:9px 9px 0 0;
+    }
+    .tm-card.urgent .vt-anchor-hdr { background:#7f1d1d; }
+    .tm-card.assigned .vt-anchor-hdr { background:#1e3a8a; }
+    .vt-anchor-code {
+      font-size:15.5px; font-weight:900; letter-spacing:.35px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,sans-serif;
+      color:#ffffff;
+    }
+    .vt-anchor-right { display:flex; gap:5px; align-items:center; flex-wrap:wrap; }
+    .vt-anchor-stage {
+      background:#ffffff; color:#0f172a; border-radius:5px;
+      padding:2px 8px; font-size:10.5px; font-weight:900; letter-spacing:.2px;
+    }
+    .vt-anchor-scope {
+      background:rgba(255,255,255,.16); color:#f8fafc; border:1px solid rgba(255,255,255,.28);
+      border-radius:5px; padding:2px 7px; font-size:10px; font-weight:700;
+    }
+    .vt-anchor-dl { font-size:10.5px; color:#e2e8f0; font-weight:600; }
+    .tm-card { overflow:hidden; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -441,7 +466,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v35</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v36</span></div>
       </div>
     </div>
 
@@ -1264,17 +1289,14 @@ function renderViecToiCard(b, isMine) {
   const dlTxt = String(b.deadline_at || '').trim() ? String(b.deadline_at).replace('T', ' ').slice(0, 16) : 'Chưa đặt hạn';
   const totalFiles = Math.max(1, Number(b.qty_sheets || 1));
   const stepStage = getCurrentFlowStage(b);
-  const stTone = pillClass(st);
   const mainBtnCls = dept.cls === 'btn-update' ? 'btn-update sm' : 'btn-compact-ok sm';
   return `<div class="tm-card ${isMine?'assigned':'common'}">
-    <div class="vt-info-head">
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <span class="vt-batch-id">${b.batch_id}</span>
-        <span class="vt-status-badge ${stTone}">${st}</span>
-      </div>
-      <div style="display:flex;gap:5px;align-items:center;font-size:11px">
-        <span class="pill ${isMine?'warn':'info'}">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
-        <span style="font-weight:700;color:${dlTxt==='Chưa đặt hạn'?'var(--muted)':'#b45309'}">${dlTxt}</span>
+    <div class="vt-anchor-hdr">
+      <span class="vt-anchor-code">${b.batch_id}</span>
+      <div class="vt-anchor-right">
+        <span class="vt-anchor-stage">${st}</span>
+        <span class="vt-anchor-scope">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
+        <span class="vt-anchor-dl">${dlTxt}</span>
       </div>
     </div>
 
