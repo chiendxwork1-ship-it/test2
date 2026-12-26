@@ -329,6 +329,19 @@
     .qscan-qr-img { width:92px; height:92px; padding:4px; }
     .qscan-code-box { font-size:12px; padding:6px 8px; }
 
+  
+    .scan-confirm-box {
+      margin-top:6px; padding:9px 11px; border-radius:9px;
+      background:#fffbeb; border:1px solid #f59e0b; color:#0f172a;
+      display:flex; flex-direction:column; gap:7px;
+    }
+    .scan-confirm-top {
+      display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+      font-size:12px; font-weight:700;
+    }
+    .scan-confirm-meta { font-size:11.5px; color:var(--muted); }
+    .scan-confirm-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -341,7 +354,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v31</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v32</span></div>
       </div>
     </div>
 
@@ -775,7 +788,7 @@
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px">
-                <input type="checkbox" id="chkAutoSendScan" checked /> Quét xong tự ghi nhận ngay
+                <input type="checkbox" id="chkAutoSendScan" /> Tự ghi ngay (không khuyến nghị)
               </label>
               <select id="passFileMode" style="font-size:11.5px;padding:4px 7px" title="Cách ghi khi mã là lô/file">
                 <option value="AUTO_STAGE">Theo công đoạn (IN / CẮT / QC)</option>
@@ -790,6 +803,25 @@
               <button class="err" id="btnPassErr">Lỗi</button>
             </div>
             <div id="passBanner" class="pill ok" style="padding:8px 10px;border-radius:7px">Mở cam hoặc bắn mã — tự nhận lô/file và ghi đúng bước (In / Cắt / QC).</div>
+            <div id="scanConfirmBox" class="scan-confirm-box hide">
+              <div class="scan-confirm-top">
+                <span>Xác nhận trước khi ghi: <span id="scCode" style="color:var(--accent)">—</span></span>
+                <span class="pill info" id="scSource">CAM</span>
+              </div>
+              <div class="scan-confirm-meta" id="scInfo">Lô: — · Bước: —</div>
+              <div class="scan-confirm-actions">
+                <select id="scActionSel" style="font-size:11.5px;padding:4px 7px">
+                  <option value="AUTO">Tự động theo lô</option>
+                  <option value="IN_UV|XONG_IN">Xong In (IN_UV)</option>
+                  <option value="CẮT_1|XONG_CẮT">Xong Cắt (CẮT_1)</option>
+                  <option value="QC|PASS_QC">PASS QC</option>
+                </select>
+                <input id="scQtyInp" type="number" min="1" value="1" style="width:66px;padding:4px 6px;font-size:11.5px" title="Số tấm/lượt" />
+                <button type="button" class="ok sm" id="btnScConfirm">Xác nhận ghi</button>
+                <button type="button" class="err sm" id="btnScErr">Báo lỗi</button>
+                <button type="button" class="ghost sm" id="btnScCancel">Hủy</button>
+              </div>
+            </div>
           </div>
           <div>
             <div class="cam-wrap">
@@ -2523,6 +2555,41 @@ function resolveBatchFromScan(normCode) {
   return b || null;
 }
 
+let PENDING_SCAN = null;
+
+function clearPendingScan(resumeCam = false) {
+  PENDING_SCAN = null;
+  if ($('scanConfirmBox')) $('scanConfirmBox').classList.add('hide');
+  if (resumeCam && $('view-quetpass') && !$('view-quetpass').classList.contains('hide') && !camStream) {
+    startCam();
+  }
+}
+
+function showPendingScanConfirm(parsed, sourceLabel) {
+  const batch = resolveBatchFromScan(parsed.norm);
+  const dept = batch ? getDeptAction(batch) : { station: 'QC', action: 'PASS_QC', label: 'PASS QC' };
+  const curQty = Math.max(1, Number($('passRepeatQty')?.value || 1));
+  PENDING_SCAN = {
+    code: parsed.norm,
+    source: sourceLabel,
+    batchId: batch ? batch.batch_id : parsed.norm,
+    dept
+  };
+  if ($('scCode')) $('scCode').textContent = parsed.norm;
+  if ($('scSource')) $('scSource').textContent = sourceLabel;
+  if ($('scInfo')) {
+    $('scInfo').textContent = batch
+      ? `Lô: ${batch.batch_id} · ${batch.material || '-'} · ${batch.status} · Gợi ý: ${dept.label}`
+      : `Chưa khớp lô trong cache · Sẽ ghi theo lựa chọn bên dưới`;
+  }
+  if ($('scActionSel')) {
+    const stageSel = $('passStage')?.value || 'AUTO';
+    $('scActionSel').value = stageSel === 'AUTO' ? 'AUTO' : stageSel;
+  }
+  if ($('scQtyInp')) $('scQtyInp').value = String(curQty);
+  if ($('scanConfirmBox')) $('scanConfirmBox').classList.remove('hide');
+}
+
 async function handleDecodedCode(rawText, sourceLabel = 'CAM') {
   const parsed = parseScannedCode(rawText);
   if (!parsed.norm) return;
@@ -2532,15 +2599,20 @@ async function handleDecodedCode(rawText, sourceLabel = 'CAM') {
     if ($('passStatus')) $('passStatus').textContent = `Bỏ qua trùng (${sourceLabel}): ${parsed.norm}`;
     return;
   }
+  if (PENDING_SCAN && PENDING_SCAN.code === parsed.norm) return;
   $('passCode').value = parsed.norm;
   if ($('passStatus')) $('passStatus').textContent = `${sourceLabel}: ${parsed.norm}`;
   const isErrMode = $('passStage')?.value === 'ERR';
   playScanBeep(isErrMode);
-  if ($('chkAutoSendScan')?.checked !== false) {
+
+  if ($('chkAutoSendScan')?.checked === true) {
     await submitPass(parsed.norm, isErrMode);
   } else {
-    $('passBanner').className = 'pill info';
-    $('passBanner').textContent = `Đã bắt mã ${parsed.norm} — bấm Ghi nhận hoặc Lỗi.`;
+    // Tạm dừng cam để tránh quét chồng mã khi đang chờ xác nhận
+    if (camStream) stopCam();
+    showPendingScanConfirm(parsed, sourceLabel);
+    $('passBanner').className = 'pill warn';
+    $('passBanner').textContent = `Đã bắt mã ${parsed.norm} — hãy xác nhận trước khi ghi.`;
   }
 }
 
@@ -2826,6 +2898,25 @@ $('nestFilter').addEventListener('input',renderNestGrid);
 $('nestExt').addEventListener('change',renderNestGrid);
 $('nestGuard').addEventListener('change',renderNestGrid);
 $('nestLocalFiles').addEventListener('change',async e=>{ const fs=Array.from(e.target.files||[]); if(!fs.length)return; const add=[]; for(const f of fs){ if(f.name.toLowerCase().endsWith('.dxf')) add.push({name:f.name,size:f.size,localText:await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}); else add.push({name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}); } NEST_FILES=[...add,...NEST_FILES]; renderNestGrid(); });
+
+$('btnScConfirm')?.addEventListener('click', async () => {
+  if (!PENDING_SCAN) return;
+  const code = PENDING_SCAN.code;
+  const actSel = $('scActionSel')?.value || 'AUTO';
+  const qty = Math.max(1, Number($('scQtyInp')?.value || 1));
+  if ($('passStage')) $('passStage').value = actSel;
+  if ($('passRepeatQty')) $('passRepeatQty').value = String(qty);
+  clearPendingScan(false);
+  await submitPass(code, false);
+});
+$('btnScErr')?.addEventListener('click', async () => {
+  if (!PENDING_SCAN) return;
+  const code = PENDING_SCAN.code;
+  clearPendingScan(false);
+  await submitPass(code, true);
+});
+$('btnScCancel')?.addEventListener('click', () => clearPendingScan(true));
+
 $('btnCamStart')?.addEventListener('click', startCam);
 $('btnCamStop')?.addEventListener('click', stopCam);
 $('btnCamTorch')?.addEventListener('click', toggleCamTorch);
