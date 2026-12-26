@@ -133,7 +133,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR</div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v13</span></div>
       </div>
     </div>
 
@@ -283,9 +283,9 @@
     <section id="view-dieuphoi" class="view hide">
       <div class="card">
         <div class="card-top">
-          <div class="card-title">Cửa điều tiết Thiết kế → Tổ Máy <span class="pill warn" id="gateRoleBadge">Quyền duyệt: Chờ kiểm tra</span></div>
+          <div class="card-title">Cửa điều tiết Thiết kế → Tổ Máy <span class="pill warn" id="gateRoleBadge">Quyền duyệt: Chờ kiểm tra</span> <span class="pill info" id="gateCountsPill">Chờ: 0 · Đã duyệt: 0</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <select id="gateScopeFilter"><option value="ALL">Tất cả lô</option><option value="PENDING_GATE">Chờ duyệt cửa</option><option value="APPROVED">Đã mở xuống máy</option></select>
+            <select id="gateScopeFilter"><option value="PENDING_GATE" selected>Chờ duyệt cửa</option><option value="APPROVED">Đã duyệt (đã đẩy xuống máy)</option><option value="ALL">Tất cả lô</option></select>
             <button type="button" class="ghost sm" id="btnRefreshGate">Tải lại</button>
           </div>
         </div>
@@ -532,7 +532,10 @@ function isGateReady(b) {
 function renderGateTable() {
   const tb = $('gateTbody');
   if (!tb) return;
-  const scope = $('gateScopeFilter')?.value || 'ALL';
+  const scope = $('gateScopeFilter')?.value || 'PENDING_GATE';
+  const pendingCnt = state.items.filter(b => !isGateReady(b)).length;
+  const approvedCnt = state.items.filter(b => isGateReady(b)).length;
+  if ($('gateCountsPill')) $('gateCountsPill').textContent = `Chờ: ${pendingCnt} · Đã duyệt: ${approvedCnt}`;
   const canApp = canApproveGate();
   const stations = getAllStations().filter(s => s !== 'QC');
   const workers = getWorkers();
@@ -568,7 +571,7 @@ function renderGateTable() {
         <button type="button" class="ok sm" ${canApp?'':'disabled'} onclick="approveAndReleaseBatch('${b.batch_id}')">Duyệt &amp; Đẩy</button>
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="9" style="color:var(--muted)">Không có lô.</td></tr>';
+  }).join('') || `<tr><td colspan="9" style="color:var(--muted)">${scope==='PENDING_GATE'?'Đã duyệt hết! Chuyển sang mục "Đã duyệt (đã đẩy xuống máy)" hoặc "Bàn Tổ máy" để xem.':'Không có lô.'}</td></tr>`;
 }
 async function approveAndReleaseBatch(batchId) {
   if (!canApproveGate()) return alert('Tài khoản hiện tại chưa có quyền duyệt cửa điều tiết.');
