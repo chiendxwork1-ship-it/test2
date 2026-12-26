@@ -578,7 +578,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.3</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.4</span></div>
       </div>
     </div>
 
@@ -2415,13 +2415,13 @@ async function doLookup() {
   state.page = 1;
   renderBoard();
   if (!raw) {
-    $('lookupMeta').textContent = 'Chưa tra mã';
+    $('lookupMeta') && ($('lookupMeta').textContent = 'Chưa tra mã';
     $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.';
     return;
   }
   const seq = ++SCAN_SEQ, ord = normOrder(raw);
   const localHits = renderLocalLookupMatches(raw);
-  $('lookupMeta').textContent = `${raw} · ${localHits.length} lô khớp (đang kiểm tra Sheet...)`;
+  $('lookupMeta') && ($('lookupMeta').textContent = `${raw} · ${localHits.length} lô khớp (đang kiểm tra Sheet...)`;
   $('lookupResult').innerHTML = localHits.length
     ? localHits.map(b => renderLookupCard(b, ord)).join('')
     : `<div style="color:var(--muted)">Đang tra mã <b>${ord}</b> trên Sheet...</div>`;
@@ -2437,14 +2437,14 @@ async function doLookup() {
     bs.forEach(b => mergedMap.set(b.batch_id, b));
     localHits.forEach(b => { if (!mergedMap.has(b.batch_id)) mergedMap.set(b.batch_id, b); });
     const merged = Array.from(mergedMap.values());
-    $('lookupMeta').textContent = `${ord} · ${merged.length} lô`;
+    $('lookupMeta') && ($('lookupMeta').textContent = `${ord} · ${merged.length} lô`;
     $('lookupResult').innerHTML = merged.length
       ? merged.map(b => renderLookupCard(b, ord)).join('')
       : `Không tìm thấy lô cho mã <b>${ord}</b>.`;
     pushHist(ord, 'TRA_ĐƠN', 'ok');
   } catch (_) {
     if (seq !== SCAN_SEQ) return;
-    $('lookupMeta').textContent = `${raw} · ${localHits.length} lô (local)`;
+    $('lookupMeta') && ($('lookupMeta').textContent = `${raw} · ${localHits.length} lô (local)`;
   } finally {
     if (killer) clearTimeout(killer);
   }
@@ -3220,31 +3220,31 @@ document.querySelectorAll('#stationChips button').forEach(b=>b.addEventListener(
 function syncModeButtons(){ document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active', x.dataset.mode===state.mode)); }
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{ state.mode=b.dataset.mode; state.page=1; syncModeButtons(); renderBoard(); }));
 document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{ $('orderInput').value=b.dataset.sample; doLookup(); }));
-$('btnLookup').addEventListener('click',doLookup);
-$('orderInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLookup(); });
-$('orderInput').addEventListener('input',e=>{
+$('btnLookup')?.addEventListener('click',doLookup);
+$('orderInput')?.addEventListener('keydown',e=>{ if(e.key==='Enter') doLookup(); });
+$('orderInput')?.addEventListener('input',e=>{
   const v = e.target.value.trim();
   state.q = v;
   state.page = 1;
   renderBoard();
-  if (!v) { $('lookupMeta').textContent = 'Chưa tra mã'; $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.'; return; }
+  if (!v) { $('lookupMeta') && ($('lookupMeta').textContent = 'Chưa tra mã'); if ($('lookupResult')) $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.'; return; }
   const hits = renderLocalLookupMatches(v);
-  $('lookupMeta').textContent = `${v} · ${hits.length} lô khớp`;
-  $('lookupResult').innerHTML = hits.length ? hits.map(b => renderLookupCard(b, normOrder(v))).join('') : 'Chưa thấy trong cache hiện tại (nhấn Tra cứu để kiểm tra Sheet).';
+  $('lookupMeta') && ($('lookupMeta').textContent = `${v} · ${hits.length} lô khớp`);
+  if ($('lookupResult')) $('lookupResult').innerHTML = hits.length ? hits.map(b => renderLookupCard(b, normOrder(v))).join('') : 'Chưa thấy trong cache hiện tại (nhấn Tra cứu để kiểm tra Sheet).';
 });
-$('btnQueue').addEventListener('click',()=>loadBoard(true));
-$('btnRefresh').addEventListener('click',()=>loadBoard(true));
-$('btnUndo').addEventListener('click',undoLast);
-$('btnRetry').addEventListener('click',retryOutbox);
-$('quickSearch').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.page=1; renderBoard(); });
-$('sortSel').addEventListener('change',renderBoard);
-$('chkAging').addEventListener('change',e=>{ state.aging=e.target.checked; state.page=1; renderBoard(); });
-$('btnToggleAssign').addEventListener('click',()=>$('assignDrawer').classList.toggle('hide'));
-$('btnAddWorker').addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const e=getWorkers().filter(x=>!DEFAULT_WORKERS.includes(x)); if(!DEFAULT_WORKERS.includes(n)&&!e.includes(n)){e.push(n);localStorage.setItem(LS.workers,JSON.stringify(e));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
-$('btnClearWorker').addEventListener('click',()=>{ state.worker='TAT_CA'; $('workerFilterLabel').textContent='Người: Tất cả'; renderBoard(); renderWorkload(); });
-$('btnClearHist').addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS.hist); renderHist(); });
-$('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('hide'));
-$('loginForm').addEventListener('submit',async e=>{
+$('btnQueue')?.addEventListener('click',()=>loadBoard(true));
+$('btnRefresh')?.addEventListener('click',()=>loadBoard(true));
+$('btnUndo')?.addEventListener('click',undoLast);
+$('btnRetry')?.addEventListener('click',retryOutbox);
+$('quickSearch')?.addEventListener('input',e=>{ state.q=e.target.value.trim(); state.page=1; renderBoard(); });
+$('sortSel')?.addEventListener('change',renderBoard);
+$('chkAging')?.addEventListener('change',e=>{ state.aging=e.target.checked; state.page=1; renderBoard(); });
+$('btnToggleAssign')?.addEventListener('click',()=>$('assignDrawer').classList.toggle('hide'));
+$('btnAddWorker')?.addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const e=getWorkers().filter(x=>!DEFAULT_WORKERS.includes(x)); if(!DEFAULT_WORKERS.includes(n)&&!e.includes(n)){e.push(n);localStorage.setItem(LS.workers,JSON.stringify(e));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
+$('btnClearWorker')?.addEventListener('click',()=>{ state.worker='TAT_CA'; $('workerFilterLabel').textContent='Người: Tất cả'; renderBoard(); renderWorkload(); });
+$('btnClearHist')?.addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS.hist); renderHist(); });
+$('btnLoginClose')?.addEventListener('click',()=>$('loginModal').classList.add('hide'));
+$('loginForm')?.addEventListener('submit',async e=>{
   e.preventDefault();
   const staff = $('lStaff').value, password = $('lPass').value, stage = $('lStage').value;
   const matchedStaff = (CATALOG.staffMeta || []).find(x => (x.ten || x['Họ và tên']) === staff);
@@ -3269,14 +3269,14 @@ $('loginForm').addEventListener('submit',async e=>{
   updateAuthUI(); updateGateBadge();
   $('loginModal').classList.add('hide');
 });
-$('btnAddRow').addEventListener('click',()=>addDesignRow());
-$('btnGenQr').addEventListener('click',renderQr);
-$('btnSyncQr').addEventListener('click',syncQr);
-$('qrSampleImg').addEventListener('change',e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{sampleImgUrl=r.result;renderQr();}; r.readAsDataURL(f); });
-$('nestFilter').addEventListener('input',renderNestGrid);
-$('nestExt').addEventListener('change',renderNestGrid);
-$('nestGuard').addEventListener('change',renderNestGrid);
-$('nestLocalFiles').addEventListener('change',async e=>{ const fs=Array.from(e.target.files||[]); if(!fs.length)return; const add=[]; for(const f of fs){ if(f.name.toLowerCase().endsWith('.dxf')) add.push({name:f.name,size:f.size,localText:await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}); else add.push({name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}); } NEST_FILES=[...add,...NEST_FILES]; renderNestGrid(); });
+$('btnAddRow')?.addEventListener('click',()=>addDesignRow());
+$('btnGenQr')?.addEventListener('click',renderQr);
+$('btnSyncQr')?.addEventListener('click',syncQr);
+$('qrSampleImg')?.addEventListener('change',e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{sampleImgUrl=r.result;renderQr();}; r.readAsDataURL(f); });
+$('nestFilter')?.addEventListener('input',renderNestGrid);
+$('nestExt')?.addEventListener('change',renderNestGrid);
+$('nestGuard')?.addEventListener('change',renderNestGrid);
+$('nestLocalFiles')?.addEventListener('change',async e=>{ const fs=Array.from(e.target.files||[]); if(!fs.length)return; const add=[]; for(const f of fs){ if(f.name.toLowerCase().endsWith('.dxf')) add.push({name:f.name,size:f.size,localText:await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}); else add.push({name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}); } NEST_FILES=[...add,...NEST_FILES]; renderNestGrid(); });
 
 $('btnScConfirm')?.addEventListener('click', async () => {
   if (!PENDING_SCAN) return;
@@ -3303,10 +3303,10 @@ $('camFacingSel')?.addEventListener('change', () => { if (camStream) startCam();
 $('passImgFile')?.addEventListener('change', e => { const f = e.target.files?.[0]; if (f) scanImageFile(f); e.target.value = ''; });
 $('tmQuickCode')?.addEventListener('keydown', e => { if (e.key === 'Enter') tomayQuickScan('CẮT_1', 'XONG_CẮT'); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
-$('btnPassOk').addEventListener('click',()=>submitPass($('passCode').value,false));
-$('btnPassErr').addEventListener('click',()=>submitPass($('passCode').value,true));
-$('passCode').addEventListener('keydown',e=>{ if(e.key==='Enter') submitPass($('passCode').value,false); });
-$('btnPushBatch').addEventListener('click',async()=>{
+$('btnPassOk')?.addEventListener('click',()=>submitPass($('passCode').value,false));
+$('btnPassErr')?.addEventListener('click',()=>submitPass($('passCode').value,true));
+$('passCode')?.addEventListener('keydown',e=>{ if(e.key==='Enter') submitPass($('passCode').value,false); });
+$('btnPushBatch')?.addEventListener('click',async()=>{
   const rows=Array.from($('designRows').querySelectorAll('tr')).map(tr=>({material:tr.querySelector('.m-mat').value.trim(),qty_sheets:Number(tr.querySelector('.m-q').value||1),area_m2:Number(tr.querySelector('.m-area').value||0),cut_station:tr.querySelector('.m-st').value,need_print:!tr.querySelector('.m-hand').checked,hand_cut:tr.querySelector('.m-hand').checked,is_rework:tr.querySelector('.m-err').checked,note:tr.querySelector('.m-note').value.trim()})).filter(r=>r.material);
   const orders=$('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean);
   const tag=$('dTag').value.trim()||($('dCustomer').value.trim()||'GEN')+'-LO';
