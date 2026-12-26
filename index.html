@@ -258,6 +258,21 @@
     }
     @keyframes skelPulse { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
+  
+    .bulk-box {
+      margin-top:6px; padding:8px 10px; border-radius:9px;
+      background:#f8fafc; border:1px dashed var(--line2); display:flex; flex-direction:column; gap:6px;
+    }
+    .file-chips { display:flex; gap:5px; flex-wrap:wrap; }
+    .file-chip {
+      border:1px solid var(--line2); background:#ffffff; color:#334155;
+      border-radius:6px; padding:3px 7px; font-size:11px; font-weight:700; cursor:pointer;
+      display:inline-flex; align-items:center; gap:4px;
+    }
+    .file-chip.done { background:#dcfce7; border-color:#86efac; color:#166534; }
+    .file-chip.err { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
+    .repeat-bar { display:flex; gap:5px; flex-wrap:wrap; align-items:center; font-size:11px; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -269,7 +284,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v23</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v24</span></div>
       </div>
     </div>
 
@@ -881,6 +896,111 @@ function applyRoleNavigation() {
     }
   });
 }
+
+const FILE_PROG = (() => { try { return JSON.parse(localStorage.getItem('nth_file_prog_v1')||'{}'); } catch(_){ return {}; } })();
+const OPEN_BULK = new Set();
+function saveFileProg() { try { localStorage.setItem('nth_file_prog_v1', JSON.stringify(FILE_PROG)); } catch(_){} }
+function toggleBulkDrawer(batchId) {
+  if (OPEN_BULK.has(batchId)) OPEN_BULK.delete(batchId); else OPEN_BULK.add(batchId);
+  renderActiveViewsFast();
+}
+function getBatchFileCodes(b) {
+  const n = Math.max(1, Math.min(30, Number(b.qty_sheets || 1)));
+  return Array.from({ length: n }, (_, i) => `F${String(i + 1).padStart(2, '0')}`);
+}
+function toggleBatchFileMark(batchId, code, mode) {
+  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0 };
+  const rec = FILE_PROG[batchId];
+  rec.done = rec.done.filter(x => x !== code);
+  rec.err = rec.err.filter(x => x !== code);
+  if (mode === 'done') rec.done.push(code);
+  if (mode === 'err') rec.err.push(code);
+  saveFileProg();
+  renderActiveViewsFast();
+}
+function selectAllBatchFiles(batchId, codes) {
+  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0 };
+  FILE_PROG[batchId].done = codes.slice();
+  FILE_PROG[batchId].err = [];
+  saveFileProg();
+  renderActiveViewsFast();
+}
+async function submitBulkFilesDone(batchId, station, action, totalFiles) {
+  const codes = getBatchFileCodes({ qty_sheets: totalFiles });
+  const rec = FILE_PROG[batchId] || { done: [], err: [] };
+  const selected = rec.done.length ? rec.done : codes;
+  await postJson({
+    op: 'ghi_quet_lo_nhieu',
+    request_id: `BLK_${Date.now()}_${batchId}`,
+    batch_id: batchId,
+    station,
+    action,
+    actor: actor(),
+    file_codes: selected,
+    total_files: totalFiles,
+    repeat_count: selected.length,
+    batch_mode: 'STANDARD'
+  });
+  pushHist(batchId, `${action} (${selected.length}/${totalFiles} file)`, 'ok');
+  showToast(`Đã ghi ${action} cho ${selected.length}/${totalFiles} file · ${batchId}`, 'ok');
+  if (selected.length >= totalFiles) {
+    sendEv(batchId, '', station, action);
+  }
+}
+async function submitRepeatBatch(batchId, station, action, addCount, isRepeatMode) {
+  const step = Math.max(1, Number(addCount || 1));
+  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0 };
+  FILE_PROG[batchId].repeat = Number(FILE_PROG[batchId].repeat || 0) + step;
+  saveFileProg();
+  await postJson({
+    op: 'ghi_quet_lo_nhieu',
+    request_id: `REP_${Date.now()}_${batchId}`,
+    batch_id: batchId,
+    station,
+    action,
+    actor: actor(),
+    file_codes: [],
+    repeat_count: step,
+    batch_mode: isRepeatMode ? 'REPEAT_BATCH' : 'STANDARD'
+  });
+  pushHist(batchId, `${action} +${step} (tổng ${FILE_PROG[batchId].repeat})`, 'ok');
+  showToast(`Đã cộng +${step} lượt (tổng ${FILE_PROG[batchId].repeat}) · ${batchId}`, 'ok');
+  renderActiveViewsFast();
+}
+function renderBulkPanelHtml(b, dept) {
+  const totalFiles = Math.max(1, Number(b.qty_sheets || 1));
+  const codes = getBatchFileCodes(b);
+  const rec = FILE_PROG[b.batch_id] || { done: [], err: [], repeat: 0 };
+  const doneSet = new Set(rec.done || []);
+  const errSet = new Set(rec.err || []);
+  const isOpen = OPEN_BULK.has(b.batch_id);
+  const isRepeatBatch = /lặp|repeat|hàng loạt|mẻ/i.test(String(b.note || '') + ' ' + String(b.design_tag || ''));
+
+  const chips = codes.map(c => {
+    const cls = errSet.has(c) ? 'err' : (doneSet.has(c) ? 'done' : '');
+    const nextMode = doneSet.has(c) ? 'err' : (errSet.has(c) ? 'clear' : 'done');
+    return `<button type="button" class="file-chip ${cls}" title="Click: Xong → Lỗi → Bỏ chọn" onclick="toggleBatchFileMark('${b.batch_id}','${c}','${nextMode}')">${c}</button>`;
+  }).join('');
+
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted)">
+    <button type="button" class="ghost sm" style="padding:2px 7px;font-size:10.5px" onclick="toggleBulkDrawer('${b.batch_id}')">📁 Files (${doneSet.size}/${totalFiles})</button>
+    <span>Lặp: <b style="color:var(--txt)">${rec.repeat || 0}</b> lượt</span>
+    <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="submitRepeatBatch('${b.batch_id}','${dept.station}','${dept.action}',1,${isRepeatBatch})">+1</button>
+    <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="submitRepeatBatch('${b.batch_id}','${dept.station}','${dept.action}',10,${isRepeatBatch})">+10</button>
+    <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="submitRepeatBatch('${b.batch_id}','${dept.station}','${dept.action}',50,${isRepeatBatch})">+50</button>
+  </div>
+  ${isOpen ? `<div class="bulk-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+      <b style="font-size:11px">Tích file lô ${b.batch_id} (Click: Xong → Lỗi → Bỏ)</b>
+      <div style="display:flex;gap:4px">
+        <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="selectAllBatchFiles('${b.batch_id}',${JSON.stringify(codes)})">Chọn tất cả</button>
+        <button type="button" class="ok sm" style="padding:2px 7px;font-size:10.5px" onclick="submitBulkFilesDone('${b.batch_id}','${dept.station}','${dept.action}',${totalFiles})">Ghi file đã chọn</button>
+      </div>
+    </div>
+    <div class="file-chips">${chips}</div>
+  </div>` : ''}`;
+}
+
 function renderViecToiCard(b, isMine) {
   const st = normStatus(b.status);
   const dept = getDeptAction(b);
@@ -901,6 +1021,7 @@ function renderViecToiCard(b, isMine) {
       <button type="button" class="err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Báo lỗi</button>
       ${b.drive_folder_url ? `<button type="button" class="ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
     </div>
+    ${renderBulkPanelHtml(b, dept)}
   </div>`;
 }
 
@@ -1765,17 +1886,56 @@ async function loadBoard(force=false) {
   return LOAD_INFLIGHT;
 }
 
+function renderLocalLookupMatches(rawQuery) {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) return [];
+  const qNorm = normOrder(rawQuery);
+  return state.items.filter(b => {
+    const fields = [b.batch_id, b.design_tag, b.material, b.customer, b.cut_station, b.print_station, b.assigned_worker, b.note];
+    return fields.some(v => String(v || '').toLowerCase().includes(q))
+      || normOrder(b.batch_id).includes(qNorm);
+  }).slice(0, 12);
+}
+
 async function doLookup() {
-  const raw = ($('orderInput').value||'').trim(); if(!raw) return;
+  const raw = ($('orderInput').value||'').trim();
+  state.q = raw;
+  state.page = 1;
+  renderBoard();
+  if (!raw) {
+    $('lookupMeta').textContent = 'Chưa tra mã';
+    $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.';
+    return;
+  }
   const seq = ++SCAN_SEQ, ord = normOrder(raw);
-  $('lookupMeta').textContent = `Đang tra ${ord}...`;
-  const r = await fetch(`${API_URL}?op=tra_don&ma_don=${encodeURIComponent(ord)}`,{cache:'no-store'});
-  const d = await r.json();
-  if (seq!==SCAN_SEQ) return;
-  const bs = enrich(d.batches||[]);
-  $('lookupMeta').textContent = `${ord} · ${bs.length} lô`;
-  $('lookupResult').innerHTML = bs.length ? bs.map(b=>renderLookupCard(b,ord)).join('') : 'Không có lô.';
-  pushHist(ord,'TRA_ĐƠN','ok');
+  const localHits = renderLocalLookupMatches(raw);
+  $('lookupMeta').textContent = `${raw} · ${localHits.length} lô khớp (đang kiểm tra Sheet...)`;
+  $('lookupResult').innerHTML = localHits.length
+    ? localHits.map(b => renderLookupCard(b, ord)).join('')
+    : `<div style="color:var(--muted)">Đang tra mã <b>${ord}</b> trên Sheet...</div>`;
+
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const killer = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+  try {
+    const r = await fetch(`${API_URL}?op=tra_don&ma_don=${encodeURIComponent(ord)}`, { cache: 'no-store', signal: ctrl?.signal });
+    const d = await r.json();
+    if (seq !== SCAN_SEQ) return;
+    const bs = enrich(d.batches || []);
+    const mergedMap = new Map();
+    bs.forEach(b => mergedMap.set(b.batch_id, b));
+    localHits.forEach(b => { if (!mergedMap.has(b.batch_id)) mergedMap.set(b.batch_id, b); });
+    const merged = Array.from(mergedMap.values());
+    $('lookupMeta').textContent = `${ord} · ${merged.length} lô`;
+    $('lookupResult').innerHTML = merged.length
+      ? merged.map(b => renderLookupCard(b, ord)).join('')
+      : `Không tìm thấy lô cho mã <b>${ord}</b>.`;
+    pushHist(ord, 'TRA_ĐƠN', 'ok');
+  } catch (_) {
+    if (seq !== SCAN_SEQ) return;
+    $('lookupMeta').textContent = `${raw} · ${localHits.length} lô (local)`;
+  } finally {
+    if (killer) clearTimeout(killer);
+  }
 }
 
 const getPrinters = () => (CATALOG.printers.length ? CATALOG.printers : FALLBACK_CATALOG.printers);
@@ -2154,6 +2314,16 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{ $('orderInput').value=b.dataset.sample; doLookup(); }));
 $('btnLookup').addEventListener('click',doLookup);
 $('orderInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLookup(); });
+$('orderInput').addEventListener('input',e=>{
+  const v = e.target.value.trim();
+  state.q = v;
+  state.page = 1;
+  renderBoard();
+  if (!v) { $('lookupMeta').textContent = 'Chưa tra mã'; $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.'; return; }
+  const hits = renderLocalLookupMatches(v);
+  $('lookupMeta').textContent = `${v} · ${hits.length} lô khớp`;
+  $('lookupResult').innerHTML = hits.length ? hits.map(b => renderLookupCard(b, normOrder(v))).join('') : 'Chưa thấy trong cache hiện tại (nhấn Tra cứu để kiểm tra Sheet).';
+});
 $('btnQueue').addEventListener('click',()=>loadBoard(true));
 $('btnRefresh').addEventListener('click',()=>loadBoard(true));
 $('btnUndo').addEventListener('click',undoLast);
