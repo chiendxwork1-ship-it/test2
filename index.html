@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Nền Tảng Quét Công Đoạn, Điều Độ & Đẩy Lô</title>
+  <title>NTH - Nền Tảng Quét Công Đoạn, Điều Độ & Đẩy Lô (v4.25-tem-nth)</title>
   <style>
     :root {
       --bg:#eef2f7; --panel:#ffffff; --panel2:#f8fafc; --line:#cbd5e1;
@@ -18,7 +18,8 @@
     @media (min-width:961px) { .sidebar { position:sticky; top:0; height:100dvh; overflow:hidden; } }
 
     .brand-box { border:1px solid var(--line); border-radius:9px; padding:8px; background:var(--panel2); display:flex; gap:8px; align-items:center; }
-    .brand-logo { background:#0f172a; color:#facc15; font-weight:900; font-size:12px; padding:6px 8px; border-radius:7px; flex-shrink:0; }
+    .brand-logo { width:34px; height:34px; background:#0f172a; color:#facc15; font-weight:900; font-size:11px; padding:4px; border-radius:7px; flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .brand-logo img { width:100%; height:100%; object-fit:contain; display:block; }
     .brand-box h1 { margin:0; font-size:12.5px; line-height:1.2; }
     .brand-box .sub { font-size:10.5px; color:var(--muted); margin-top:2px; }
 
@@ -68,6 +69,7 @@
     .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px 13px; min-width:0; }
     .card-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
     .card-hdr h2 { margin:0; font-size:13.5px; color:var(--txt); }
+    .ver-pill { padding:2px 8px; border-radius:999px; background:#0f172a; color:#facc15; font-size:10.5px; font-weight:800; }
 
     .chips { display:flex; flex-wrap:wrap; gap:5px; }
     .chip { padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:var(--panel2); color:var(--txt); font-size:11.5px; font-weight:600; cursor:pointer; }
@@ -139,10 +141,13 @@
   <!-- CỘT TRÁI (1/5) -->
   <aside class="sidebar">
     <div class="brand-box">
-      <div class="brand-logo">NTH</div>
+      <div class="brand-logo">
+        <img src="nthfactory.png" alt="NTH" onload="this.nextElementSibling.style.display='none'" onerror="this.style.display='none'" />
+        <span>NTH</span>
+      </div>
       <div>
         <h1>NTH - ĐIỀU ĐỘ</h1>
-        <div class="sub">1:5 · Cơ chế v4.24 · Tiếng Việt</div>
+        <div class="sub">1:5 · v4.25-tem-nth · Tiếng Việt</div>
       </div>
     </div>
 
@@ -216,7 +221,7 @@
 
       <div class="card">
         <div class="card-hdr">
-          <h2>Kết quả tra cứu đơn</h2>
+          <h2>Kết quả tra cứu đơn <span class="ver-pill">v4.25-tem-nth</span></h2>
           <div class="chips">
             <span class="chip" data-sample="68115037PM-1">68115037PM-1</span>
             <span class="chip" data-sample="4179606668">4179606668</span>
@@ -271,7 +276,7 @@
     <!-- MODULE 2: ĐẨY LÔ & QR TẤM -->
     <section id="view-daylo" class="view-panel hide">
       <div class="card">
-        <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN)</h2></div>
+        <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN) <span class="ver-pill">v4.25-tem-nth</span></h2></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
           <input id="dCustomer" value="GEN" placeholder="Khách hàng" style="width:110px" />
           <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
@@ -320,7 +325,7 @@
     <section id="view-quetpass" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
-          <h2>Quét QR ghi PASS công đoạn (chống trùng 8s · gắn tài khoản)</h2>
+          <h2>Quét QR ghi PASS công đoạn (chống trùng 8s · gắn tài khoản) <span class="ver-pill">v4.25-tem-nth</span></h2>
           <span id="passStatusText" style="font-size:12px;color:var(--muted)">Chờ quét mã</span>
         </div>
         <div class="pass-hero">
@@ -368,7 +373,7 @@
     <section id="view-nhatky" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
-          <h2>Nhật ký quét trực tiếp (NHẬT_KÝ_QUÉT)</h2>
+          <h2>Nhật ký quét trực tiếp (NHẬT_KÝ_QUÉT) <span class="ver-pill">v4.25-tem-nth</span></h2>
           <button class="sec" id="btnLoadEvents">Tải nhật ký mới</button>
         </div>
         <div class="table-wrap">
@@ -413,6 +418,7 @@
 </div>
 
 <script>
+const APP_VERSION = 'v4.25-tem-nth';
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
 const LS_KEY = 'nth_vi_board_v4';
 const LS_AUTH_KEY = 'nth_vi_auth_v4';
@@ -424,7 +430,7 @@ const LS_OUTBOX_KEY = 'nth_vi_outbox_v4';
 const DEFAULT_WORKERS = ['Mạnh', 'Bình', 'Thu', 'Thợ In 1', 'Thợ Cắt 1', 'QC'];
 const inflight = new Set();
 const undoStack = [];
-const LAST_SCAN_MAP = new Map(); // Chống trùng 8s kiểu v4.24
+const LAST_SCAN_MAP = new Map();
 let SCAN_SEQ = 0, liveTimer = null, camStream = null, camRaf = null, sheetMapState = {};
 let AUTH = (()=>{ try{return JSON.parse(localStorage.getItem(LS_AUTH_KEY)||'null');}catch(_){return null;} })();
 const $ = id => document.getElementById(id);
@@ -681,7 +687,7 @@ async function doLookup(){
   const ord = normOrder(raw); $('lookupMeta').textContent=`Đang tra ${ord}...`;
   const res = await fetch(`${API_URL}?op=tra_don&ma_don=${encodeURIComponent(ord)}`,{cache:'no-store'});
   const data = await res.json();
-  if (seq !== SCAN_SEQ) return; // Hủy kết quả cũ theo cơ chế v4.24
+  if (seq !== SCAN_SEQ) return;
   const batches = enrichItems(data.batches||[]);
   $('lookupMeta').textContent=`${ord} — ${batches.length} lô`;
   $('lookupResult').innerHTML = batches.length?batches.map(b=>renderBatchItem(b,ord)).join(''):'<div style="font-size:12px;color:var(--muted)">Chưa có lô ánh xạ mã này.</div>';
@@ -711,7 +717,6 @@ async function submitQrPass(rawCode, forceErr = false){
   const parsed = parseQrCode(rawCode);
   if (!parsed.code) return;
   const now = Date.now(), key = parsed.code.toLowerCase();
-  // Chống quét đúp 8 giây theo v4.24
   if (!forceErr && LAST_SCAN_MAP.has(key) && now - LAST_SCAN_MAP.get(key) < 8000) {
     const b = $('passBanner'); b.className = 'pass-banner warn';
     b.textContent = `Cảnh báo trùng 8s: ${parsed.code} vừa mới quét!`;
@@ -734,7 +739,7 @@ async function submitQrPass(rawCode, forceErr = false){
     op: 'ghi_quet', request_id: 'PASS_' + now + '_' + Math.random().toString(36).slice(2,5),
     target_type: targetType, target_id: parsed.code, ma_tam: parsed.isSheet ? parsed.code : '',
     batch_id: parsed.batchGuess, order_norm: parsed.code, station, action, actor,
-    note: `Quét QR ${action} @ ${station}`
+    note: `Quét QR ${action} @ ${station} [${APP_VERSION}]`
   });
 
   const banner = $('passBanner');
