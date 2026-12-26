@@ -342,6 +342,18 @@
     .scan-confirm-meta { font-size:11.5px; color:var(--muted); }
     .scan-confirm-actions { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
 
+  
+    .tm-card { border-radius:9px; padding:8px 10px; gap:5px; box-shadow:none; }
+    .tm-card .tm-flow { display:none; }
+    .tm-card:hover .tm-flow, .tm-card.urgent .tm-flow { display:flex; }
+    .card-top .card-title { font-size:12.5px; letter-spacing:.1px; }
+    .pill { font-size:10.5px; padding:1.5px 6px; }
+    .bar { gap:5px; }
+    .sidebar { width:212px; }
+    .app { grid-template-columns:212px minmax(0,1fr); }
+    .repeat-bar { gap:6px; font-size:10.8px; }
+    .bulk-box { background:#f8fafc; border-style:solid; border-color:var(--line); }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -354,7 +366,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v32</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v33</span></div>
       </div>
     </div>
 
@@ -553,7 +565,7 @@
 
         <div id="gateLockBanner" class="locked-banner hide">🔒 Tài khoản hiện tại chưa được phân quyền <b>Duyệt cửa điều tiết</b> — các nút duyệt và ô chỉnh sửa đang bị khóa.</div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
-          Chưa duyệt hoặc chưa phân luồng thì lô chưa xuống Tổ Máy; <b>Deadline có thể để trống</b> (hoặc đặt sau) vẫn đẩy được. Tổ trưởng (vd: <b>Vũ Thị Thu</b>) có thể giao riêng hoặc để mặc định theo hệ thống.
+          Lô chưa duyệt sẽ bị chặn cửa. Deadline có thể để trống.
         </div>
         <div class="tbl-wrap">
           <table>
@@ -638,7 +650,7 @@
                 <button type="button" class="ghost sm" onclick="tomayQuickScan('QC','PASS_QC')">PASS QC</button>
                 <button type="button" class="err sm" onclick="tomayQuickScan('QC','LỖI_QC')">BÁO LỖI</button>
               </div>
-              <div id="tmQuickMsg" style="font-size:11px;color:var(--muted);margin-top:5px">Tự ghi nhận đúng trạng thái theo bộ phận.</div>
+              <div id="tmQuickMsg" style="font-size:11px;color:var(--muted);margin-top:5px">Tự map theo bước lô.</div>
             </div>
 
             <div class="tm-side-card">
@@ -802,7 +814,7 @@
               <button class="ok" id="btnPassOk">Ghi nhận</button>
               <button class="err" id="btnPassErr">Lỗi</button>
             </div>
-            <div id="passBanner" class="pill ok" style="padding:8px 10px;border-radius:7px">Mở cam hoặc bắn mã — tự nhận lô/file và ghi đúng bước (In / Cắt / QC).</div>
+            <div id="passBanner" class="pill ok" style="padding:8px 10px;border-radius:7px">Quét mã → xác nhận → ghi đúng bước.</div>
             <div id="scanConfirmBox" class="scan-confirm-box hide">
               <div class="scan-confirm-top">
                 <span>Xác nhận trước khi ghi: <span id="scCode" style="color:var(--accent)">—</span></span>
