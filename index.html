@@ -511,7 +511,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v44</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v45</span></div>
       </div>
     </div>
 
@@ -1389,7 +1389,7 @@ function renderQcBoard() {
     return true;
   });
 
-  $('qcList').innerHTML = rows.map(b => {
+  $('qcList').innerHTML = buildBatchTreeHtml(rows, b => {
     const st = normStatus(b.status);
     const isErr = st === 'LỖI_TÁI_NESTING';
     const route = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
@@ -1419,7 +1419,7 @@ function renderQcBoard() {
         </div>
       </div>
     </div>`;
-  }).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chờ QC.</div>';
+  }, { emptyText: 'Không có lô chờ QC.', showClusterBar: false });
 }
 
 function renderViecToiBoard() {
@@ -1448,8 +1448,8 @@ function renderViecToiBoard() {
 
   $('vtMineCnt').textContent = mine.length;
   $('vtCommonCnt').textContent = common.length;
-  $('vtMineList').innerHTML = mine.map(b => renderViecToiCard(b, true)).join('') || '<div style="color:var(--muted);font-size:12px">Chưa có lô giao riêng cho bạn.</div>';
-  $('vtCommonList').innerHTML = common.map(b => renderViecToiCard(b, false)).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chung trên máy này.</div>';
+  $('vtMineList').innerHTML = buildBatchTreeHtml(mine, b => renderViecToiCard(b, true), { emptyText: 'Chưa có lô giao riêng cho bạn.', showClusterBar: false });
+  $('vtCommonList').innerHTML = buildBatchTreeHtml(common, b => renderViecToiCard(b, false), { emptyText: 'Không có lô chung trên máy này.', showClusterBar: false });
 }
 
 const GATE_APPROVERS = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
@@ -2122,18 +2122,70 @@ function renderTomayBoard() {
   $('cntCommonGate').textContent = common.length;
   $('tomayMineList').innerHTML = scp === 'COMMON'
     ? '<div style="color:var(--muted);font-size:12px">Đang ẩn theo bộ lọc Lô chung.</div>'
-    : (mine.map(b => renderTomayCard(b, true)).join('') || '<div style="color:var(--muted);font-size:12px">Chưa có lô gán đích danh cho tài khoản hiện tại.</div>');
+    : buildBatchTreeHtml(mine, b => renderTomayCard(b, true), { emptyText: 'Chưa có lô gán đích danh cho tài khoản hiện tại.' });
   if ($('tomaySuggestList')) {
     $('tomaySuggestList').innerHTML = scp === 'COMMON'
       ? ''
-      : (suggest.map(b => renderTomayCard(b, false)).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô ưu tiên / có hạn chờ nhận.</div>');
+      : buildBatchTreeHtml(suggest, b => renderTomayCard(b, false), { emptyText: 'Không có lô ưu tiên / có hạn chờ nhận.', showClusterBar: false });
   }
   $('tomayCommonList').innerHTML = scp === 'MINE'
     ? '<div style="color:var(--muted);font-size:12px">Đang ẩn theo bộ lọc Lô được giao.</div>'
-    : (common.map(b => renderTomayCard(b, false)).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chung.</div>');
+    : buildBatchTreeHtml(common, b => renderTomayCard(b, false), { emptyText: 'Không có lô chung.' });
 }
 
 
+
+
+function buildBatchTreeHtml(items, renderLeafFn, opts = {}) {
+  const list = items || [];
+  if (!list.length) return `<div style="color:var(--muted);font-size:12px">${opts.emptyText || 'Không có lô.'}</div>`;
+  const clusters = new Map();
+  const order = [];
+  for (const b of list) {
+    const key = String(b.design_tag || b.batch_id || '').trim() || b.batch_id;
+    if (!clusters.has(key)) { clusters.set(key, []); order.push(key); }
+    clusters.get(key).push(b);
+  }
+  const stationsNoQc = getAllStations().filter(s => s !== 'QC');
+  return order.map(key => {
+    const grp = clusters.get(key);
+    const first = grp[0];
+    const totalArea = grp.reduce((s, x) => s + Number(x.area_num || 0), 0);
+    const hasErr = grp.some(x => normStatus(x.status) === 'LỖI_TÁI_NESTING');
+    const allDone = grp.every(x => normStatus(x.status) === 'ĐÃ_CẮT_XONG');
+    const rootCls = hasErr ? 'err' : (allDone ? 'ok' : '');
+    const isCollapsed = COLLAPSED_BATCH_GROUPS.has(key);
+    const safeKey = key.replace(/'/g, "\\'");
+    const mats = Array.from(new Set(grp.map(x => x.material).filter(Boolean))).join(', ');
+    const firstPrint = first.print_station || 'IN_1';
+    const firstCut = first.cut_station || 'CẮT_1';
+    const machOpts = stationsNoQc.map(s => `<option value="${s}" ${firstCut===s?'selected':''}>${s}</option>`).join('');
+    const showClusterBar = opts.showClusterBar !== false;
+
+    return `<div class="tree-root-card ${rootCls}">
+      <div class="tree-root-hdr">
+        <div class="tree-root-title">
+          ${grp.length > 1 ? `<button type="button" class="tree-btn-exp" onclick="toggleBatchCluster('${safeKey}')">${isCollapsed?'+':'−'}</button>` : ''}
+          <span>${key}</span>
+          <span class="tree-pill">${grp.length} lệnh · ${totalArea.toFixed(2)} m²</span>
+        </div>
+        <div class="tree-root-meta">
+          <span>${first.customer}</span>
+          <span>·</span>
+          <span>VL: <b>${mats || '-'}</b></span>
+        </div>
+      </div>
+      ${showClusterBar ? `<div class="tree-root-acts">
+        <select class="sm" id="grpMach_${encodeURIComponent(key)}" style="padding:3px 6px;font-size:11px">${machOpts}</select>
+        <button type="button" class="ghost sm" onclick="assignCluster('${safeKey}')">Giao cụm</button>
+        <button type="button" class="ghost sm" onclick="sendClusterEv('${safeKey}','${firstPrint}','XONG_IN')">In cụm</button>
+        <button type="button" class="ok sm" onclick="sendClusterEv('${safeKey}','${firstCut}','XONG_CẮT')">Cắt cụm</button>
+        <button type="button" class="ghost sm" onclick="openNestPreview('${String(first.drive_folder_url||'').replace(/'/g, "\\'")}','${safeKey}')">Soi nhanh</button>
+      </div>` : ''}
+      ${!isCollapsed ? `<div class="tree-children">${grp.map(b => renderLeafFn(b)).join('')}</div>` : ''}
+    </div>`;
+  }).join('');
+}
 
 function getClusterItems(key) {
   return state.items.filter(b => (String(b.design_tag || b.batch_id || '').trim() || b.batch_id) === key);
@@ -2159,7 +2211,7 @@ async function sendClusterEv(key, station, action) {
 function toggleBatchCluster(key) {
   if (COLLAPSED_BATCH_GROUPS.has(key)) COLLAPSED_BATCH_GROUPS.delete(key);
   else COLLAPSED_BATCH_GROUPS.add(key);
-  renderBoard();
+  renderActiveViewsFast();
 }
 $('btnGroupTree')?.addEventListener('click', () => {
   state.groupTree = !state.groupTree;
