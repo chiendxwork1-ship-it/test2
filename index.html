@@ -401,8 +401,24 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
 const LS = { board:'nth_b_v5', auth:'nth_a_v5', assign:'nth_as_v5', workers:'nth_w_v5', hist:'nth_h_v5', sheets:'nth_s_v5', outbox:'nth_o_v5' };
-const DEFAULT_WORKERS = ['Mạnh','Bình','Thu','Thợ In 1','Thợ Cắt 1','QC'];
-const FACTORY_NOTES = ['In xong mới cắt','Cắt sạch','Hút mạnh','Dán băng dính','Cắt đúng bàn','Chỉ cắt không in (cắt tay)','Giữ lề/tránh xô'];
+let CATALOG = {
+  workers: [],
+  printers: [],
+  cutters: [],
+  stations: [],
+  notes: [],
+  stages: [],
+  config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
+};
+const FALLBACK_CATALOG = {
+  workers: ['QC'],
+  printers: ['IN_1'],
+  cutters: ['CẮT_1', 'CẮT_TAY'],
+  stations: ['IN_1', 'CẮT_1', 'CẮT_TAY', 'QC'],
+  notes: ['In xong mới cắt', 'Cắt sạch', 'Chỉ cắt không in (cắt tay)'],
+  stages: ['QC Kiểm tra', 'Thiết kế', 'In UV', 'Cắt Laser / CNC', 'Cắt tay', 'Đóng gói / Xuất kho'],
+  config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
+};
 const $ = id => document.getElementById(id);
 
 let state = { items:[], stage:'TAT_CA', customer:'TAT_CA', station:'TAT_CA', worker:'TAT_CA', aging:false, q:'', mode:'table', page:1 };
@@ -432,7 +448,7 @@ const calcAge = b => { const ref = b.updated_at||b.created_at; if(!ref) return 0
 const enrich = raw => (raw||[]).map(b => ({ ...b, status:normStatus(b.status), customer:inferCustomer(b), aging_h:calcAge(b), area_num:Number(b.area_m2||0) }));
 const getAssign = () => { try{ return JSON.parse(localStorage.getItem(LS.assign)||'{}'); }catch(_){ return {}; } };
 const saveAssign = m => localStorage.setItem(LS.assign, JSON.stringify(m));
-const getWorkers = () => { try{ const e = JSON.parse(localStorage.getItem(LS.workers)||'[]'); return Array.from(new Set([...DEFAULT_WORKERS,...(Array.isArray(e)?e:[])])); }catch(_){ return DEFAULT_WORKERS.slice(); } };
+const getWorkers = () => (CATALOG.workers && CATALOG.workers.length) ? CATALOG.workers : FALLBACK_CATALOG.workers;
 const getHist = () => { try{ return JSON.parse(localStorage.getItem(LS.hist)||'[]'); }catch(_){ return []; } };
 const getOutbox = () => { try{ return JSON.parse(localStorage.getItem(LS.outbox)||'[]'); }catch(_){ return []; } };
 const actor = () => (AUTH && AUTH.staff) || 'WEB';
@@ -541,7 +557,7 @@ function renderBoard() {
       const own = as[b.batch_id]?.worker || '—';
       const rowCls = b.status==='LỖI_TÁI_NESTING'?'row-err':b.status==='CHỜ_IN_UV'?'row-warn':b.status==='ĐÃ_CẮT_XONG'?'row-ok':'';
       const curMach = as[b.batch_id]?.machine || (b.status==='CHỜ_IN_UV'&&b.need_print ? (b.print_station||'IN_1') : (b.cut_station||'CẮT_1'));
-      const machOpts = ['IN_1','IN_2','CẮT_1','CẮT_2','CẮT_3','CẮT_4','CẮT_5','CẮT_6','CẮT_7','CẮT_TAY'].map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${s}</option>`).join('');
+      const machOpts = getAllStations().filter(s => s !== 'QC').map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${s}</option>`).join('');
       const stLabel = `${b.need_print?(b.print_station||'IN_UV'):'NO_IN'} → ${b.cut_station||'CẮT_1'}`;
       return `<tr class="${rowCls}">
         <td><b>${b.batch_id}</b>${b.note?`<div style="font-size:11px;color:var(--muted)">${b.note}</div>`:''}</td>
@@ -638,8 +654,10 @@ async function doLookup() {
   pushHist(ord,'TRA_ĐƠN','ok');
 }
 
-const PRINTERS = ['IN_1', 'IN_2'];
-const CUTTERS = ['CẮT_1', 'CẮT_2', 'CẮT_3', 'CẮT_4', 'CẮT_5', 'CẮT_6', 'CẮT_7', 'CẮT_TAY'];
+const getPrinters = () => (CATALOG.printers.length ? CATALOG.printers : FALLBACK_CATALOG.printers);
+const getCutters = () => (CATALOG.cutters.length ? CATALOG.cutters : FALLBACK_CATALOG.cutters);
+const getAllStations = () => (CATALOG.stations.length ? CATALOG.stations : Array.from(new Set([...getPrinters(), ...getCutters(), 'QC'])));
+const getFactoryNotes = () => (CATALOG.notes.length ? CATALOG.notes : FALLBACK_CATALOG.notes);
 
 function pickLeastLoaded(stations, fieldName, items) {
   const load = new Map(stations.map(s => [s, 0]));
@@ -701,8 +719,8 @@ async function autoBalanceAll() {
   const updates = [];
   for (const b of sorted) {
     const needPrint = Boolean(b.need_print);
-    const pSt = needPrint ? pickLeastLoaded(PRINTERS, 'print_station', state.items) : '';
-    const cSt = (b.cut_station === 'CẮT_TAY') ? 'CẮT_TAY' : pickLeastLoaded(CUTTERS.slice(0, 7), 'cut_station', state.items);
+    const pSt = needPrint ? pickLeastLoaded(getPrinters(), 'print_station', state.items) : '';
+    const cSt = (b.cut_station === 'CẮT_TAY') ? 'CẮT_TAY' : pickLeastLoaded(getCutters().filter(s => s !== 'CẮT_TAY'), 'cut_station', state.items);
     if (needPrint) b.print_station = pSt;
     b.cut_station = cSt;
     const prev = m[b.batch_id] || {};
@@ -803,7 +821,8 @@ function drawDxf(cv, text) {
 
 function fetchDxf(f, idx) {
   if (!f?.id || f._loading || f.localText) return;
-  if (Number(f.size||0) > 25*1024*1024) { f._msg='>25MB (chặn)'; return; }
+  const maxDxf = Number(CATALOG.config.dxf_max_mb || 25) * 1024 * 1024;
+  if (Number(f.size||0) > maxDxf) { f._msg=`>${CATALOG.config.dxf_max_mb}MB (chặn)`; return; }
   f._loading = true;
   fetch(`${API_URL}?op=dxf_preview&file_id=${encodeURIComponent(f.id)}&max_bytes=1200000`,{cache:'no-store'})
     .then(r=>r.json()).then(d=>{ f._loading=false; if(d?.ok&&d.dxf_text){ f.localText=d.dxf_text; const cv=$('dxf_'+idx); if(cv) drawDxf(cv,f.localText); } else { f._msg=d?.loi||'Lỗi DXF'; } })
@@ -818,7 +837,7 @@ function renderNestGrid() {
     if (q && !n.includes(q)) return false; return true;
   });
   $('nestGrid').innerHTML = list.map((f,i) => {
-    const n=f.name||'file', isDxf=n.toLowerCase().endsWith('.dxf'), heavy=guard&&Number(f.size||0)>40*1024*1024;
+    const n=f.name||'file', isDxf=n.toLowerCase().endsWith('.dxf'), heavy=guard&&Number(f.size||0)>Number(CATALOG.config.heavy_guard_mb||40)*1024*1024;
     let thumb = '<span style="font-size:11px;color:var(--muted)">File nặng</span>';
     if (f.localDataUrl && !isDxf) thumb = `<img src="${f.localDataUrl}" alt="${n}" loading="lazy" />`;
     else if (f.id && !isDxf && !heavy) thumb = `<img src="https://lh3.googleusercontent.com/d/${f.id}=s400" alt="${n}" loading="lazy" />`;
@@ -972,7 +991,8 @@ function printSingleLabel(code, ngay){
 async function submitPass(raw, forceErr=false){
   const code = normOrder(raw); if(!code) return;
   const now = Date.now(), key = code.toLowerCase();
-  if(!forceErr && LAST_SCAN.has(key) && now - LAST_SCAN.get(key) < 8000){
+  const dupMs = Number(CATALOG.config.duplicate_scan_ms || 8000);
+  if(!forceErr && LAST_SCAN.has(key) && now - LAST_SCAN.get(key) < dupMs){
     $('passBanner').className='pill warn'; $('passBanner').textContent=`Trùng 8s: ${code}`; return;
   }
   LAST_SCAN.set(key, now);
@@ -988,7 +1008,7 @@ async function submitPass(raw, forceErr=false){
 
 function addDesignRow(p={}){
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td><input class="m-mat" value="${p.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${p.w||910}" style="width:70px" /></td><td><input class="m-h" type="number" value="${p.h||730}" style="width:70px" /></td><td><input class="m-q" type="number" value="${p.q||1}" style="width:58px" /></td><td><input class="m-area" type="number" step="0.0001" value="${p.area||'0.6643'}" style="width:82px" /></td><td><select class="m-st"><option>CẮT_1</option><option>CẮT_2</option><option>CẮT_TAY</option></select></td><td><input class="m-hand" type="checkbox" ${p.hand?'checked':''} /></td><td><input class="m-err" type="checkbox" ${p.err?'checked':''} /></td><td><input class="m-note" value="${p.note||'In xong mới cắt; Cắt sạch'}" /><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:3px">${FACTORY_NOTES.map(n=>`<button type="button" class="ghost sm" data-n="${n}" style="padding:1px 5px;font-size:10px">${n}</button>`).join('')}</div></td><td><button type="button" class="err sm m-del">X</button></td>`;
+  tr.innerHTML=`<td><input class="m-mat" value="${p.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${p.w||910}" style="width:70px" /></td><td><input class="m-h" type="number" value="${p.h||730}" style="width:70px" /></td><td><input class="m-q" type="number" value="${p.q||1}" style="width:58px" /></td><td><input class="m-area" type="number" step="0.0001" value="${p.area||'0.6643'}" style="width:82px" /></td><td><select class="m-st"><option>CẮT_1</option><option>CẮT_2</option><option>CẮT_TAY</option></select></td><td><input class="m-hand" type="checkbox" ${p.hand?'checked':''} /></td><td><input class="m-err" type="checkbox" ${p.err?'checked':''} /></td><td><input class="m-note" value="${p.note||'In xong mới cắt; Cắt sạch'}" /><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:3px">${getFactoryNotes().map(n=>`<button type="button" class="ghost sm" data-n="${n}" style="padding:1px 5px;font-size:10px">${n}</button>`).join('')}</div></td><td><button type="button" class="err sm m-del">X</button></td>`;
   const recalc = ()=>{ tr.querySelector('.m-area').value = ((Number(tr.querySelector('.m-w').value||0)*Number(tr.querySelector('.m-h').value||0)*Number(tr.querySelector('.m-q').value||1))/1e6).toFixed(4); };
   tr.querySelector('.m-w').addEventListener('input',recalc); tr.querySelector('.m-h').addEventListener('input',recalc); tr.querySelector('.m-q').addEventListener('input',recalc);
   tr.querySelectorAll('[data-n]').forEach(btn=>btn.addEventListener('click',()=>{ const inp=tr.querySelector('.m-note'); const parts=inp.value.split(';').map(x=>x.trim()).filter(Boolean); const idx=parts.indexOf(btn.dataset.n); if(idx>=0)parts.splice(idx,1);else parts.push(btn.dataset.n); inp.value=parts.join('; '); if(btn.dataset.n==='Chỉ cắt không in (cắt tay)'){tr.querySelector('.m-hand').checked=true;tr.querySelector('.m-st').value='CẮT_TAY';} }));
@@ -1064,23 +1084,65 @@ $('btnPushBatch').addEventListener('click',async()=>{
   pushHist(tag,`ĐẨY ${rows.length} lô`,'ok'); $('qrBatchId').value=tag.replace(/\s+/g,'-').toUpperCase(); $('qrCount').value=rows.reduce((s,r)=>s+Math.max(1,r.qty_sheets),0); switchView('daylo'); renderQr();
 });
 
-async function syncStaffFromBackend() {
+function applyCatalogToUI() {
+  const workers = CATALOG.workers.length ? CATALOG.workers : FALLBACK_CATALOG.workers;
+  const printers = getPrinters();
+  const cutters = getCutters();
+  const stations = getAllStations();
+  const stages = CATALOG.stages.length ? CATALOG.stages : FALLBACK_CATALOG.stages;
+
+  if ($('quickPrinterSel')) $('quickPrinterSel').innerHTML = printers.map(s => `<option value="${s}">${s}</option>`).join('');
+  if ($('quickCutterSel')) $('quickCutterSel').innerHTML = cutters.map(s => `<option value="${s}">${s}</option>`).join('');
+  if ($('machineSel')) $('machineSel').innerHTML = stations.map(s => `<option value="${s}">${s}</option>`).join('');
+  if ($('lStage')) $('lStage').innerHTML = stages.map(s => `<option>${s}</option>`).join('');
+
+  const chipCutters = cutters.slice(0, 2);
+  if ($('stationChips')) {
+    $('stationChips').innerHTML = ['TAT_CA', ...chipCutters, 'CẮT_TAY'].filter((v,i,a)=>a.indexOf(v)===i)
+      .map((st, idx) => `<button class="ghost sm ${state.station===st?'active':''}" data-st="${st}">${st==='TAT_CA'?'Tất cả':st}</button>`).join('');
+    $('stationChips').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      $('stationChips').querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); state.station = b.dataset.st; state.page = 1; renderBoard();
+    }));
+  }
+
+  syncQuickDispatchControls(workers);
+  renderWorkload();
+  renderBoard();
+}
+
+async function syncCatalogFromBackend() {
   try {
-    const r = await fetch(`${API_URL}?op=nhan_su`, { cache: 'no-store' });
+    const r = await fetch(`${API_URL}?op=danh_muc`, { cache: 'no-store' });
     const d = await r.json();
-    if (d && d.ok && Array.isArray(d.nhan_su) && d.nhan_su.length) {
-      const names = d.nhan_su.map(x => String(x.ten || x.name || '').trim()).filter(Boolean);
-      if (names.length) {
-        const merged = Array.from(new Set([...names, ...getWorkers()]));
-        localStorage.setItem(LS.workers, JSON.stringify(merged));
-        $('workerSel').innerHTML = merged.map(w => `<option>${w}</option>`).join('');
-        $('lStaff').innerHTML = merged.map(w => `<option>${w}</option>`).join('');
-        renderWorkload();
+    if (d && d.ok) {
+      const workers = (d.nhan_su || []).map(x => String(x.ten || x.name || '').trim()).filter(Boolean);
+      const stationsRows = (d.may_tram || []).filter(x => String(x.trang_thai || 'HOAT_DONG').toUpperCase() !== 'NGUNG');
+      const printers = stationsRows.filter(x => String(x.loai || '').toUpperCase() === 'IN').map(x => String(x.ma_tram).toUpperCase());
+      const cutters = stationsRows.filter(x => String(x.loai || '').toUpperCase() !== 'IN' && String(x.ma_tram).toUpperCase() !== 'QC').map(x => String(x.ma_tram).toUpperCase());
+      const stations = stationsRows.map(x => String(x.ma_tram).toUpperCase());
+      const notes = (d.luu_y || []).map(x => String(x.noi_dung || x).trim()).filter(Boolean);
+      const stages = (d.cong_doan || []).map(x => String(x.ten || x).trim()).filter(Boolean);
+
+      CATALOG = {
+        workers: workers.length ? workers : FALLBACK_CATALOG.workers,
+        printers: printers.length ? printers : FALLBACK_CATALOG.printers,
+        cutters: cutters.length ? cutters : FALLBACK_CATALOG.cutters,
+        stations: stations.length ? stations : FALLBACK_CATALOG.stations,
+        notes: notes.length ? notes : FALLBACK_CATALOG.notes,
+        stages: stages.length ? stages : FALLBACK_CATALOG.stages,
+        config: Object.assign({}, FALLBACK_CATALOG.config, d.cau_hinh || {})
+      };
+      if (CATALOG.config.heavy_guard_mb && $('nestGuard')) {
+        $('nestGuard').parentElement.lastChild.textContent = ` Chặn >${CATALOG.config.heavy_guard_mb}MB`;
       }
+      applyCatalogToUI();
+      return;
     }
   } catch (_) {}
+  applyCatalogToUI();
 }
-updateAuthUI(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); syncStaffFromBackend(); renderHist(); addDesignRow(); loadBoard(false);
+updateAuthUI(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); syncCatalogFromBackend(); renderHist(); addDesignRow(); loadBoard(false);
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 15000);
 </script>
 </body>
