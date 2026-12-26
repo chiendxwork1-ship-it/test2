@@ -273,6 +273,17 @@
     .file-chip.err { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
     .repeat-bar { display:flex; gap:5px; flex-wrap:wrap; align-items:center; font-size:11px; }
 
+  
+    .quota-warn {
+      background:#fffbeb; border:1px solid #fcd34d; color:#92400e;
+      border-radius:7px; padding:5px 8px; font-size:11px; font-weight:700;
+    }
+    .quota-err {
+      background:#fef2f2; border:1px solid #fca5a5; color:#991b1b;
+      border-radius:7px; padding:5px 8px; font-size:11px; font-weight:700;
+    }
+    .step-inp { width:62px; padding:2px 6px; font-size:11px; text-align:center; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -284,7 +295,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v24</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v25</span></div>
       </div>
     </div>
 
@@ -909,26 +920,51 @@ function getBatchFileCodes(b) {
   return Array.from({ length: n }, (_, i) => `F${String(i + 1).padStart(2, '0')}`);
 }
 function toggleBatchFileMark(batchId, code, mode) {
-  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0 };
+  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0, guardMsg: '' };
   const rec = FILE_PROG[batchId];
   rec.done = rec.done.filter(x => x !== code);
   rec.err = rec.err.filter(x => x !== code);
   if (mode === 'done') rec.done.push(code);
   if (mode === 'err') rec.err.push(code);
+  rec.guardMsg = '';
   saveFileProg();
   renderActiveViewsFast();
 }
 function selectAllBatchFiles(batchId, codes) {
-  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0 };
+  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0, guardMsg: '' };
   FILE_PROG[batchId].done = codes.slice();
   FILE_PROG[batchId].err = [];
+  FILE_PROG[batchId].guardMsg = '';
+  saveFileProg();
+  renderActiveViewsFast();
+}
+function getDesignQuota(b) {
+  const totalFiles = Math.max(1, Number(b.qty_sheets || 1));
+  const txt = `${b.note || ''} ${b.design_tag || ''}`;
+  // Nếu thiết kế ghi rõ giới hạn lượt/tấm (vd: "max 10", "giới hạn 10", "10 lần", "10 tấm") thì lấy số đó, mặc định = totalFiles
+  const m = txt.match(/(?:max|giới hạn|tối đa|chỉ)\s*(\d+)|(\d+)\s*(?:lần|tấm|lượt)/i);
+  const parsed = m ? Number(m[1] || m[2] || 0) : 0;
+  const maxRuns = parsed > 0 ? Math.max(totalFiles, parsed) : totalFiles;
+  return { totalFiles, maxRuns };
+}
+function setBatchGuardMsg(batchId, msg) {
+  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0, guardMsg: '' };
+  FILE_PROG[batchId].guardMsg = msg;
   saveFileProg();
   renderActiveViewsFast();
 }
 async function submitBulkFilesDone(batchId, station, action, totalFiles) {
-  const codes = getBatchFileCodes({ qty_sheets: totalFiles });
-  const rec = FILE_PROG[batchId] || { done: [], err: [] };
+  const b = state.items.find(x => x.batch_id === batchId) || { qty_sheets: totalFiles };
+  const quota = getDesignQuota(b);
+  const codes = getBatchFileCodes({ qty_sheets: quota.totalFiles });
+  const rec = FILE_PROG[batchId] || { done: [], err: [], repeat: 0, guardMsg: '' };
   const selected = rec.done.length ? rec.done : codes;
+  if (selected.length > quota.totalFiles) {
+    const msg = `Chặn: Thiết kế chỉ có ${quota.totalFiles} file, không thể ghi ${selected.length} file.`;
+    setBatchGuardMsg(batchId, msg);
+    return showToast(msg, 'err');
+  }
+  rec.guardMsg = '';
   await postJson({
     op: 'ghi_quet_lo_nhieu',
     request_id: `BLK_${Date.now()}_${batchId}`,
@@ -937,21 +973,43 @@ async function submitBulkFilesDone(batchId, station, action, totalFiles) {
     action,
     actor: actor(),
     file_codes: selected,
-    total_files: totalFiles,
+    total_files: quota.totalFiles,
+    max_runs: quota.maxRuns,
     repeat_count: selected.length,
     batch_mode: 'STANDARD'
   });
-  pushHist(batchId, `${action} (${selected.length}/${totalFiles} file)`, 'ok');
-  showToast(`Đã ghi ${action} cho ${selected.length}/${totalFiles} file · ${batchId}`, 'ok');
-  if (selected.length >= totalFiles) {
+  pushHist(batchId, `${action} (${selected.length}/${quota.totalFiles} file)`, 'ok');
+  showToast(`Đã ghi ${action} cho ${selected.length}/${quota.totalFiles} file · ${batchId}`, 'ok');
+  if (selected.length >= quota.totalFiles) {
     sendEv(batchId, '', station, action);
   }
 }
-async function submitRepeatBatch(batchId, station, action, addCount, isRepeatMode) {
-  const step = Math.max(1, Number(addCount || 1));
-  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0 };
-  FILE_PROG[batchId].repeat = Number(FILE_PROG[batchId].repeat || 0) + step;
+async function submitRepeatStep(batchId, station, action, customInputId) {
+  const b = state.items.find(x => x.batch_id === batchId) || { qty_sheets: 1 };
+  const quota = getDesignQuota(b);
+  const rawVal = customInputId ? Number(document.getElementById(customInputId)?.value || 1) : 1;
+  const step = Math.max(1, Number.isFinite(rawVal) ? Math.floor(rawVal) : 1);
+
+  if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0, guardMsg: '' };
+  const rec = FILE_PROG[batchId];
+  const curRun = Number(rec.repeat || 0);
+  const remain = Math.max(0, quota.maxRuns - curRun);
+
+  if (remain <= 0) {
+    const msg = `Chặn định mức: Thiết kế chỉ cho phép tối đa ${quota.maxRuns} lượt/tấm (đã đạt ${curRun}/${quota.maxRuns}).`;
+    setBatchGuardMsg(batchId, msg);
+    return showToast(msg, 'err');
+  }
+  if (step > remain) {
+    const msg = `Chặn vượt hạn: Chỉ còn ${remain}/${quota.maxRuns} lượt theo thiết kế (nhập ${step} bị vượt).`;
+    setBatchGuardMsg(batchId, msg);
+    return showToast(msg, 'warn');
+  }
+
+  rec.repeat = curRun + step;
+  rec.guardMsg = '';
   saveFileProg();
+
   await postJson({
     op: 'ghi_quet_lo_nhieu',
     request_id: `REP_${Date.now()}_${batchId}`,
@@ -960,21 +1018,25 @@ async function submitRepeatBatch(batchId, station, action, addCount, isRepeatMod
     action,
     actor: actor(),
     file_codes: [],
+    total_files: quota.totalFiles,
+    max_runs: quota.maxRuns,
     repeat_count: step,
-    batch_mode: isRepeatMode ? 'REPEAT_BATCH' : 'STANDARD'
+    batch_mode: 'REPEAT_BATCH'
   });
-  pushHist(batchId, `${action} +${step} (tổng ${FILE_PROG[batchId].repeat})`, 'ok');
-  showToast(`Đã cộng +${step} lượt (tổng ${FILE_PROG[batchId].repeat}) · ${batchId}`, 'ok');
+  pushHist(batchId, `${action} +${step} (${rec.repeat}/${quota.maxRuns})`, 'ok');
+  showToast(`Đã ghi +${step} lượt (${rec.repeat}/${quota.maxRuns}) · ${batchId}`, 'ok');
   renderActiveViewsFast();
 }
 function renderBulkPanelHtml(b, dept) {
-  const totalFiles = Math.max(1, Number(b.qty_sheets || 1));
+  const quota = getDesignQuota(b);
   const codes = getBatchFileCodes(b);
-  const rec = FILE_PROG[b.batch_id] || { done: [], err: [], repeat: 0 };
+  const rec = FILE_PROG[b.batch_id] || { done: [], err: [], repeat: 0, guardMsg: '' };
   const doneSet = new Set(rec.done || []);
   const errSet = new Set(rec.err || []);
   const isOpen = OPEN_BULK.has(b.batch_id);
-  const isRepeatBatch = /lặp|repeat|hàng loạt|mẻ/i.test(String(b.note || '') + ' ' + String(b.design_tag || ''));
+  const curRun = Number(rec.repeat || 0);
+  const isFull = curRun >= quota.maxRuns;
+  const inpId = `rep_${String(b.batch_id).replace(/[^A-Za-z0-9_-]/g, '_')}`;
 
   const chips = codes.map(c => {
     const cls = errSet.has(c) ? 'err' : (doneSet.has(c) ? 'done' : '');
@@ -982,19 +1044,22 @@ function renderBulkPanelHtml(b, dept) {
     return `<button type="button" class="file-chip ${cls}" title="Click: Xong → Lỗi → Bỏ chọn" onclick="toggleBatchFileMark('${b.batch_id}','${c}','${nextMode}')">${c}</button>`;
   }).join('');
 
-  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted)">
-    <button type="button" class="ghost sm" style="padding:2px 7px;font-size:10.5px" onclick="toggleBulkDrawer('${b.batch_id}')">📁 Files (${doneSet.size}/${totalFiles})</button>
-    <span>Lặp: <b style="color:var(--txt)">${rec.repeat || 0}</b> lượt</span>
-    <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="submitRepeatBatch('${b.batch_id}','${dept.station}','${dept.action}',1,${isRepeatBatch})">+1</button>
-    <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="submitRepeatBatch('${b.batch_id}','${dept.station}','${dept.action}',10,${isRepeatBatch})">+10</button>
-    <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="submitRepeatBatch('${b.batch_id}','${dept.station}','${dept.action}',50,${isRepeatBatch})">+50</button>
+  return `<div class="repeat-bar" style="color:var(--muted)">
+    <button type="button" class="ghost sm" style="padding:2px 7px;font-size:10.5px" onclick="toggleBulkDrawer('${b.batch_id}')">📁 Files (${doneSet.size}/${quota.totalFiles})</button>
+    <span>Lượt: <b style="color:${isFull?'var(--err)':'var(--txt)'}">${curRun}/${quota.maxRuns}</b></span>
+    <button type="button" class="ghost sm" style="padding:2px 7px;font-size:10.5px" ${isFull?'disabled':''} onclick="submitRepeatStep('${b.batch_id}','${dept.station}','${dept.action}')">+1</button>
+    <span style="display:inline-flex;align-items:center;gap:3px">
+      <input id="${inpId}" type="number" min="1" max="${Math.max(1, quota.maxRuns - curRun)}" value="1" class="step-inp" ${isFull?'disabled':''} title="Số lượt gom khi cần tích nhiều lần" />
+      <button type="button" class="ghost sm" style="padding:2px 7px;font-size:10.5px" ${isFull?'disabled':''} onclick="submitRepeatStep('${b.batch_id}','${dept.station}','${dept.action}','${inpId}')">Ghi gom</button>
+    </span>
   </div>
+  ${rec.guardMsg ? `<div class="quota-err">⛔ ${rec.guardMsg}</div>` : (isFull ? `<div class="quota-warn">⚠ Đã chạm trần thiết kế (${quota.maxRuns} lượt/tấm). Cần đổi bản vẽ/định mức mới để ghi thêm.</div>` : '')}
   ${isOpen ? `<div class="bulk-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-      <b style="font-size:11px">Tích file lô ${b.batch_id} (Click: Xong → Lỗi → Bỏ)</b>
+      <b style="font-size:11px">Tích file lô ${b.batch_id} (Tối đa ${quota.totalFiles} file)</b>
       <div style="display:flex;gap:4px">
         <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="selectAllBatchFiles('${b.batch_id}',${JSON.stringify(codes)})">Chọn tất cả</button>
-        <button type="button" class="ok sm" style="padding:2px 7px;font-size:10.5px" onclick="submitBulkFilesDone('${b.batch_id}','${dept.station}','${dept.action}',${totalFiles})">Ghi file đã chọn</button>
+        <button type="button" class="ok sm" style="padding:2px 7px;font-size:10.5px" onclick="submitBulkFilesDone('${b.batch_id}','${dept.station}','${dept.action}',${quota.totalFiles})">Ghi file đã chọn</button>
       </div>
     </div>
     <div class="file-chips">${chips}</div>
