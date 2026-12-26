@@ -126,12 +126,12 @@
     .pager { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--muted); flex-wrap:wrap; }
 
     .modal { position:fixed; inset:0; background:rgba(15,23,42,.38); backdrop-filter:blur(3px); display:flex; align-items:center; justify-content:center; padding:12px; z-index:200; }
-    .modal-card { background:var(--panel); border-radius:11px; width:100%; max-width:980px; max-height:88dvh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 45px rgba(15,23,42,.16); border:1px solid var(--line); }
+    .modal-card { background:var(--panel); border-radius:11px; width:100%; max-width:1280px; max-height:93dvh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 45px rgba(15,23,42,.16); border:1px solid var(--line); }
     .modal-hdr { padding:10px 14px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .modal-body { padding:12px 14px; overflow:auto; display:flex; flex-direction:column; gap:10px; }
-    .nest-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
+    .nest-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; }
     .nest-tile { border:1px solid var(--line); border-radius:8px; padding:8px; background:var(--panel); display:flex; flex-direction:column; gap:6px; }
-    .nest-thumb { width:100%; height:132px; border-radius:6px; background:var(--panel2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .nest-thumb { width:100%; height:168px; border-radius:6px; background:var(--panel2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; overflow:hidden; }
     .nest-thumb img, .nest-thumb canvas { width:100%; height:100%; object-fit:contain; }
 
     .tem-lo { width:100mm; max-width:100%; height:18mm; border:0.25mm solid #000000; border-radius:3px; padding:1mm 1.4mm; display:grid; grid-template-columns:minmax(0,1fr) 12.5mm 12.5mm 16.5mm; gap:1.2mm; align-items:stretch; background:#ffffff; color:#000000; }
@@ -546,7 +546,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v47</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v48</span></div>
       </div>
     </div>
 
@@ -2787,33 +2787,41 @@ async function openNestPreview(driveUrl, batchId) {
     return;
   }
 
-  // Thử nhiều op/tham số phổ biến của Apps Script backend
-  const endpoints = [
-    `${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=80`,
-    `${API_URL}?op=danh_sach_file&folder_id=${encodeURIComponent(fid)}`,
-    `${API_URL}?op=drive_files&id=${encodeURIComponent(fid)}`
-  ];
-  for (const url of endpoints) {
-    try {
-      const r = await fetch(url, { cache: 'no-store' });
-      const d = await r.json();
-      const files = Array.isArray(d?.files) ? d.files : (Array.isArray(d?.items) ? d.items : null);
-      if (d?.ok && files && files.length) {
-        NEST_FILES = files;
-        NEST_CACHE.set(fid, NEST_FILES);
-        $('nestStatus').textContent = `${NEST_FILES.length} file PNG/DXF`;
-        renderNestGrid();
-        return;
-      }
-    } catch (_) {}
-  }
+  // Mở ngay khung nhúng để giảm cảm giác chờ, đồng thời thử 1 endpoint JSON với timeout ngắn (1.6s)
+  const embedHtml = `
+    <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">
+      <iframe src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(fid)}#grid"
+        style="width:100%;height:70dvh;min-height:520px;border:1px solid var(--line2);border-radius:8px;background:#fff"
+        loading="eager"></iframe>
+      <div style="font-size:11.5px;color:var(--muted)">
+        Nếu khung Drive trắng do quyền riêng tư/đăng nhập, bấm <b>Mở Drive</b> ở góc trên hoặc <b>Soi file máy</b> để xem DXF/PNG offline.
+      </div>
+    </div>`;
+  $('nestGrid').innerHTML = embedHtml;
+  $('nestStatus').innerHTML = `Đang mở thư mục <code>${fid}</code> · nếu cần soi DXF/PNG cục bộ hãy bấm <b>Soi file máy</b>.`;
+
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 1600) : null;
+  try {
+    const r = await fetch(`${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=80`, { cache: 'no-store', signal: ctrl?.signal });
+    const d = await r.json();
+    const files = Array.isArray(d?.files) ? d.files : (Array.isArray(d?.items) ? d.items : null);
+    if (d?.ok && files && files.length) {
+      NEST_FILES = files;
+      NEST_CACHE.set(fid, NEST_FILES);
+      $('nestStatus').textContent = `${NEST_FILES.length} file PNG/DXF`;
+      renderNestGrid();
+      return;
+    }
+  } catch (_) {}
+  finally { if (timer) clearTimeout(timer); }
 
   // Fallback trực quan: nhúng khung Drive Folder (khi thư mục chia sẻ quyền xem) + giữ nút Soi file máy
   $('nestStatus').innerHTML = `Backend chưa trả danh sách JSON cho thư mục <code>${fid}</code>. Đang mở khung Drive nhúng bên dưới (hoặc bấm <b>Soi file máy</b>).`;
   $('nestGrid').innerHTML = `
     <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px">
       <iframe src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(fid)}#grid"
-        style="width:100%;height:380px;border:1px solid var(--line2);border-radius:8px;background:#fff"
+        style="width:100%;height:70dvh;min-height:520px;border:1px solid var(--line2);border-radius:8px;background:#fff"
         loading="lazy"></iframe>
       <div style="font-size:11.5px;color:var(--muted)">
         Nếu khung Drive trắng do quyền riêng tư/đăng nhập, bấm <b>Mở Drive</b> ở góc trên hoặc <b>Soi file máy</b> để xem DXF/PNG offline.
