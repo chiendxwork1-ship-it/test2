@@ -646,6 +646,85 @@
     .file-zoom-pop { background:#111827 !important; color:#ffffff !important; border:1px solid #374151 !important; }
     .nest-tile:hover { transform:scale(1.32); border-color:#1d4ed8 !important; }
 
+  
+    /* Industrial MES Design System (v50.0) */
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+    :root {
+      --bg:#f4f6f9;
+      --panel:#ffffff;
+      --panel2:#f8fafc;
+      --line:#e2e8f0;
+      --line2:#cbd5e1;
+      --navy:#0f2744;
+      --txt:#0f172a;
+      --muted:#64748b;
+      --accent:#1d4ed8;
+      --ok:#15803d;
+      --warn:#d97706;
+      --err:#dc2626;
+    }
+    *, *::before, *::after { font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif; box-shadow:none !important; }
+    body { background:var(--bg); color:var(--txt); }
+    .sidebar { background:var(--navy); color:#e2e8f0; border-right:1px solid #1e3a5f; }
+    .sidebar .brand-title { color:#ffffff; }
+    .sidebar .brand-sub { color:#94a3b8; }
+    .sidebar .nav-btn { color:#cbd5e1; border-radius:6px; }
+    .sidebar .nav-btn:hover { background:rgba(255,255,255,.08); color:#ffffff; }
+    .sidebar .nav-btn.active { background:#2563eb; color:#ffffff; }
+    .sidebar .side-meta, .sidebar .hist { border-top-color:rgba(255,255,255,.12); }
+    .sidebar .hist-item { color:#cbd5e1; }
+    .sidebar .hist-item:hover { background:rgba(255,255,255,.08); }
+    .sidebar button.ghost { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.18); color:#f8fafc; }
+
+    .mes-header {
+      background:#ffffff; border:1px solid var(--line); border-radius:8px;
+      padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+    }
+    .mes-breadcrumb { font-size:10.5px; font-weight:700; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; }
+    .mes-title { font-size:17px; font-weight:800; color:var(--navy); margin-top:2px; }
+    .mes-chip { font-size:11.5px; font-weight:600; color:var(--muted); background:var(--panel2); border:1px solid var(--line); padding:4px 9px; border-radius:6px; }
+
+    .mes-kpi-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+    .mes-kpi { background:#ffffff; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:8px; padding:12px 14px; }
+    .mes-kpi.ok { border-top-color:var(--ok); }
+    .mes-kpi.warn { border-top-color:var(--warn); }
+    .mes-kpi.err { border-top-color:var(--err); }
+    .mes-kpi .k-lbl { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .mes-kpi .k-val { font-size:24px; font-weight:800; color:var(--txt); margin-top:4px; line-height:1.1; }
+    .mes-kpi .k-sub { font-size:11.5px; color:var(--muted); margin-top:3px; }
+
+    .mes-grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .ct-stage-list { display:flex; flex-direction:column; gap:8px; }
+    .ct-stage-row { display:flex; flex-direction:column; gap:4px; }
+    .ct-stage-top { display:flex; justify-content:space-between; font-size:12px; font-weight:700; }
+    .ct-bar { height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; }
+    .ct-bar > span { display:block; height:100%; background:var(--accent); }
+    .ct-bar.warn > span { background:var(--warn); }
+    .ct-bar.err > span { background:var(--err); }
+    .ct-bar.ok > span { background:var(--ok); }
+
+    .ct-machine-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:8px; }
+    .ct-m-card { border:1px solid var(--line); border-radius:6px; padding:8px 10px; background:var(--panel2); }
+    .ct-m-card.hot { border-color:#fca5a5; background:#fef2f2; }
+    .ct-m-card.busy { border-color:#fcd34d; background:#fffbeb; }
+
+    /* Clean MES card/row hierarchy */
+    .card, .bar { border-radius:8px !important; }
+    button, input, select, textarea { border-radius:6px !important; }
+    .tree-root-card, .tm-card, .tree-node { border-radius:6px !important; border:1px solid var(--line) !important; border-left:1px solid var(--line) !important; }
+    .tree-root-hdr, .vt-anchor-hdr { background:#f8fafc !important; color:var(--txt) !important; border-bottom:1px solid var(--line) !important; border-radius:6px 6px 0 0 !important; }
+    .tm-card.urgent .vt-anchor-hdr { background:#fef2f2 !important; color:#991b1b !important; }
+    .tm-card.assigned .vt-anchor-hdr { background:#eff6ff !important; color:#1e3a8a !important; }
+    .vt-anchor-scope, .vt-anchor-dl { display:none !important; }
+    .vt-specs-grid { display:flex !important; flex-wrap:wrap !important; gap:4px 14px !important; background:transparent !important; border:0 !important; border-bottom:1px solid #f1f5f9 !important; padding:2px 0 6px 0 !important; }
+    .vt-spec { flex-direction:row !important; gap:4px !important; }
+    .vt-spec .k { color:#94a3b8 !important; text-transform:none !important; font-size:10.5px !important; }
+    .vt-spec .v { font-size:12px !important; color:#334155 !important; }
+    .vt-spec .v.accent { color:var(--accent) !important; font-weight:700 !important; }
+    .file-zoom-pop { background:#0f2744 !important; color:#ffffff !important; border:2px solid #2563eb !important; border-radius:8px !important; }
+    .nest-tile:hover { transform:scale(1.32); border-color:#2563eb !important; }
+    @media (max-width:960px) { .mes-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .mes-grid-2 { grid-template-columns:1fr; } }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -658,7 +737,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.9</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.0-MES</span></div>
       </div>
     </div>
 
@@ -668,6 +747,7 @@
       <button class="nav-btn" data-view="quetpass"><span>Quét PASS &amp; Tem</span><span>›</span></button>
       <button class="nav-btn" data-view="qc"><span>QC Kiểm tra</span><span>›</span></button>
       <div style="font-size:10px;font-weight:700;color:var(--muted);padding:8px 10px 2px;text-transform:uppercase;letter-spacing:.4px">Điều hành</div>
+      <button class="nav-btn" data-view="controltower"><span>Control Tower</span><span>›</span></button>
       <button class="nav-btn" data-view="tomay"><span>Bàn Tổ máy</span><span>›</span></button>
       <button class="nav-btn" data-view="dieuphoi"><span>Cửa duyệt &amp; Đẩy lô</span><span>›</span></button>
       <button class="nav-btn" data-view="dieudo"><span>Tra cứu &amp; Nhật ký</span><span>›</span></button>
@@ -870,6 +950,55 @@
     </section>
 
     
+    
+    <section id="view-controltower" class="view hide">
+      <div class="mes-header">
+        <div>
+          <div class="mes-breadcrumb">NTH FACTORY · ĐIỀU HÀNH · PRODUCTION CONTROL TOWER</div>
+          <div class="mes-title">Tổng quan điều hành sản xuất (Control Tower)</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="mes-chip" id="ctUpdatedAt">Cập nhật: --:--</span>
+          <button type="button" class="ghost sm" onclick="renderControlTower()">Làm mới tháp</button>
+          <button type="button" class="sm" onclick="switchView('dieuphoi')">Cửa duyệt &amp; Đẩy lô</button>
+        </div>
+      </div>
+
+      <div class="mes-kpi-grid" id="ctKpiGrid"></div>
+
+      <div class="mes-grid-2">
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Tồn theo công đoạn &amp; Điểm nghẽn (Bottleneck)</div>
+            <span class="pill warn" id="ctBottleneckBadge">Đang phân tích</span>
+          </div>
+          <div id="ctStageBars" class="ct-stage-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-top">
+            <div class="card-title">Tải máy &amp; trạm (IN / CẮT / QC)</div>
+            <span class="pill info" id="ctMachineSummary">0 máy</span>
+          </div>
+          <div id="ctMachineGrid" class="ct-machine-grid"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Lô có nguy cơ trễ tiến độ / Lỗi cần điều phối</div>
+          <span class="pill err" id="ctRiskCount">0 lô</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Mã lô</th><th>Cụm / KH</th><th>VL</th><th>m²</th><th>Công đoạn</th><th>Máy</th><th>Tồn</th><th>Hành động</th></tr>
+            </thead>
+            <tbody id="ctRiskTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <section id="view-tomay" class="view hide">
       <div class="card">
         <div class="card-top">
@@ -1307,7 +1436,7 @@ function applyRoleNavigation() {
       btn.classList.remove('hide');
     } else {
       // Tổ viên: giữ Việc của tôi, Quét PASS, Nhật ký, và cho phép xem Điều độ/Bàn Tổ máy nếu muốn
-      const allowedForWorker = ['viectoi', 'quetpass', 'qc'];
+      const allowedForWorker = ['viectoi', 'quetpass', 'qc', 'controltower'];
       btn.classList.toggle('hide', !allowedForWorker.includes(v));
     }
   });
@@ -2428,9 +2557,77 @@ function showBoardSkeleton() {
   if ($('vtMineList') && !$('vtMineList').innerHTML.trim()) $('vtMineList').innerHTML = sk;
   if ($('vtCommonList') && !$('vtCommonList').innerHTML.trim()) $('vtCommonList').innerHTML = sk;
 }
+
+function renderControlTower() {
+  if (!$('ctKpiGrid')) return;
+  const items = state.items || [];
+  const totalArea = items.reduce((s, x) => s + Number(x.area_num || 0), 0);
+  const bySt = s => items.filter(x => normStatus(x.status) === s);
+  const waitPrint = bySt('CHỜ_IN_UV');
+  const waitCut = bySt('CHỜ_CẮT');
+  const errItems = bySt('LỖI_TÁI_NESTING');
+  const doneItems = bySt('ĐÃ_CẮT_XONG');
+  const overdueItems = items.filter(x => {
+    const dl = String(x.deadline_at || '').trim();
+    if (!dl || normStatus(x.status) === 'ĐÃ_CẮT_XONG') return false;
+    const t = new Date(dl).getTime();
+    return Number.isFinite(t) && t < Date.now();
+  });
+
+  if ($('ctUpdatedAt')) $('ctUpdatedAt').textContent = 'Cập nhật: ' + new Date().toLocaleTimeString('vi-VN');
+  $('ctKpiGrid').innerHTML = [
+    { lbl:'Tổng lô hôm nay', val:items.length, sub: totalArea.toFixed(2) + ' m²', cls:'' },
+    { lbl:'Đang chờ / In & Cắt', val:waitPrint.length + waitCut.length, sub:`In: ${waitPrint.length} · Cắt: ${waitCut.length}`, cls:'warn' },
+    { lbl:'Đã cắt / Chờ QC', val:doneItems.length, sub:'Sẵn sàng kiểm tra', cls:'ok' },
+    { lbl:'Lỗi / Nguy cơ trễ', val:errItems.length + overdueItems.length, sub:`Lỗi: ${errItems.length} · Trễ: ${overdueItems.length}`, cls:'err' }
+  ].map(k => `<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
+
+  const stages = [
+    { name:'Chờ In UV', cnt:waitPrint.length, cls:'warn' },
+    { name:'Chờ Cắt', cnt:waitCut.length, cls:'' },
+    { name:'Lỗi / Tái Nesting', cnt:errItems.length, cls:'err' },
+    { name:'Đã cắt xong (Chờ QC)', cnt:doneItems.length, cls:'ok' }
+  ];
+  const maxStage = Math.max(1, ...stages.map(s => s.cnt));
+  const bottleneck = stages.slice(0, 3).sort((a,b) => b.cnt - a.cnt)[0];
+  if ($('ctBottleneckBadge')) $('ctBottleneckBadge').textContent = bottleneck && bottleneck.cnt > 0 ? `Điểm nghẽn: ${bottleneck.name} (${bottleneck.cnt})` : 'Không có điểm nghẽn';
+  $('ctStageBars').innerHTML = stages.map(s => {
+    const pct = Math.round((s.cnt / maxStage) * 100);
+    return `<div class="ct-stage-row"><div class="ct-stage-top"><span>${s.name}</span><span>${s.cnt} lô</span></div><div class="ct-bar ${s.cls}"><span style="width:${pct}%"></span></div></div>`;
+  }).join('');
+
+  const stations = getAllStations().filter(s => s !== 'QC');
+  const loadMap = new Map(stations.map(s => [s, { area:0, cnt:0 }]));
+  items.forEach(b => {
+    if (normStatus(b.status) === 'ĐÃ_CẮT_XONG') return;
+    const key = (b.need_print && normStatus(b.status) === 'CHỜ_IN_UV') ? (b.print_station || 'IN_1') : (b.cut_station || 'CẮT_1');
+    if (loadMap.has(key)) { const cur = loadMap.get(key); cur.area += Number(b.area_num||0); cur.cnt += 1; }
+  });
+  if ($('ctMachineSummary')) $('ctMachineSummary').textContent = `${stations.length} máy/trạm`;
+  $('ctMachineGrid').innerHTML = Array.from(loadMap.entries()).map(([k, v]) => {
+    const cls = v.area >= 4 ? 'hot' : (v.cnt > 0 ? 'busy' : '');
+    const stateTxt = v.cnt === 0 ? 'Nhàn rỗi' : (v.area >= 4 ? 'Quá tải' : 'Đang chạy');
+    return `<div class="ct-m-card ${cls}"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px"><span>${k}</span><span>${v.area.toFixed(1)}m²</span></div><div style="font-size:11px;color:var(--muted)">${v.cnt} lô · ${stateTxt}</div></div>`;
+  }).join('');
+
+  const riskList = items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING' || Number(b.aging_h||0) >= 24 || overdueItems.includes(b)).slice(0, 20);
+  if ($('ctRiskCount')) $('ctRiskCount').textContent = `${riskList.length} lô`;
+  $('ctRiskTbody').innerHTML = riskList.map(b => `<tr>
+    <td><b>${b.batch_id}</b></td>
+    <td>${b.design_tag || '-'} · <span style="color:var(--muted)">${b.customer}</span></td>
+    <td>${b.material || '-'}</td>
+    <td>${Number(b.area_num||0).toFixed(2)}</td>
+    <td><span class="pill ${pillClass(b.status)}">${b.status}</span></td>
+    <td>${b.cut_station || b.print_station || '-'}</td>
+    <td>${Number(b.aging_h||0)}h</td>
+    <td><button type="button" class="ghost sm" onclick="openNestPreview('${String(b.drive_folder_url||'').replace(/'/g,"\\'")}','${b.batch_id}')">Soi file</button></td>
+  </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có lô quá hạn hoặc lỗi nổi bật.</td></tr>';
+}
+
 function renderActiveViewsFast() {
   const activeNav = document.querySelector('.nav-btn.active')?.dataset.view || 'viectoi';
-  if (activeNav === 'viectoi') renderViecToiBoard();
+  if (activeNav === 'controltower') renderControlTower();
+  else if (activeNav === 'viectoi') renderViecToiBoard();
   else if (activeNav === 'tomay') renderTomayBoard();
   else if (activeNav === 'qc') renderQcBoard();
   else if (activeNav === 'dieuphoi') renderGateTable();
@@ -3319,8 +3516,8 @@ function addDesignRow(p={}){
 
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  if(v!=='quetpass') stopCam(); ['dieudo','dieuphoi','tomay','viectoi','qc','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ EVENTS_CACHE = d.nhat_ky || []; renderEventsTable(); });
+  if(v!=='quetpass') stopCam(); ['controltower','dieudo','dieuphoi','tomay','viectoi','qc','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
+  if(v==='controltower') renderControlTower(); if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ EVENTS_CACHE = d.nhat_ky || []; renderEventsTable(); });
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
