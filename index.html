@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (Responsive)</title>
+  <title>NTH - Điều Độ, QR Tấm & Tra Cứu (Responsive)</title>
   <style>
     :root {
       --bg:#eef2f7; --panel:#ffffff; --panel2:#f8fafc; --line:#cbd5e1;
@@ -11,7 +11,7 @@
       --ok:#16a34a; --warn:#d97706; --err:#dc2626;
       --sidebar-w:340px;
     }
-    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    *, *::before, *::after { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
     html, body { margin:0; background:var(--bg); color:var(--txt); min-height:100%; }
 
     .app {
@@ -51,10 +51,10 @@
     .brand-box h1 { margin:0; font-size:clamp(12.5px, 1vw, 14px); line-height:1.25; }
     .brand-box .sub { font-size:11px; color:var(--muted); margin-top:2px; }
 
-    .mode-switch { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }
+    .mode-switch { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; }
     .mode-btn {
-      padding:8px; border-radius:8px; border:1px solid var(--brand); background:#fff;
-      color:var(--brand); font-weight:700; font-size:12px; cursor:pointer;
+      padding:8px 6px; border-radius:8px; border:1px solid var(--brand); background:#fff;
+      color:var(--brand); font-weight:700; font-size:11.5px; cursor:pointer; white-space:nowrap;
     }
     .mode-btn.active { background:var(--brand); color:#fff; }
 
@@ -182,6 +182,15 @@
       align-items:center; justify-content:center; color:var(--muted); text-align:center; gap:6px;
     }
 
+    /* QR TẤM */
+    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(162px, 1fr)); gap:8px; }
+    .qr-card { border:1px solid var(--line); border-radius:8px; padding:8px; background:#fff; text-align:center; }
+    .qr-card.done { border-color:#86efac; background:#f0fdf4; }
+    .qr-card.err { border-color:#fca5a5; background:#fef2f2; }
+    .qr-card img { width:116px; height:116px; object-fit:contain; }
+    .qr-code { font-size:11px; font-weight:700; word-break:break-all; margin-top:4px; }
+    .qr-state { font-size:11px; color:var(--muted); margin-top:2px; }
+
     .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:8px; }
     table { width:100%; min-width:740px; border-collapse:collapse; font-size:12px; }
     th, td { border:1px solid var(--line); padding:5px; text-align:left; }
@@ -210,6 +219,12 @@
       .scan-actions { grid-template-columns:1fr; }
       .actions > button, .actions > .chk-done { flex:1 1 calc(50% - 5px); justify-content:center; }
     }
+    @media print {
+      .sidebar, .top-toolbar, .kpi-strip, .no-print { display:none !important; }
+      body { background:#fff; }
+      .workspace { padding:0; }
+      .card { border:0; box-shadow:none; }
+    }
   </style>
 </head>
 <body>
@@ -220,13 +235,14 @@
       <div class="brand-logo">NTH</div>
       <div>
         <h1>NTH - ĐIỀU ĐỘ & TRA CỨU</h1>
-        <div class="sub">Backend 6 tab · Lookup + Queue + QC</div>
+        <div class="sub">Backend 6 tab · Lookup + Queue + QR Tấm</div>
       </div>
     </div>
 
     <div class="mode-switch">
-      <button class="mode-btn active" data-view="ops">Tra cứu & Điều độ</button>
-      <button class="mode-btn" data-view="design">Thiết kế đẩy lô</button>
+      <button class="mode-btn active" data-view="ops">Điều độ</button>
+      <button class="mode-btn" data-view="qr">QR Tấm</button>
+      <button class="mode-btn" data-view="design">Đẩy lô</button>
     </div>
 
     <div class="actor-box">
@@ -238,7 +254,7 @@
     </div>
 
     <div class="scan-box">
-      <input id="orderInput" class="scan-input" placeholder="Bắn mã Order (vd: 68115037PM-1)..." />
+      <input id="orderInput" class="scan-input" placeholder="Bắn mã Order hoặc NTHS-...-S01..." />
       <div class="scan-actions">
         <button id="btnLookup">Tra cứu</button>
         <button class="ok" id="btnQueue">Tải Queue</button>
@@ -293,6 +309,7 @@
       <div class="kpi" data-stage="CUT_DONE"><div class="t">XONG CẮT</div><div class="v" id="kDone">-</div><div class="s">Chờ QC/ĐG</div></div>
     </div>
 
+    <!-- VIEW 1: ĐIỀU ĐỘ -->
     <section id="view-ops" style="display:flex;flex-direction:column;gap:10px">
       <div class="card">
         <div class="card-hdr">
@@ -348,6 +365,36 @@
       </div>
     </section>
 
+    <!-- VIEW 2: QR TẤM & QUÉT ĐIỆN THOẠI -->
+    <section id="view-qr" class="hide">
+      <div class="card">
+        <div class="card-hdr">
+          <h2>Sinh QR file tấm hàng loạt & Quét hoàn thành</h2>
+          <span id="sheetProgressBadge" style="font-size:12px;font-weight:700;color:var(--brand)">0 / 0 tấm xong</span>
+        </div>
+        <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          <input id="qrBatchId" placeholder="Batch ID (vd: GEN-2612-B1)" style="width:190px" />
+          <input id="qrCount" type="number" min="1" max="100" value="4" style="width:78px" />
+          <input id="qrRework" placeholder="Rework (vd: R1)" style="width:95px" />
+          <select id="qrStation">
+            <option value="CUT_1">CUT_1</option>
+            <option value="CUT_2">CUT_2</option>
+            <option value="HAND_CUT">HAND_CUT</option>
+            <option value="PRINT">PRINT</option>
+          </select>
+          <button class="sec" id="btnGenSheetQr">Sinh QR tấm</button>
+          <button class="sec" id="btnSyncSheetStatus">Đồng bộ tấm</button>
+          <button class="ok" id="btnCamScan">Quét Cam</button>
+          <button class="sec" id="btnCamStop" disabled>Tắt Cam</button>
+          <button class="sec" onclick="window.print()">In sheet QR</button>
+        </div>
+        <div class="qr-state" id="qrScanState" style="margin-bottom:8px">Sẵn sàng sinh mã NTHS-<BATCH>-S01 hoặc quét camera.</div>
+        <video id="qrVideo" playsinline muted style="width:100%;max-height:260px;border-radius:8px;display:none;background:#000;margin-bottom:8px"></video>
+        <div id="qrSheetGrid" class="qr-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: THIẾT KẾ ĐẨY LÔ -->
     <section id="view-design" class="hide">
       <div class="card">
         <div class="card-hdr"><h2>Thiết kế đẩy lô nesting (BATCHES + BATCH_ORDER_MAP)</h2></div>
@@ -383,14 +430,15 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
-const LS_KEY = 'nth_v48_board_v1';
-const LS_ASSIGN_KEY = 'nth_v48_assign_v1';
-const LS_WORKERS_KEY = 'nth_v48_workers_v1';
-const LS_HIST_KEY = 'nth_v48_hist_v1';
+const LS_KEY = 'nth_v49_board_v1';
+const LS_ASSIGN_KEY = 'nth_v49_assign_v1';
+const LS_WORKERS_KEY = 'nth_v49_workers_v1';
+const LS_HIST_KEY = 'nth_v49_hist_v1';
+const LS_SHEET_KEY = 'nth_v49_sheets_v1';
 const DEFAULT_WORKERS = ['Mạnh', 'Bình', 'Thu', 'Thợ In 1', 'Thợ Cắt 1', 'QC'];
 const inflight = new Set();
 const undoStack = [];
-let liveTimer = null;
+let liveTimer = null, camStream = null, camRaf = null, sheetMapState = {};
 const $ = id => document.getElementById(id);
 
 let state = {
@@ -443,8 +491,20 @@ function renderHistory() {
       <span style="color:var(--muted);font-size:11px">${h.t}</span>
     </div>`).join('');
 }
+function switchView(view) {
+  document.querySelectorAll('.mode-btn').forEach(x => x.classList.toggle('active', x.dataset.view === view));
+  $('view-ops').classList.toggle('hide', view !== 'ops');
+  $('view-qr').classList.toggle('hide', view !== 'qr');
+  $('view-design').classList.toggle('hide', view !== 'design');
+}
 function quickLookup(code) {
   if (!code || code === '-') return;
+  if (String(code).toUpperCase().startsWith('NTHS-')) {
+    switchView('qr');
+    const parts = String(code).toUpperCase().split('-');
+    if (parts.length >= 3) { $('qrBatchId').value = parts.slice(1, -1).join('-'); syncSheetStatus(); }
+    return;
+  }
   $('orderInput').value = code;
   doLookup();
 }
@@ -594,6 +654,7 @@ function renderBatchItem(b, orderNorm = '') {
         <div class="next-tip">${nextActionText(b)}</div>
         <div class="actions">
           <button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button>
+          <button class="sec" onclick="openBatchQr('${b.batch_id}',${Number(b.qty_sheets||1)},'${b.cut_station||'CUT_1'}')">QR Tấm</button>
           <button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button>
           <button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CUT_1'}','DONE_CUT')">Xong Cắt</button>
           <label class="chk-done"><input type="checkbox" ${st==='CUT_DONE'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CUT_1'}','DONE_CUT')" /> Tích xong</label>
@@ -689,8 +750,16 @@ async function loadBoard(forceLive = false) {
 }
 
 async function doLookup() {
-  const ord = normOrder($('orderInput').value);
-  if (!ord) return;
+  const raw = ($('orderInput').value || '').trim();
+  if (!raw) return;
+  if (raw.toUpperCase().startsWith('NTHS-')) {
+    const code = raw.toUpperCase();
+    const parts = code.split('-');
+    const bGuess = parts.length >= 3 ? parts.slice(1, -1).join('-') : code;
+    await postSheetEvent(bGuess, code, 'DONE_CUT');
+    return;
+  }
+  const ord = normOrder(raw);
   $('lookupMeta').textContent = `Đang tra ${ord}...`;
   const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`, { cache:'no-store' });
   const data = await res.json();
@@ -698,6 +767,125 @@ async function doLookup() {
   $('lookupMeta').textContent = `${ord} — ${batches.length} lô`;
   $('lookupResult').innerHTML = batches.length ? batches.map(b => renderBatchItem(b, ord)).join('') : '<div style="font-size:12px;color:var(--muted)">Chưa có lô map mã này.</div>';
   pushHistory(ord, 'LOOKUP', 'ok');
+}
+
+/* QR TẤM */
+function makeSheetCode(batchId, idx, rework) {
+  const clean = String(batchId || 'BATCH').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '');
+  const num = String(idx).padStart(2, '0');
+  const rw = String(rework || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '');
+  return `NTHS-${clean}-S${num}${rw ? '-' + rw : ''}`;
+}
+function openBatchQr(batchId, qty, station) {
+  $('qrBatchId').value = batchId;
+  $('qrCount').value = Math.max(1, Number(qty || 1));
+  $('qrStation').value = station || 'CUT_1';
+  switchView('qr');
+  renderSheetQrList();
+  syncSheetStatus();
+}
+function renderSheetQrList() {
+  const batchId = ($('qrBatchId').value || '').trim();
+  const count = Math.min(100, Math.max(1, Number($('qrCount').value || 1)));
+  const rework = ($('qrRework').value || '').trim();
+  if (!batchId) return;
+  const cachedMap = (() => { try { return JSON.parse(localStorage.getItem(LS_SHEET_KEY) || '{}'); } catch (_) { return {}; } })();
+  const cards = [];
+  let doneCount = 0;
+  for (let i = 1; i <= count; i++) {
+    const code = makeSheetCode(batchId, i, rework);
+    const st = sheetMapState[code]?.action || cachedMap[code]?.action || '';
+    if (st === 'DONE_CUT' || st === 'DONE_PRINT') doneCount++;
+    const cls = st === 'QC_ERR' ? 'err' : (st === 'DONE_CUT' || st === 'DONE_PRINT') ? 'done' : '';
+    const img = `https://quickchart.io/qr?size=160&margin=2&text=${encodeURIComponent(code)}`;
+    cards.push(`
+      <div class="qr-card ${cls}">
+        <img src="${img}" alt="${code}" />
+        <div class="qr-code">${code}</div>
+        <div class="qr-state">${st || 'CHƯA QUÉT'}</div>
+        <div class="actions no-print" style="justify-content:center">
+          <button class="ok" style="padding:3px 7px;font-size:11px" onclick="postSheetEvent('${batchId}','${code}','DONE_CUT')">Xong</button>
+          <button class="err" style="padding:3px 7px;font-size:11px" onclick="postSheetEvent('${batchId}','${code}','QC_ERR')">Lỗi</button>
+        </div>
+      </div>`);
+  }
+  $('qrSheetGrid').innerHTML = cards.join('');
+  $('sheetProgressBadge').textContent = `${doneCount} / ${count} tấm xong`;
+}
+async function postSheetEvent(batchId, sheetCode, action) {
+  const actor = ($('actorInput').value || '').trim() || 'PHONE_QC';
+  const station = $('qrStation').value || (action === 'QC_ERR' ? 'QC' : 'CUT_1');
+  const cachedMap = (() => { try { return JSON.parse(localStorage.getItem(LS_SHEET_KEY) || '{}'); } catch (_) { return {}; } })();
+  cachedMap[sheetCode] = { action, actor, ts: Date.now() };
+  localStorage.setItem(LS_SHEET_KEY, JSON.stringify(cachedMap));
+  sheetMapState[sheetCode] = cachedMap[sheetCode];
+  await postJson({
+    op: 'sheet_scan',
+    request_id: 'SHT_' + Date.now(),
+    target_type: 'SHEET',
+    target_id: sheetCode,
+    sheet_code: sheetCode,
+    batch_id: batchId,
+    order_norm: sheetCode,
+    station,
+    action,
+    actor,
+    note: `Sheet ${sheetCode}`
+  });
+  $('qrScanState').textContent = `Đã ghi ${action}: ${sheetCode}`;
+  pushHistory(sheetCode, action, action === 'QC_ERR' ? 'err' : 'ok');
+  log(`SHEET ${action} -> ${sheetCode}`);
+  if (!$('view-qr').classList.contains('hide')) renderSheetQrList();
+}
+async function syncSheetStatus() {
+  const batchId = ($('qrBatchId').value || '').trim().toUpperCase();
+  if (!batchId) return;
+  try {
+    const res = await fetch(`${API_URL}?op=sheet_status&batch_id=${encodeURIComponent(batchId)}`, { cache:'no-store' });
+    const data = await res.json();
+    if (data.ok && data.sheets) {
+      sheetMapState = { ...sheetMapState, ...data.sheets };
+      localStorage.setItem(LS_SHEET_KEY, JSON.stringify(sheetMapState));
+      renderSheetQrList();
+    }
+  } catch (_) {}
+}
+async function startCam() {
+  if (!('BarcodeDetector' in window)) return alert('Trình duyệt không hỗ trợ BarcodeDetector trực tiếp; dùng ô nhập hoặc súng HID.');
+  const detector = new BarcodeDetector({ formats: ['qr_code'] });
+  camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  const v = $('qrVideo');
+  v.srcObject = camStream;
+  v.style.display = 'block';
+  await v.play();
+  $('btnCamStop').disabled = false;
+  $('qrScanState').textContent = 'Đang quét QR tấm...';
+  const tick = async () => {
+    if (!camStream) return;
+    try {
+      const codes = await detector.detect(v);
+      if (codes?.length) {
+        const val = String(codes[0].rawValue || '').trim().toUpperCase();
+        if (val) {
+          const parts = val.split('-');
+          const bGuess = parts.length >= 3 ? parts.slice(1, -1).join('-') : val;
+          await postSheetEvent(bGuess, val, 'DONE_CUT');
+          stopCam();
+          return;
+        }
+      }
+    } catch (_) {}
+    camRaf = requestAnimationFrame(tick);
+  };
+  camRaf = requestAnimationFrame(tick);
+}
+function stopCam() {
+  if (camRaf) cancelAnimationFrame(camRaf);
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null;
+  $('qrVideo').style.display = 'none';
+  $('btnCamStop').disabled = true;
+  $('qrScanState').textContent = 'Đã tắt camera';
 }
 
 function addDesignRow(preset = {}) {
@@ -746,12 +934,7 @@ function setupLiveSync() {
   apply();
 }
 
-document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.mode-btn').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
-  $('view-ops').classList.toggle('hide', b.dataset.view !== 'ops');
-  $('view-design').classList.toggle('hide', b.dataset.view !== 'design');
-}));
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 document.querySelectorAll('.kpi').forEach(k => k.addEventListener('click', () => {
   document.querySelectorAll('.kpi').forEach(x => x.classList.remove('active'));
   k.classList.add('active'); state.stageFilter = k.dataset.stage; renderBoard();
@@ -771,6 +954,10 @@ $('btnQueue').addEventListener('click', () => loadBoard(true));
 $('btnRefreshNow').addEventListener('click', () => loadBoard(true));
 $('btnLookup').addEventListener('click', doLookup);
 $('orderInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
+$('btnGenSheetQr').addEventListener('click', renderSheetQrList);
+$('btnSyncSheetStatus').addEventListener('click', syncSheetStatus);
+$('btnCamScan').addEventListener('click', startCam);
+$('btnCamStop').addEventListener('click', stopCam);
 $('btnAddRow').addEventListener('click', () => addDesignRow());
 $('btnPushBatch').addEventListener('click', pushDesignBatch);
 
