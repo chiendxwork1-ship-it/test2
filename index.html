@@ -10,6 +10,7 @@
       --bg:#f4f6f9; --panel:#ffffff; --panel2:#f8fafc; --line:#e2e8f0; --line2:#cbd5e1;
       --navy:#0f2744; --txt:#0f172a; --muted:#64748b; --accent:#1d4ed8;
       --ok:#15803d; --warn:#d97706; --err:#dc2626;
+      --ok-soft:rgba(21,128,61,.11); --err-soft:rgba(220,38,38,.11);
     }
     *, *::before, *::after { box-sizing:border-box; font-family:'Be Vietnam Pro',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; box-shadow:none !important; }
     html, body { margin:0; background:var(--bg); color:var(--txt); min-height:100%; font-size:13px; }
@@ -96,6 +97,12 @@
     table { width:100%; border-collapse:collapse; font-size:12px; }
     th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; vertical-align:middle; }
     th { background:#f8fafc; color:#334155; font-weight:700; font-size:11.5px; }
+    tr.row-err td:first-child { box-shadow:inset 3px 0 0 var(--err) !important; }
+    tr.row-warn td:first-child { box-shadow:inset 3px 0 0 #d97706 !important; }
+    tr.row-ok td:first-child { box-shadow:inset 3px 0 0 #16a34a !important; }
+    .ov-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; }
+    .ov-card { border:1px solid var(--line); border-radius:6px; padding:8px 10px; background:var(--panel); display:flex; flex-direction:column; gap:4px; }
+    .lookup-item { border:1px solid var(--line); border-radius:6px; padding:9px 11px; background:var(--panel2); display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
     .pager { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--muted); flex-wrap:wrap; }
 
     .tl-strip { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
@@ -122,7 +129,7 @@
     .tm-card.urgent .vt-anchor-hdr { background:#fef2f2; color:#991b1b; } .tm-card.assigned .vt-anchor-hdr { background:#eff6ff; color:#1e3a8a; }
     .vt-anchor-code { font-size:14px; font-weight:800; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,sans-serif; }
     .vt-anchor-stage { background:#ffffff; color:#374151; border:1px solid var(--line2); border-radius:4px; padding:1px 6px; font-size:10px; font-weight:700; }
-    .vt-specs-grid { display:flex; flex-wrap:wrap; gap:4px 14px; border-bottom:1px solid #f1f5f9; padding:2px 0 6px 0; }
+    .vt-specs-grid { display:flex; flex-wrap:wrap; gap:4px 14px; border-bottom:1px solid #f1f3f5; padding:2px 0 6px 0; }
     .vt-spec { display:flex; gap:4px; font-size:11.5px; }
     .vt-spec .k { color:#94a3b8; } .vt-spec .v { font-weight:600; color:#334155; } .vt-spec .v.accent { color:var(--accent); font-weight:700; }
     .vt-note-line { font-size:11px; color:#6b7280; background:#f8f9fb; border-radius:4px; padding:3px 7px; }
@@ -153,6 +160,10 @@
     .tm-sub-sec { margin-top:10px; padding-top:9px; border-top:1px dashed var(--line2); }
     .tm-sub-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:11.5px; font-weight:700; color:var(--muted); }
 
+    .skel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; }
+    .skel-card { height:112px; border-radius:6px; border:1px solid var(--line); background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%); background-size:200% 100%; animation:skelPulse 1.15s infinite; }
+    @keyframes skelPulse { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
     .bulk-box { margin-top:6px; padding:6px 8px; border-radius:4px; background:#f8fafc; border:1px solid var(--line); display:flex; flex-direction:column; gap:4px; }
     .file-chips { display:flex; gap:5px; flex-wrap:wrap; }
     .file-chip { border:1px solid var(--line2); background:#ffffff; color:#334155; border-radius:4px; padding:3px 7px; font-size:11px; font-weight:700; cursor:pointer; }
@@ -176,7 +187,7 @@
     .file-zoom-pop img, .file-zoom-pop canvas { width:100%; max-height:73vh; object-fit:contain; background:#ffffff; border-radius:4px; }
 
     .tem-lo { width:100mm; max-width:100%; height:18mm; border:0.25mm solid #000000; padding:1mm 1.4mm; display:grid; grid-template-columns:minmax(0,1fr) 12.5mm 12.5mm 16.5mm; gap:1.2mm; align-items:stretch; background:#ffffff; color:#000000; }
-    .tem-lo.done { border-color:var(--ok); background:rgba(21,128,61,.11); } .tem-lo.err { border-color:var(--err); background:rgba(220,38,38,.11); }
+    .tem-lo.done { border-color:var(--ok); background:var(--ok-soft); } .tem-lo.err { border-color:var(--err); background:var(--err-soft); }
     .tem-vach { width:100%; height:9.2mm; display:block; }
     .tem-ky { border:0.25mm solid #000000; padding:0.5mm; font-size:5pt; font-weight:800; display:flex; flex-direction:column; justify-content:space-between; background:#ffffff; color:#000000; }
     .tem-qr { width:13mm; height:13mm; object-fit:contain; display:block; margin:auto; }
@@ -213,6 +224,7 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -353,6 +365,14 @@
                 <div><div style="font-weight:800;font-size:15px" id="tmProgCount">0 / 0 lô</div><div style="font-size:11.5px;color:var(--muted)" id="tmProgArea">0.0 m² đã hoàn thành</div></div>
               </div>
             </div>
+            <div class="tm-side-card">
+              <div style="font-weight:800;font-size:12px;margin-bottom:6px">TIỆN ÍCH TỔ MÁY</div>
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <button type="button" class="ghost sm" style="text-align:left" onclick="switchView('quetpass')">📷 Mở màn Quét QR Camera</button>
+                <button type="button" class="ghost sm" style="text-align:left" onclick="switchView('daylo')">🏷 In / Copy tem lô</button>
+                <button type="button" class="ghost sm" style="text-align:left" onclick="switchView('nhatky')">📋 Xem nhật ký quét</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -478,8 +498,12 @@
           <input id="quickSearch" placeholder="Lọc lô / VL..." style="width:140px" />
           <select id="scopeViewSel"><option value="ALL">Mọi lô</option><option value="COMMON">Lô chung</option><option value="MINE">Lô của tôi</option></select>
           <select id="sortSel"><option value="priority">Ưu tiên</option><option value="area_desc">m² ↓</option><option value="customer">Khách A-Z</option></select>
+          <select id="liveSel"><option value="0">Live: Tắt</option><option value="15">15s</option><option value="30" selected>30s</option><option value="60">60s</option></select>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <select id="quickPrinterSel"><option value="IN_1">IN_1</option><option value="IN_2">IN_2</option></select>
+          <select id="quickCutterSel"><option>CẮT_1</option><option>CẮT_2</option><option>CẮT_3</option><option>CẮT_4</option><option>CẮT_5</option><option>CẮT_6</option><option>CẮT_7</option><option>CẮT_TAY</option></select>
+          <select id="quickWorkerSel"></select>
           <span class="pill info" id="topAuthPill">Chưa đăng nhập</span>
           <button type="button" class="ghost sm" id="btnTopLogin">Đổi ca</button>
           <button class="ok sm" id="btnQueue">Hàng đợi</button>
@@ -495,8 +519,51 @@
         <button class="kpi" data-stage="LỖI_TÁI_NESTING"><div class="lbl">Lỗi / Bù</div><div class="val" id="kErr">-</div><div class="sub">Ưu tiên</div></button>
         <button class="kpi" data-stage="ĐÃ_CẮT_XONG"><div class="lbl">Đã cắt</div><div class="val" id="kDone">-</div><div class="sub">Chờ QC</div></button>
       </div>
+      <div class="bar" id="dieudoTimelineBar">
+        <span style="font-weight:700;font-size:12px">Timeline ngày:</span>
+        <div class="tl-strip" style="margin:0" data-tl-scope="dieudo">
+          <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
+          <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
+          <button type="button" class="tl-chip" data-tl="YESTERDAY">Hôm qua</button>
+          <button type="button" class="tl-chip" data-tl="3D">3 ngày</button>
+          <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
+          <button type="button" class="tl-chip" data-tl="OVERDUE">Trễ hạn</button>
+        </div>
+        <input type="date" id="ddFromDate" class="tl-date" />
+        <span style="color:var(--muted)">→</span>
+        <input type="date" id="ddToDate" class="tl-date" />
+        <select id="ddStationSel" class="tl-date"><option value="TAT_CA">Mọi máy In/Cắt</option></select>
+        <button type="button" class="ghost sm" id="btnDdClearDate">Xóa ngày</button>
+        <span id="ddTimelineMeta" class="tl-meta"></span>
+      </div>
+      <div class="card hide" id="lookupCard">
+        <div class="card-top"><div class="card-title">Tra cứu đơn <span id="lookupMeta" style="font-weight:400;color:var(--muted)">Chưa tra mã</span></div><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="ghost sm" data-sample="68115037PM-1">68115037PM-1</button><button class="ghost sm" data-sample="4179606668">4179606668</button><button class="ghost sm" data-sample="E249791-01">E249791-01</button></div></div>
+        <div id="lookupResult" style="font-size:12px;color:var(--muted)">Nhập mã đơn hoặc bấm mã mẫu để mở lô.</div>
+      </div>
       <div class="card">
-        <div class="card-top"><div class="card-title">Danh sách lô</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="ghost sm" id="btnGroupTree">Cây lô: Bật</button><button class="ghost sm active" data-mode="table">Bảng gọn</button><button class="ghost sm" data-mode="overview">Tổng quan</button></div></div>
+        <div class="card-top">
+          <div class="card-title">Danh sách lô</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <div id="stationChips" style="display:flex;gap:4px;flex-wrap:wrap"><button class="ghost sm active" data-st="TAT_CA">Tất cả</button></div>
+            <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="chkAging" /> &gt;24h</label>
+            <button class="ghost sm" id="btnToggleAssign">Giao việc</button>
+            <button class="ghost sm" id="btnGroupTree">Cây lô: Bật</button>
+            <button class="ghost sm active" data-mode="table">Bảng gọn</button>
+            <button class="ghost sm" data-mode="overview">Tổng quan</button>
+            <button class="ghost sm" data-mode="detail">Chi tiết</button>
+          </div>
+        </div>
+        <div id="assignDrawer" class="hide" style="border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--panel2);margin-bottom:8px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+            <span id="workerFilterLabel" style="font-weight:700;font-size:12px">Người: Tất cả</span>
+            <select id="workerSel"></select>
+            <select id="machineSel"></select>
+            <input id="newWorkerInp" placeholder="Thêm thợ..." style="width:130px" />
+            <button class="ghost sm" id="btnAddWorker">+ Lưu</button>
+            <button class="ghost sm" id="btnClearWorker">Bỏ lọc</button>
+          </div>
+          <div id="workloadRow" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
         <div id="custStrip" class="cust-strip"></div>
         <div id="boardArea"></div>
         <div id="boardPager" class="pager"></div>
@@ -510,7 +577,7 @@
       </div>
       <div class="mes-kpi-grid" id="evKpiGrid" style="margin-bottom:10px"></div>
       <div class="card">
-        <div class="card-top"><div class="card-title">Bộ lọc</div><div style="display:flex;gap:6px;flex-wrap:wrap"><input type="date" id="evDateFilter" class="tl-date" /><select id="evActionFilter"><option value="ALL">Mọi hành động</option><option value="XONG_IN">XONG_IN</option><option value="XONG_CẮT">XONG_CẮT</option><option value="PASS_QC">PASS_QC</option><option value="LỖI_QC">LỖI_QC</option></select><input id="evSearch" placeholder="Lọc..." /></div></div>
+        <div class="card-top"><div class="card-title">Bộ lọc</div><div style="display:flex;gap:6px;flex-wrap:wrap"><input type="date" id="evDateFilter" class="tl-date" /><select id="evActionFilter"><option value="ALL">Mọi hành động</option><option value="XONG_IN">XONG_IN</option><option value="XONG_CẮT">XONG_CẮT</option><option value="PASS_QC">PASS_QC</option><option value="LỖI_QC">LỖI_QC</option><option value="GIAO_VIỆC">GIAO_VIỆC</option></select><input id="evSearch" placeholder="Lọc..." /></div></div>
         <div class="tbl-wrap"><table><thead><tr><th>Thời gian</th><th>Người</th><th>Trạm</th><th>Loại</th><th>Mã</th><th>Hành động</th><th>Lô</th><th>Ghi chú</th></tr></thead><tbody id="eventsTbody"></tbody></table></div>
       </div>
     </section>
@@ -519,7 +586,7 @@
 
 <div id="nestModal" class="modal hide" onclick="if(event.target===this)closeNest()">
   <div class="modal-card">
-    <div class="modal-hdr"><div><div id="nestTitle" style="font-weight:800">Xem nhanh thư mục Nesting</div><div id="nestSub" style="font-size:11px;color:var(--muted)">PNG &amp; DXF (LINE, POLYLINE, SPLINE, ARC, CIRCLE)</div></div><div style="display:flex;gap:6px;align-items:center"><label class="ghost sm" style="cursor:pointer;margin:0">Soi file máy<input type="file" accept=".dxf,.png,.jpg,.jpeg,.webp" multiple id="nestLocalFiles" style="display:none" /></label><a id="nestOpenDrive" href="#" target="_blank" rel="noopener" class="link-btn">Mở Drive</a><button class="ghost sm" onclick="closeNest()">✕</button></div></div>
+    <div class="modal-hdr"><div><div id="nestTitle" style="font-weight:800">Xem nhanh thư mục Nesting</div><div id="nestSub" style="font-size:11px;color:var(--muted)">PNG &amp; DXF (SPLINE, LINE, ARC, POLYLINE)</div></div><div style="display:flex;gap:6px;align-items:center"><label class="ghost sm" style="cursor:pointer;margin:0">Soi file máy<input type="file" accept=".dxf,.png,.jpg,.jpeg,.webp" multiple id="nestLocalFiles" style="display:none" /></label><a id="nestOpenDrive" href="#" target="_blank" rel="noopener" class="link-btn">Mở Drive</a><button class="ghost sm" onclick="closeNest()">✕</button></div></div>
     <div class="modal-body">
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="nestFilter" placeholder="Lọc tên file..." style="flex:1;min-width:180px" /><select id="nestExt"><option value="ALL">Tất cả</option><option value="PNG">PNG</option><option value="DXF">DXF</option></select><label style="font-size:12px"><input type="checkbox" id="nestGuard" checked /> Chặn &gt;40MB</label></div>
       <div id="nestStatus" style="font-size:12px;color:var(--muted)"></div>
@@ -536,10 +603,7 @@
         <img id="qscanQrImg" class="qscan-qr-img" src="" alt="QR" />
         <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:6px">
           <div id="qscanCodeText" class="qscan-code-box">—</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="ghost sm" id="btnQscanCopy">Copy mã</button>
-            <button type="button" class="ghost sm" id="btnQscanToPass">Mở Quét PASS</button>
-          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ghost sm" id="btnQscanCopy">Copy mã</button><button type="button" class="ghost sm" id="btnQscanToPass">Mở Quét PASS</button></div>
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
@@ -573,12 +637,13 @@ const FALLBACK_CATALOG = {
 const $ = id => document.getElementById(id);
 
 let CATALOG = Object.assign({}, FALLBACK_CATALOG);
-let state = { items:[], stage:'TAT_CA', customer:'TAT_CA', q:'', mode:'table', page:1, groupTree:true, tlGate:'ALL', tlTomay:'ALL' };
+let state = { items:[], stage:'TAT_CA', customer:'TAT_CA', station:'TAT_CA', worker:'TAT_CA', aging:false, q:'', mode:'table', page:1, groupTree:true };
+const COLLAPSED_BATCH_GROUPS = new Set(), OPEN_BULK = new Set(), LAST_SCAN = new Map(), NEST_CACHE = new Map(), undoStack = [], inflight = new Set();
 let AUTH = (() => { try { return JSON.parse(localStorage.getItem(LS.auth)||'null'); } catch(_){ return null; } })();
 let FILE_PROG = (() => { try { return JSON.parse(localStorage.getItem(LS.prog)||'{}'); } catch(_){ return {}; } })();
-const OPEN_BULK = new Set(), LAST_SCAN = new Map(), NEST_CACHE = new Map(), undoStack = [];
-let EVENTS_CACHE = [], NEST_FILES = [], camStream = null, camRaf = null, camDetector = null, camTorchOn = false, camBusy = false, liveTimer = null;
+let EVENTS_CACHE = [], NEST_FILES = [], camStream = null, camRaf = null, camDetector = null, camTorchOn = false, camBusy = false, liveTimer = null, LOAD_INFLIGHT = null, SCAN_SEQ = 0;
 let PENDING_GATE = null, PENDING_SCAN = null, sampleImgUrl = '', sheetMap = {};
+const TL_STATE = { dieudo:'ALL', gate:'ALL', tomay:'ALL' };
 const camCanvas = document.createElement('canvas');
 const camCtx = camCanvas.getContext('2d', { willReadFrequently:true });
 
@@ -603,11 +668,21 @@ const calcAge = b => { const ref = b.updated_at||b.created_at; if(!ref) return 0
 const enrich = raw => (raw||[]).map(b => ({ ...b, status:normStatus(b.status), customer:inferCustomer(b), aging_h:calcAge(b), area_num:Number(b.area_m2||0) }));
 const getAssign = () => { try { return JSON.parse(localStorage.getItem(LS.assign)||'{}'); } catch(_){ return {}; } };
 const saveAssign = m => localStorage.setItem(LS.assign, JSON.stringify(m));
+const getWorkers = () => {
+  let extra = [];
+  try { extra = JSON.parse(localStorage.getItem('nth_w_v5')||'[]'); } catch(_){}
+  return Array.from(new Set([...(CATALOG.workers||DEFAULT_WORKERS), ...(extra||[])]));
+};
+const getPrinters = () => CATALOG.printers?.length ? CATALOG.printers : FALLBACK_CATALOG.printers;
+const getCutters = () => CATALOG.cutters?.length ? CATALOG.cutters : FALLBACK_CATALOG.cutters;
+const getAllStations = () => CATALOG.stations?.length ? CATALOG.stations : FALLBACK_CATALOG.stations;
+const getFactoryNotes = () => CATALOG.notes?.length ? CATALOG.notes : FALLBACK_CATALOG.notes;
 const getOutbox = () => { try { return JSON.parse(localStorage.getItem(LS.outbox)||'[]'); } catch(_){ return []; } };
 const getHist = () => { try { return JSON.parse(localStorage.getItem(LS.hist)||'[]'); } catch(_){ return []; } };
-// Yêu cầu session_token thật từ server (nếu chưa deploy Code.gs v51-PRO sẽ báo rõ lỗi khi đăng nhập)
+const actor = () => (AUTH && AUTH.staff) || 'WEB';
 const canApproveGate = () => Boolean(AUTH && AUTH.session_token && AUTH.can_approve_gate);
 const isReleasedToShop = b => ['ĐÃ_DUYỆT','APPROVED','OPEN'].includes(String(b.gate_status||'').toUpperCase());
+const isGateReady = b => isReleasedToShop(b) && Boolean(b.cut_station || b.print_station || b.assigned_worker);
 
 function showToast(msg, type='ok') {
   const box = $('toastBox'); if (!box) return;
@@ -622,11 +697,11 @@ function pushHist(code, action, level='ok') {
 function renderHist() {
   const list = getHist(); $('histCount').textContent = list.length;
   $('histList').innerHTML = list.map(h => `<div class="hist-item" data-code="${h.code}"><span><i class="dot ${h.level}"></i><b>${h.code}</b> · ${h.action}</span><span>${h.t}</span></div>`).join('');
-  $('histList').querySelectorAll('.hist-item').forEach(el => el.addEventListener('click', () => { if (el.dataset.code && el.dataset.code !== '-') { $('orderInput').value = el.dataset.code; switchView('dieudo'); renderBoard(); } }));
+  $('histList').querySelectorAll('.hist-item').forEach(el => el.addEventListener('click', () => { if (el.dataset.code && el.dataset.code !== '-') { $('orderInput').value = el.dataset.code; switchView('dieudo'); doLookup(); } }));
 }
 function updateOutboxBtn(q = getOutbox()) { $('btnRetry').disabled = !q.length; $('btnRetry').textContent = `Gửi lại (${q.length})`; }
 
-async function apiPost(payload) {
+async function postJson(payload) {
   const body = Object.assign({}, payload, { session_token: AUTH?.session_token || '', actor: AUTH?.staff || payload.actor || 'WEB' });
   try {
     const res = await fetch(API_URL, { method:'POST', redirect:'follow', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify(body) });
@@ -639,7 +714,6 @@ async function apiPost(payload) {
     showToast('Mất kết nối — đã xếp vào hàng đợi gửi lại', 'warn'); return { ok:false, queued:true };
   }
 }
-
 async function retryOutbox() {
   const q = getOutbox(); if (!q.length) return; const keep = [];
   for (const item of q) {
@@ -650,16 +724,22 @@ async function retryOutbox() {
   showToast(keep.length ? `Còn ${keep.length} bản ghi lỗi` : 'Đã gửi lại toàn bộ hàng đợi', keep.length ? 'warn' : 'ok');
 }
 
+function syncQuickDispatchControls(workers) {
+  const opts = workers.map(w => `<option value="${w}">${w}</option>`).join('');
+  if ($('quickWorkerSel')) $('quickWorkerSel').innerHTML = opts;
+  if ($('workerSel')) $('workerSel').innerHTML = opts;
+  if ($('lStaff')) $('lStaff').innerHTML = opts;
+  if ($('topAuthPill')) $('topAuthPill').textContent = AUTH?.staff ? `Tài khoản: ${AUTH.staff} · ${AUTH.stage||''}` : 'Chưa đăng nhập';
+}
 function updateAuthUI() {
   if (AUTH && AUTH.staff) {
-    $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage || ''}`; $('btnAuth').textContent = 'Thoát';
-    if ($('topAuthPill')) $('topAuthPill').textContent = `Tài khoản: ${AUTH.staff} · ${AUTH.stage || ''}`;
-    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); updateAuthUI(); updateGateBadge(); showToast('Đã đăng xuất', 'warn'); };
+    $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage||''}`; $('btnAuth').textContent = 'Thoát';
+    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); showToast('Đã đăng xuất', 'warn'); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập'; $('btnAuth').textContent = 'Đăng nhập';
-    if ($('topAuthPill')) $('topAuthPill').textContent = 'Chưa đăng nhập';
-    $('btnAuth').onclick = () => { $('lStaff').innerHTML = CATALOG.workers.map(w => `<option>${w}</option>`).join(''); $('lErr').classList.add('hide'); $('loginModal').classList.remove('hide'); };
+    $('btnAuth').onclick = () => { $('lStaff').innerHTML = getWorkers().map(w=>`<option>${w}</option>`).join(''); $('lErr').classList.add('hide'); $('loginModal').classList.remove('hide'); };
   }
+  syncQuickDispatchControls(getWorkers());
 }
 function updateGateBadge() {
   const ok = canApproveGate();
@@ -668,12 +748,20 @@ function updateGateBadge() {
   $('gateLockBanner').classList.toggle('hide', ok);
 }
 
+function getCurrentFlowStage(b) {
+  const st = normStatus(b.status);
+  if (st === 'ĐÃ_GIAO' || st === 'HOÀN_THÀNH') return 'ĐÓNG_GÓI';
+  if (st === 'ĐÃ_CẮT_XONG') return 'QC';
+  if (st === 'LỖI_TÁI_NESTING') return b.need_print ? 'IN' : 'CẮT';
+  if (st === 'CHỜ_IN_UV') return b.need_print ? 'IN' : 'CẮT';
+  return 'CẮT';
+}
 function getDeptAction(b) {
   const st = normStatus(b.status);
-  if (st === 'CHỜ_IN_UV') return { station: b.print_station || 'IN_1', action: 'XONG_IN', label: 'IN XONG' };
-  if (st === 'CHỜ_CẮT') return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'CẮT XONG' };
-  if (st === 'ĐÃ_CẮT_XONG') return { station: 'QC', action: 'PASS_QC', label: 'PASS QC' };
-  return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'CẮT LẠI XONG' };
+  if (st === 'CHỜ_IN_UV') return { station: b.print_station||'IN_1', action:'XONG_IN', label:'IN XONG', cls:'ok' };
+  if (st === 'CHỜ_CẮT') return { station: b.cut_station||'CẮT_1', action:'XONG_CẮT', label: b.cut_station==='CẮT_TAY'?'CẮT TAY XONG':'CẮT XONG', cls:'ok' };
+  if (st === 'ĐÃ_CẮT_XONG') return { station:'QC', action:'PASS_QC', label:'PASS QC', cls:'btn-update' };
+  return { station: b.cut_station||'CẮT_1', action:'XONG_CẮT', label:'CẮT LẠI XONG', cls:'ok' };
 }
 function getDesignQuota(b) {
   const totalFiles = Math.max(1, Number(b.qty_sheets || 1));
@@ -684,10 +772,10 @@ function getDesignQuota(b) {
 function syncFileProgFromServer(items) {
   for (const b of items) {
     if (!b.done_files) continue;
-    const srvFiles = String(b.done_files).split(',').map(s => s.trim()).filter(Boolean);
+    const srvFiles = String(b.done_files).split(',').map(s=>s.trim()).filter(Boolean);
     const prev = FILE_PROG[b.batch_id] || { done:[], err:[], repeat:0, guardMsg:'' };
     prev.done = Array.from(new Set([...(prev.done||[]), ...srvFiles]));
-    prev.repeat = Math.max(prev.repeat || 0, Number(b.cut_run_count || 0), Number(b.print_run_count || 0));
+    prev.repeat = Math.max(prev.repeat||0, Number(b.cut_run_count||0), Number(b.print_run_count||0));
     FILE_PROG[b.batch_id] = prev;
   }
   localStorage.setItem(LS.prog, JSON.stringify(FILE_PROG));
@@ -695,84 +783,102 @@ function syncFileProgFromServer(items) {
 
 function renderBulkPanelHtml(b, dept) {
   const quota = getDesignQuota(b);
-  const codes = Array.from({ length: Math.min(30, quota.totalFiles) }, (_, i) => `F${String(i+1).padStart(2,'0')}`);
+  const codes = Array.from({length:Math.min(30,quota.totalFiles)},(_,i)=>`F${String(i+1).padStart(2,'0')}`);
   const rec = FILE_PROG[b.batch_id] || { done:[], err:[], repeat:0, guardMsg:'' };
-  const doneSet = new Set(rec.done || []), errSet = new Set(rec.err || []);
-  const curRun = Number(rec.repeat || 0), isFull = curRun >= quota.maxRuns, open = OPEN_BULK.has(b.batch_id);
-  const inpId = 'rep_' + b.batch_id.replace(/[^A-Za-z0-9_-]/g, '_');
+  const doneSet = new Set(rec.done||[]), errSet = new Set(rec.err||[]);
+  const curRun = Number(rec.repeat||0), isFull = curRun>=quota.maxRuns, open = OPEN_BULK.has(b.batch_id);
+  const inpId = 'rep_' + b.batch_id.replace(/[^A-Za-z0-9_-]/g,'_');
   return `<div class="repeat-bar" style="color:var(--muted)">
-    <button type="button" class="ghost sm" onclick="OPEN_BULK.has('${b.batch_id}')?OPEN_BULK.delete('${b.batch_id}'):OPEN_BULK.add('${b.batch_id}');renderActive()">Files (${doneSet.size}/${quota.totalFiles})</button>
+    <button type="button" class="ghost sm" onclick="OPEN_BULK.has('${b.batch_id}')?OPEN_BULK.delete('${b.batch_id}'):OPEN_BULK.add('${b.batch_id}');renderActiveViewsFast()">Files (${doneSet.size}/${quota.totalFiles})</button>
     <span>Lượt: <b style="color:${isFull?'var(--err)':'var(--txt)'}">${curRun}/${quota.maxRuns}</b></span>
     <button type="button" class="ghost sm" ${isFull?'disabled':''} onclick="submitRepeatStep('${b.batch_id}','${dept.station}','${dept.action}',1)">+1</button>
     <input id="${inpId}" type="number" min="1" value="1" class="step-inp" ${isFull?'disabled':''} />
     <button type="button" class="ghost sm" ${isFull?'disabled':''} onclick="submitRepeatStep('${b.batch_id}','${dept.station}','${dept.action}',Number(document.getElementById('${inpId}').value||1))">Ghi gom</button>
   </div>
   ${rec.guardMsg ? `<div class="quota-err">⛔ ${rec.guardMsg}</div>` : (isFull ? `<div class="quota-warn">⚠ Đã chạm trần thiết kế (${quota.maxRuns} lượt).</div>` : '')}
-  ${open ? `<div class="bulk-box"><div class="file-chips">${codes.map(c => `<button type="button" class="file-chip ${errSet.has(c)?'err':(doneSet.has(c)?'done':'')}" onclick="toggleFileMark('${b.batch_id}','${c}')">${c}</button>`).join('')}</div><button type="button" class="ok sm" onclick="submitBulkFiles('${b.batch_id}','${dept.station}','${dept.action}',${quota.totalFiles})">Ghi file đã chọn</button></div>` : ''}`;
+  ${open ? `<div class="bulk-box"><div class="file-chips">${codes.map(c=>`<button type="button" class="file-chip ${errSet.has(c)?'err':(doneSet.has(c)?'done':'')}" onclick="toggleFileMark('${b.batch_id}','${c}')">${c}</button>`).join('')}</div><button type="button" class="ok sm" onclick="submitBulkFiles('${b.batch_id}','${dept.station}','${dept.action}',${quota.totalFiles})">Ghi file đã chọn</button></div>` : ''}`;
 }
 function toggleFileMark(batchId, code) {
   const rec = FILE_PROG[batchId] || { done:[], err:[], repeat:0, guardMsg:'' };
   if (rec.done.includes(code)) { rec.done = rec.done.filter(x=>x!==code); rec.err.push(code); }
   else if (rec.err.includes(code)) { rec.err = rec.err.filter(x=>x!==code); }
   else rec.done.push(code);
-  FILE_PROG[batchId] = rec; localStorage.setItem(LS.prog, JSON.stringify(FILE_PROG)); renderActive();
+  FILE_PROG[batchId] = rec; localStorage.setItem(LS.prog, JSON.stringify(FILE_PROG)); renderActiveViewsFast();
 }
 async function submitBulkFiles(batchId, station, action, totalFiles) {
-  const b = state.items.find(x => x.batch_id === batchId) || { qty_sheets: totalFiles };
+  const b = state.items.find(x=>x.batch_id===batchId) || { qty_sheets:totalFiles };
   const quota = getDesignQuota(b), rec = FILE_PROG[batchId] || { done:[], err:[], repeat:0, guardMsg:'' };
   const selected = rec.done.length ? rec.done : Array.from({length:quota.totalFiles},(_,i)=>`F${String(i+1).padStart(2,'0')}`);
-  const r = await apiPost({ op:'ghi_quet_lo_nhieu', request_id:`BLK_${Date.now()}_${batchId}`, batch_id:batchId, station, action, file_codes:selected, total_files:quota.totalFiles, max_runs:quota.maxRuns, repeat_count:selected.length, batch_mode:'STANDARD' });
+  const r = await postJson({ op:'ghi_quet_lo_nhieu', request_id:`BLK_${Date.now()}_${batchId}`, batch_id:batchId, station, action, file_codes:selected, total_files:quota.totalFiles, max_runs:quota.maxRuns, repeat_count:selected.length, batch_mode:'STANDARD' });
   if (r.ok) { pushHist(batchId, `${action} (${selected.length}f)`, 'ok'); showToast(`Đã ghi ${selected.length} file · ${batchId}`, 'ok'); setTimeout(()=>loadBoard(true), 800); }
 }
 async function submitRepeatStep(batchId, station, action, step) {
-  const b = state.items.find(x => x.batch_id === batchId) || { qty_sheets:1 };
+  const b = state.items.find(x=>x.batch_id===batchId) || { qty_sheets:1 };
   const quota = getDesignQuota(b), rec = FILE_PROG[batchId] || { done:[], err:[], repeat:0, guardMsg:'' };
   const remain = Math.max(0, quota.maxRuns - Number(rec.repeat||0));
-  if (remain <= 0 || step > remain) { rec.guardMsg = `Vượt định mức thiết kế (còn ${remain}/${quota.maxRuns} lượt)`; FILE_PROG[batchId] = rec; localStorage.setItem(LS.prog, JSON.stringify(FILE_PROG)); renderActive(); return showToast(rec.guardMsg, 'err'); }
-  const r = await apiPost({ op:'ghi_quet_lo_nhieu', request_id:`REP_${Date.now()}_${batchId}`, batch_id:batchId, station, action, file_codes:[], total_files:quota.totalFiles, max_runs:quota.maxRuns, repeat_count:step, batch_mode:'REPEAT_BATCH' });
-  if (r.ok) { rec.repeat = Number(rec.repeat||0) + step; rec.guardMsg = ''; FILE_PROG[batchId] = rec; localStorage.setItem(LS.prog, JSON.stringify(FILE_PROG)); pushHist(batchId, `${action} +${step}`, 'ok'); renderActive(); }
+  if (remain <= 0 || step > remain) { rec.guardMsg = `Vượt định mức thiết kế (còn ${remain}/${quota.maxRuns} lượt)`; FILE_PROG[batchId] = rec; localStorage.setItem(LS.prog, JSON.stringify(FILE_PROG)); renderActiveViewsFast(); return showToast(rec.guardMsg, 'err'); }
+  const r = await postJson({ op:'ghi_quet_lo_nhieu', request_id:`REP_${Date.now()}_${batchId}`, batch_id:batchId, station, action, file_codes:[], total_files:quota.totalFiles, max_runs:quota.maxRuns, repeat_count:step, batch_mode:'REPEAT_BATCH' });
+  if (r.ok) { rec.repeat = Number(rec.repeat||0)+step; rec.guardMsg=''; FILE_PROG[batchId]=rec; localStorage.setItem(LS.prog, JSON.stringify(FILE_PROG)); pushHist(batchId, `${action} +${step}`, 'ok'); renderActiveViewsFast(); }
 }
 
 function quickScanBtnHtml(b) {
   const id = String(b.batch_id||'').replace(/'/g,"\\'");
   return `<button type="button" class="btn-compact-ghost sm" onclick="openQuickScanModal('${id}','${id}')">Quét mã</button>`;
 }
+function linkActionsHtml(b) {
+  const u = String(b.drive_folder_url||'').trim(), enc = encodeURIComponent(u), id = String(b.batch_id||'').replace(/"/g,'&quot;');
+  return `<span style="display:inline-flex;gap:5px;align-items:center">${u?`<a class="link-btn" href="${u}" target="_blank" rel="noopener">Drive</a>`:''}<button type="button" class="btn-compact-ghost sm" data-drive="${enc}" data-batch="${id}" onclick="openNestPreview(decodeURIComponent(this.dataset.drive),this.dataset.batch)">Soi file</button></span>`;
+}
 
-function renderCard(b, isMine) {
-  const dept = getDeptAction(b);
-  const route = `${b.need_print ? (b.print_station||'IN_1') : 'NO_IN'} → ${b.cut_station||'CẮT_1'}`;
+function renderViecToiCard(b, isMine) {
+  const dept = getDeptAction(b), route = `${b.need_print?(b.print_station||'IN_1'):'NO_IN'} → ${b.cut_station||'CẮT_1'}`;
   return `<div class="tm-card ${b.status==='LỖI_TÁI_NESTING'?'urgent':(isMine?'assigned':'')}">
     <div class="vt-anchor-hdr"><span class="vt-anchor-code">${b.batch_id}</span><span class="vt-anchor-stage">${b.status}</span></div>
     <div class="vt-specs-grid">
       <div class="vt-spec"><span class="k">KH:</span><span class="v">${b.customer}</span></div>
       <div class="vt-spec"><span class="k">VL:</span><span class="v">${b.material||'-'}</span></div>
       <div class="vt-spec"><span class="k">m²:</span><span class="v">${b.area_num.toFixed(2)}</span></div>
-      <div class="vt-spec"><span class="k">Luồng:</span><span class="v accent">${route}</span></div>
+      <div class="vt-spec"><span class="k">Luồng:</span><span class="v accent">${route} · ${getCurrentFlowStage(b)}</span></div>
     </div>
     ${b.note?`<div class="vt-note-line"><b>Ghi chú:</b> ${b.note}</div>`:''}
     <div class="vt-act-row">
-      <div class="vt-act-left"><button type="button" class="btn-compact-ok sm" onclick="sendEv('${b.batch_id}','${dept.station}','${dept.action}')">✓ ${dept.label}</button><button type="button" class="btn-compact-err sm" onclick="sendEv('${b.batch_id}','QC','LỖI_QC')">Lỗi</button></div>
-      <div class="vt-act-right">${quickScanBtnHtml(b)}<button type="button" class="btn-compact-ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button><button type="button" class="btn-compact-ghost sm" onclick="openNestPreview('${encodeURIComponent(b.drive_folder_url||'')}','${b.batch_id}')">File</button></div>
+      <div class="vt-act-left"><button type="button" class="${dept.cls==='btn-update'?'btn-update':'btn-compact-ok'} sm" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}')">✓ ${dept.label}</button><button type="button" class="btn-compact-err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC')">Lỗi</button></div>
+      <div class="vt-act-right">${quickScanBtnHtml(b)}<button type="button" class="btn-compact-ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button></div>
     </div>
     ${renderBulkPanelHtml(b, dept)}
   </div>`;
 }
 
-function renderViecToi() {
-  const me = String(AUTH?.staff||'').trim(), mach = $('vtMachineSel').value, q = ($('vtSearch').value||'').trim().toLowerCase();
-  const released = state.items.filter(isReleasedToShop).filter(b => normStatus(b.status) !== 'ĐÃ_CẮT_XONG').filter(b => {
+function renderViecToiBoard() {
+  const me = String(AUTH?.staff||'').trim(), mach = $('vtMachineSel')?.value||'ALL', q = ($('vtSearch')?.value||'').trim().toLowerCase(), as = getAssign();
+  const released = state.items.filter(isReleasedToShop).filter(b => normStatus(b.status)!=='ĐÃ_CẮT_XONG').filter(b => {
     if (q && ![b.batch_id,b.design_tag,b.material,b.customer].join(' ').toLowerCase().includes(q)) return false;
-    if (mach !== 'ALL') { const st = mach.startsWith('IN_') ? (b.print_station||'') : (b.cut_station||''); if (st !== mach) return false; }
+    if (mach!=='ALL') { const st = mach.startsWith('IN_')?(b.print_station||''):(b.cut_station||''); if (st!==mach) return false; }
     return true;
   });
-  const mine = released.filter(b => me ? b.assigned_worker === me : Boolean(b.assigned_worker));
-  const mineIds = new Set(mine.map(x=>x.batch_id));
-  const common = released.filter(b => !mineIds.has(b.batch_id));
-  $('vtUserBadge').textContent = me ? `${me} · ${AUTH.stage||''}` : 'Chưa đăng nhập';
+  const mine = released.filter(b => me ? (b.assigned_worker||as[b.batch_id]?.worker)===me : Boolean(b.assigned_worker||as[b.batch_id]?.worker));
+  const mineIds = new Set(mine.map(x=>x.batch_id)), common = released.filter(b=>!mineIds.has(b.batch_id));
+  if ($('vtUserBadge')) $('vtUserBadge').textContent = me ? `${me} · ${AUTH.stage||''}` : 'Chưa đăng nhập';
   $('vtMineCnt').textContent = mine.length; $('vtCommonCnt').textContent = common.length;
-  $('vtMineList').innerHTML = mine.map(b => renderCard(b, true)).join('') || '<div style="color:var(--muted)">Không có lô giao riêng.</div>';
-  $('vtCommonList').innerHTML = common.map(b => renderCard(b, false)).join('') || '<div style="color:var(--muted)">Không có lô chung.</div>';
+  $('vtMineList').innerHTML = mine.map(b=>renderViecToiCard(b,true)).join('') || '<div style="color:var(--muted)">Không có lô giao riêng.</div>';
+  $('vtCommonList').innerHTML = common.map(b=>renderViecToiCard(b,false)).join('') || '<div style="color:var(--muted)">Không có lô chung.</div>';
 }
+
+function parseDayKey(v) { if(!v) return ''; const d=new Date(v); return Number.isNaN(d.getTime())?String(v).slice(0,10):d.toISOString().slice(0,10); }
+function matchPresetTimeline(b, preset) {
+  if (!preset || preset==='ALL') return true;
+  const now=new Date(), today=parseDayKey(now), yest=parseDayKey(new Date(now.getTime()-864e5)), ref=parseDayKey(b.updated_at||b.created_at);
+  const dl=String(b.deadline_at||'').trim(), dlT=dl?new Date(dl).getTime():NaN;
+  if (preset==='TODAY') return ref===today || (dl && parseDayKey(dl)===today);
+  if (preset==='YESTERDAY') return ref===yest;
+  if (preset==='3D') return (now.getTime()-new Date(b.updated_at||b.created_at||0).getTime())<=3*864e5;
+  if (preset==='7D') return (now.getTime()-new Date(b.updated_at||b.created_at||0).getTime())<=7*864e5;
+  if (preset==='NO_DL') return !dl;
+  if (preset==='HAS_DL') return Boolean(dl);
+  if (preset==='OVERDUE') return Number.isFinite(dlT) && dlT<now.getTime() && normStatus(b.status)!=='ĐÃ_CẮT_XONG';
+  return true;
+}
+function matchDateRange(b, f, t) { const d=parseDayKey(b.updated_at||b.created_at); if(!f&&!t) return true; if(!d) return false; return (!f||d>=f)&&(!t||d<=t); }
 
 function renderControlTower() {
   const items = state.items, totalArea = items.reduce((s,x)=>s+x.area_num,0);
@@ -780,390 +886,281 @@ function renderControlTower() {
   const errC = items.filter(x=>x.status==='LỖI_TÁI_NESTING').length, doneC = items.filter(x=>x.status==='ĐÃ_CẮT_XONG').length;
   $('ctUpdatedAt').textContent = 'Cập nhật: ' + new Date().toLocaleTimeString('vi-VN');
   $('ctKpiGrid').innerHTML = [{lbl:'Tổng lô',val:items.length,sub:totalArea.toFixed(2)+' m²',cls:''},{lbl:'Đang In / Cắt',val:waitP+waitC,sub:`In:${waitP} · Cắt:${waitC}`,cls:'warn'},{lbl:'Đã cắt / QC',val:doneC,sub:'Chờ kiểm tra',cls:'ok'},{lbl:'Lỗi / Bù',val:errC,sub:'Ưu tiên',cls:'err'}].map(k=>`<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
-  const maxS = Math.max(1, waitP, waitC, errC, doneC);
+  const maxS = Math.max(1,waitP,waitC,errC,doneC);
   $('ctStageBars').innerHTML = [['Chờ In UV',waitP],['Chờ Cắt',waitC],['Lỗi / Bù',errC],['Đã cắt xong',doneC]].map(([n,v])=>`<div class="ct-stage-row"><div class="ct-stage-top"><span>${n}</span><span>${v}</span></div><div class="ct-bar"><span style="width:${Math.round(v/maxS*100)}%"></span></div></div>`).join('');
-  const stations = CATALOG.stations.filter(s=>s!=='QC');
-  $('ctMachineGrid').innerHTML = stations.map(st => { const grp = items.filter(x=>x.status!=='ĐÃ_CẮT_XONG' && (x.cut_station===st || x.print_station===st)); const area = grp.reduce((s,x)=>s+x.area_num,0); return `<div class="ct-m-card ${area>=4?'hot':(grp.length?'busy':'')}"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${st}</span><span>${area.toFixed(1)}m²</span></div><div style="font-size:11px;color:var(--muted)">${grp.length} lô</div></div>`; }).join('');
-  const risk = items.filter(x=>x.status==='LỖI_TÁI_NESTING' || x.aging_h>=24);
-  $('ctRiskCount').textContent = risk.length + ' lô';
+  const stations = getAllStations().filter(s=>s!=='QC');
+  $('ctMachineGrid').innerHTML = stations.map(st=>{ const grp=items.filter(x=>x.status!=='ĐÃ_CẮT_XONG'&&(x.cut_station===st||x.print_station===st)); const area=grp.reduce((s,x)=>s+x.area_num,0); return `<div class="ct-m-card ${area>=4?'hot':(grp.length?'busy':'')}"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${st}</span><span>${area.toFixed(1)}m²</span></div><div style="font-size:11px;color:var(--muted)">${grp.length} lô</div></div>`; }).join('');
+  const risk = items.filter(x=>x.status==='LỖI_TÁI_NESTING'||x.aging_h>=24);
+  $('ctRiskCount').textContent = risk.length+' lô';
   $('ctRiskTbody').innerHTML = risk.map(b=>`<tr><td><b>${b.batch_id}</b></td><td>${b.design_tag||'-'} · ${b.customer}</td><td>${b.material||'-'}</td><td>${b.area_num.toFixed(2)}</td><td>${b.status}</td><td>${b.cut_station||b.print_station||'-'}</td><td>${b.aging_h}h</td><td><button class="ghost sm" onclick="openNestPreview('${encodeURIComponent(b.drive_folder_url||'')}','${b.batch_id}')">Soi</button></td></tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có lô rủi ro.</td></tr>';
 }
 
 function renderTomayBoard() {
-  const released = state.items.filter(isReleasedToShop), grp = $('tomayGroupFilter').value, q = ($('tomaySearch').value||'').trim().toLowerCase();
-  const list = released.filter(b=>{
-    if (grp==='PRINT' && !(b.need_print && b.status==='CHỜ_IN_UV')) return false;
-    if (grp==='CUT' && !(String(b.cut_station||'').startsWith('CẮT_') && b.cut_station!=='CẮT_TAY')) return false;
+  const released = state.items.filter(isReleasedToShop), grp = $('tomayGroupFilter')?.value||'ALL', scp = $('tomayScopeFilter')?.value||'ALL';
+  const me = String(AUTH?.staff||'').trim(), as = getAssign(), q = ($('tomaySearch')?.value||'').trim().toLowerCase(), dt = $('tomayDate')?.value||'';
+  const filtered = released.filter(b=>{
+    const who = b.assigned_worker||as[b.batch_id]?.worker||'';
+    if (grp==='PRINT' && !(b.need_print&&b.status==='CHỜ_IN_UV')) return false;
+    if (grp==='CUT' && !(String(b.cut_station||'').startsWith('CẮT_')&&b.cut_station!=='CẮT_TAY')) return false;
     if (grp==='HAND' && b.cut_station!=='CẮT_TAY') return false;
-    if (grp==='UNASSIGNED' && b.assigned_worker) return false;
-    return !q || [b.batch_id,b.material,b.assigned_worker,b.cut_station].join(' ').toLowerCase().includes(q);
+    if (grp==='UNASSIGNED' && who) return false;
+    if (!matchPresetTimeline(b, TL_STATE.tomay)) return false;
+    if (dt && parseDayKey(b.updated_at||b.created_at)!==dt) return false;
+    return !q || [b.batch_id,b.material,who,b.cut_station].join(' ').toLowerCase().includes(q);
   });
-  const mine = list.filter(b=>Boolean(b.assigned_worker)), common = list.filter(b=>!b.assigned_worker);
-  $('cntMineGate').textContent = mine.length; $('cntCommonGate').textContent = common.length;
-  $('tomayMineList').innerHTML = mine.map(b=>renderCard(b,true)).join('') || '<div style="color:var(--muted)">Trống</div>';
-  $('tomayCommonList').innerHTML = common.map(b=>renderCard(b,false)).join('') || '<div style="color:var(--muted)">Trống</div>';
-  const done = released.filter(b=>b.status==='ĐÃ_CẮT_XONG').length, pct = released.length ? Math.round(done/released.length*100) : 0;
-  $('tmProgRing').style.setProperty('--pct', pct+'%'); $('tmProgPct').textContent = pct+'%';
-  $('tmProgCount').textContent = `${done} / ${released.length} lô`;
-  $('tmProgArea').textContent = released.filter(b=>b.status==='ĐÃ_CẮT_XONG').reduce((s,x)=>s+x.area_num,0).toFixed(1)+' m² đã cắt';
+  $('tomayTimelineMeta').textContent = `Đã qua cửa: ${released.length} · Khớp: ${filtered.length}`;
+  const mine = filtered.filter(b => me ? (b.assigned_worker||as[b.batch_id]?.worker)===me : Boolean(b.assigned_worker||as[b.batch_id]?.worker));
+  const mineIds = new Set(mine.map(x=>x.batch_id));
+  const suggest = filtered.filter(b => !mineIds.has(b.batch_id) && (b.status==='LỖI_TÁI_NESTING' || Boolean(b.deadline_at))).slice(0,4);
+  const suggestIds = new Set(suggest.map(x=>x.batch_id));
+  const common = filtered.filter(b => !mineIds.has(b.batch_id) && (scp==='COMMON' || !suggestIds.has(b.batch_id) || scp==='ALL'));
+  const stations = getAllStations().filter(s=>s!=='QC');
+  $('tomayLoadSummary').innerHTML = stations.map(st=>{ const grpL=released.filter(b=>b.status!=='ĐÃ_CẮT_XONG'&&(b.cut_station===st||b.print_station===st)); const area=grpL.reduce((s,x)=>s+x.area_num,0); const pct=Math.min(100,Math.round(area/5*100)); return `<button type="button" class="tm-st-card ${pct>=80?'overload':(pct>=50?'warn':'')}" onclick="$('tomaySearch').value='${st}';renderTomayBoard()"><div style="display:flex;justify-content:space-between;font-weight:800"><span>${st}</span><span>${area.toFixed(1)}m²</span></div><div class="tm-st-bar"><span style="width:${pct}%"></span></div></button>`; }).join('');
+  $('cntMineGate').textContent = mine.length; $('cntSuggestGate').textContent = suggest.length; $('cntCommonGate').textContent = common.length;
+  $('tomayMineList').innerHTML = mine.map(b=>renderViecToiCard(b,true)).join('') || '<div style="color:var(--muted)">Trống</div>';
+  $('tomaySuggestList').innerHTML = suggest.map(b=>renderViecToiCard(b,false)).join('') || '<div style="color:var(--muted)">Không có</div>';
+  $('tomayCommonList').innerHTML = common.map(b=>renderViecToiCard(b,false)).join('') || '<div style="color:var(--muted)">Trống</div>';
+  const done = released.filter(b=>b.status==='ĐÃ_CẮT_XONG').length, pct = released.length?Math.round(done/released.length*100):0;
+  $('tmProgRing').style.setProperty('--pct',pct+'%'); $('tmProgPct').textContent=pct+'%'; $('tmProgCount').textContent=`${done} / ${released.length} lô`;
+  $('tmProgArea').textContent = released.filter(b=>b.status==='ĐÃ_CẮT_XONG').reduce((s,x)=>s+x.area_num,0).toFixed(1)+' m² đã hoàn thành';
 }
-function tomayQuickScan(station, action) {
-  const code = normOrder($('tmQuickCode')?.value||''); if (!code) return showToast('Nhập mã lô trước', 'warn');
-  sendEv(code, station, action); $('tmQuickCode').value = '';
-}
+function tomayQuickScan(station, action){ const c=normOrder($('tmQuickCode')?.value||''); if(!c) return showToast('Nhập mã lô trước','warn'); sendEv(c,'',station,action); $('tmQuickCode').value=''; }
 
-function matchTlGate(b) {
-  const dl = String(b.deadline_at||'').trim(), now = Date.now(), today = new Date().toISOString().slice(0,10);
-  if (state.tlGate==='NO_DL') return !dl;
-  if (state.tlGate==='HAS_DL') return Boolean(dl);
-  if (state.tlGate==='OVERDUE') return dl && new Date(dl).getTime() < now && normStatus(b.status)!=='ĐÃ_CẮT_XONG';
-  if (state.tlGate==='TODAY') return String(b.updated_at||b.created_at||'').slice(0,10) === today;
-  return true;
-}
 function renderGateTable() {
-  const scope = $('gateScopeFilter').value, canApp = canApproveGate(), q = ($('gateSearch').value||'').trim().toLowerCase();
-  const pending = state.items.filter(b=>!isReleasedToShop(b)), approved = state.items.filter(b=>isReleasedToShop(b));
+  const scope=$('gateScopeFilter').value, canApp=canApproveGate(), q=($('gateSearch').value||'').trim().toLowerCase(), dt=$('gateDate').value||'';
+  const pending=state.items.filter(b=>!isGateReady(b)), approved=state.items.filter(b=>isGateReady(b));
   $('gateCountsPill').textContent = `Chờ: ${pending.length} · Đã duyệt: ${approved.length}`;
-  const rows = state.items.filter(b => (scope==='ALL'?true:(scope==='APPROVED'?isReleasedToShop(b):!isReleasedToShop(b))) && matchTlGate(b) && (!q || [b.batch_id,b.customer,b.material,b.design_tag].join(' ').toLowerCase().includes(q)));
+  $('gateKpiGrid').innerHTML = [{lbl:'Chờ duyệt cửa',val:pending.length,sub:'Đang chặn luồng',cls:'warn'},{lbl:'Đã mở / Đã đẩy',val:approved.length,sub:'Đang chạy Tổ máy',cls:'ok'},{lbl:'Quá hạn',val:state.items.filter(b=>matchPresetTimeline(b,'OVERDUE')).length,sub:'Cần ưu tiên',cls:'err'},{lbl:'Tổng lô',val:state.items.length,sub:'Thiết kế → Tổ máy',cls:''}].map(k=>`<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
+  const rows = state.items.filter(b=>(scope==='ALL'?true:(scope==='APPROVED'?isGateReady(b):!isGateReady(b)))&&matchPresetTimeline(b,TL_STATE.gate)&&(!dt||parseDayKey(b.updated_at||b.created_at)===dt)&&(!q||[b.batch_id,b.customer,b.material,b.design_tag].join(' ').toLowerCase().includes(q)));
   $('gateTimelineMeta').textContent = `Hiển thị: ${rows.length}`;
-  const stations = CATALOG.stations.filter(s=>s!=='QC'), dis = canApp ? '' : 'disabled';
-  $('gateTbody').innerHTML = rows.map(b => {
-    const ready = isReleasedToShop(b);
+  const stations = getAllStations().filter(s=>s!=='QC'), dis = canApp?'':'disabled';
+  $('gateTbody').innerHTML = rows.map(b=>{
+    const ready=isGateReady(b);
     return `<tr class="${canApp?'':'row-locked'}">
       <td><b>${b.batch_id}</b><div style="font-size:11px;color:var(--muted)">${b.design_tag||''}</div></td>
       <td>${b.customer} · <b>${b.material||'-'}</b></td><td>${b.area_num.toFixed(2)}</td>
-      <td><span class="pill ${ready?'ok':'warn'}">${ready?'ĐÃ DUYỆT':'CHỜ DUYỆT'}</span></td>
+      <td><span class="pill ${ready?'ok':'warn'}">${ready?'ĐÃ MỞ':'CHẶN CỬA'}</span></td>
       <td><input type="datetime-local" id="dl_${b.batch_id}" value="${String(b.deadline_at||'').slice(0,16)}" ${dis} /></td>
       <td><select id="mode_${b.batch_id}" ${dis}><option value="DEFAULT">Mặc định</option><option value="MACHINE">Chỉ máy</option><option value="PERSON">Chỉ người</option><option value="BOTH">Cả 2</option></select></td>
       <td><select id="st_${b.batch_id}" ${dis}>${stations.map(s=>`<option value="${s}" ${b.cut_station===s?'selected':''}>${s}</option>`).join('')}</select></td>
-      <td><select id="wk_${b.batch_id}" ${dis}><option value="">-- Tổ --</option>${CATALOG.workers.map(w=>`<option value="${w}" ${b.assigned_worker===w?'selected':''}>${w}</option>`).join('')}</select></td>
-      <td><button type="button" class="${canApp?'ok':'btn-locked'} sm" ${dis} onclick="promptGate('${b.batch_id}')">${canApp?'Duyệt &amp; Đẩy':'🔒 Khóa'}</button></td>
+      <td><select id="wk_${b.batch_id}" ${dis}><option value="">-- Tổ --</option>${getWorkers().map(w=>`<option value="${w}" ${b.assigned_worker===w?'selected':''}>${w}</option>`).join('')}</select></td>
+      <td><button type="button" class="${canApp?(ready?'btn-update':'ok'):'btn-locked'} sm" ${dis} onclick="promptGateRelease('${b.batch_id}')">${canApp?(ready?'Cập nhật':'Duyệt &amp; Đẩy'):'🔒 Khóa'}</button></td>
     </tr>`;
   }).join('') || '<tr><td colspan="9" style="color:var(--muted)">Không có lô.</td></tr>';
 }
-function promptGate(batchId) {
+function promptGateRelease(batchId) {
   if (!canApproveGate()) return showToast('Cần đăng nhập tài khoản có quyền duyệt', 'err');
   PENDING_GATE = batchId;
   $('gateConfirmBody').innerHTML = `<div><b>Mã lô:</b> ${batchId}</div><div><b>Chế độ:</b> ${$('mode_'+batchId)?.value||'DEFAULT'}</div><div><b>Máy:</b> ${$('st_'+batchId)?.value||'-'}</div><div><b>Người nhận:</b> ${$('wk_'+batchId)?.value||'Mặc định tổ'}</div><div><b>Deadline:</b> ${$('dl_'+batchId)?.value||'Chưa đặt hạn'}</div>`;
   $('gateConfirmModal').classList.remove('hide');
 }
-function closeGateConfirm() { PENDING_GATE = null; $('gateConfirmModal').classList.add('hide'); }
-$('btnGateConfirmGo').addEventListener('click', async () => {
-  const batchId = PENDING_GATE; closeGateConfirm(); if (!batchId) return;
-  const r = await apiPost({ op:'duyet_dieu_phoi', request_id:`GATE_${Date.now()}_${batchId}`, batch_id:batchId, gate_status:'ĐÃ_DUYỆT', deadline_at:($('dl_'+batchId)?.value||'').trim(), assign_mode:$('mode_'+batchId)?.value||'DEFAULT', cut_station:$('st_'+batchId)?.value||'', assigned_worker:$('wk_'+batchId)?.value||'', leader_override:Boolean($('wk_'+batchId)?.value) });
-  if (r.ok) { pushHist(batchId, 'Duyệt cửa', 'ok'); showToast(`Đã duyệt ${batchId}`, 'ok'); loadBoard(true); }
+function closeGateConfirm(){ PENDING_GATE=null; $('gateConfirmModal').classList.add('hide'); }
+$('btnGateConfirmGo').addEventListener('click', async ()=>{
+  const batchId=PENDING_GATE; closeGateConfirm(); if(!batchId) return;
+  const r = await postJson({ op:'duyet_dieu_phoi', request_id:`GATE_${Date.now()}_${batchId}`, batch_id:batchId, gate_status:'ĐÃ_DUYỆT', deadline_at:($('dl_'+batchId)?.value||'').trim(), assign_mode:$('mode_'+batchId)?.value||'DEFAULT', cut_station:$('st_'+batchId)?.value||'', assigned_worker:$('wk_'+batchId)?.value||'', leader_override:Boolean($('wk_'+batchId)?.value) });
+  if (r.ok) { pushHist(batchId,'Duyệt cửa','ok'); showToast(`Đã duyệt ${batchId}`,'ok'); loadBoard(true); }
 });
 
-function renderQc() {
-  const scope = $('qcScopeSel').value, q = ($('qcSearch').value||'').trim().toLowerCase();
+function renderQcBoard() {
+  const scope=$('qcScopeSel').value, q=($('qcSearch').value||'').trim().toLowerCase();
   $('qcCountPill').textContent = `Chờ QC: ${state.items.filter(b=>b.status==='ĐÃ_CẮT_XONG').length} · Lỗi: ${state.items.filter(b=>b.status==='LỖI_TÁI_NESTING').length}`;
-  const rows = state.items.filter(b => (scope==='WAIT_QC'?b.status==='ĐÃ_CẮT_XONG':scope==='ERROR'?b.status==='LỖI_TÁI_NESTING':['ĐÃ_CẮT_XONG','LỖI_TÁI_NESTING'].includes(b.status)) && (!q || [b.batch_id,b.material,b.customer].join(' ').toLowerCase().includes(q)));
-  $('qcList').innerHTML = rows.map(b=>renderCard(b,false)).join('') || '<div style="color:var(--muted)">Không có lô QC.</div>';
+  const rows = state.items.filter(b=>(scope==='WAIT_QC'?b.status==='ĐÃ_CẮT_XONG':scope==='ERROR'?b.status==='LỖI_TÁI_NESTING':['ĐÃ_CẮT_XONG','LỖI_TÁI_NESTING'].includes(b.status))&&(!q||[b.batch_id,b.material,b.customer].join(' ').toLowerCase().includes(q)));
+  $('qcList').innerHTML = rows.map(b=>renderViecToiCard(b,false)).join('') || '<div style="color:var(--muted)">Không có lô QC.</div>';
 }
 
+function filteredItems() {
+  const as = getAssign(), fromD = $('ddFromDate')?.value||'', toD = $('ddToDate')?.value||'', ddSt = $('ddStationSel')?.value||'TAT_CA';
+  let list = state.items.filter(b=>{
+    if (state.stage!=='TAT_CA' && b.status!==state.stage) return false;
+    if (state.customer!=='TAT_CA' && b.customer!==state.customer) return false;
+    if (state.station!=='TAT_CA' && b.cut_station!==state.station && b.print_station!==state.station) return false;
+    if (state.worker!=='TAT_CA' && (b.assigned_worker||as[b.batch_id]?.worker||'')!==state.worker) return false;
+    if (state.aging && b.aging_h<24) return false;
+    if (ddSt!=='TAT_CA' && b.cut_station!==ddSt && b.print_station!==ddSt) return false;
+    if (!matchPresetTimeline(b, TL_STATE.dieudo) || !matchDateRange(b, fromD, toD)) return false;
+    if (state.q && ![b.batch_id,b.design_tag,b.material,b.customer,b.note].join(' ').toLowerCase().includes(state.q.toLowerCase())) return false;
+    return true;
+  });
+  $('ddTimelineMeta').textContent = `Khớp: ${list.length}/${state.items.length}`;
+  const s = $('sortSel').value;
+  if (s==='area_desc') list.sort((a,b)=>b.area_num-a.area_num); else if (s==='customer') list.sort((a,b)=>a.customer.localeCompare(b.customer));
+  return list;
+}
 function renderBoard() {
-  const q = ($('orderInput').value||'').trim().toLowerCase();
-  let list = state.items.filter(b => (state.stage==='TAT_CA'||b.status===state.stage) && (state.customer==='TAT_CA'||b.customer===state.customer) && (!q || [b.batch_id,b.design_tag,b.material,b.customer].join(' ').toLowerCase().includes(q)));
-  const sort = $('sortSel').value;
-  if (sort==='area_desc') list.sort((a,b)=>b.area_num-a.area_num); else if (sort==='customer') list.sort((a,b)=>a.customer.localeCompare(b.customer));
+  const list = filteredItems(), per = state.mode==='table'?40:24, pages = Math.max(1,Math.ceil(list.length/per));
+  state.page = Math.min(state.page, pages);
   $('kAll').textContent=state.items.length; $('kAllSub').textContent=state.items.reduce((s,x)=>s+x.area_num,0).toFixed(2)+' m²';
   $('kPrint').textContent=state.items.filter(x=>x.status==='CHỜ_IN_UV').length; $('kCut').textContent=state.items.filter(x=>x.status==='CHỜ_CẮT').length;
   $('kErr').textContent=state.items.filter(x=>x.status==='LỖI_TÁI_NESTING').length; $('kDone').textContent=state.items.filter(x=>x.status==='ĐÃ_CẮT_XONG').length;
-  const custs = ['TAT_CA', ...Array.from(new Set(state.items.map(x=>x.customer)))];
+  const custs=['TAT_CA',...Array.from(new Set(state.items.map(x=>x.customer)))];
   $('custStrip').innerHTML = custs.map(c=>`<button class="cust-btn ${state.customer===c?'active':''}" onclick="state.customer='${c}';renderBoard()">${c==='TAT_CA'?'Tất cả':c}</button>`).join('');
-  const per = 25, pages = Math.max(1, Math.ceil(list.length/per)); state.page = Math.min(state.page, pages);
+  const slice = list.slice((state.page-1)*per, state.page*per);
   $('filterSummary').textContent = `${list.length} lô · Trang ${state.page}/${pages}`;
-  $('boardArea').innerHTML = list.slice((state.page-1)*per, state.page*per).map(b=>renderCard(b,false)).join('') || '<div style="color:var(--muted)">Không có lô.</div>';
+  if (state.mode==='overview') {
+    $('boardArea').innerHTML = `<div class="ov-grid">${slice.map(b=>`<div class="ov-card"><b>${b.batch_id}</b><div style="font-size:11px;color:var(--muted)">${b.customer} · ${b.material||'-'} · ${b.area_num.toFixed(2)}m²</div><div>${quickScanBtnHtml(b)} ${linkActionsHtml(b)}</div></div>`).join('')}</div>`;
+  } else {
+    $('boardArea').innerHTML = slice.map(b=>renderViecToiCard(b,false)).join('') || '<div style="color:var(--muted)">Không có lô.</div>';
+  }
+  $('boardPager').innerHTML = pages>1 ? `<span>Trang ${state.page}/${pages}</span><div style="display:flex;gap:6px"><button class="ghost sm" ${state.page<=1?'disabled':''} onclick="state.page--;renderBoard()">‹ Trước</button><button class="ghost sm" ${state.page>=pages?'disabled':''} onclick="state.page++;renderBoard()">Sau ›</button></div>` : '';
 }
 
-async function sendEv(batchId, station, action) {
-  const cur = state.items.find(x=>x.batch_id===batchId);
-  undoStack.unshift({ batchId, station, action, prev: cur ? cur.status : 'CHỜ_CẮT' }); $('btnUndo').disabled = false;
-  const r = await apiPost({ op:'ghi_quet', request_id:`EV_${Date.now()}_${batchId}`, target_type:'LÔ', target_id:batchId, batch_id:batchId, station, action });
-  if (r.ok) { pushHist(batchId, action, action==='LỖI_QC'?'err':'ok'); setTimeout(()=>loadBoard(true), 800); }
-}
-async function undoLast() {
-  const top = undoStack.shift(); $('btnUndo').disabled = !undoStack.length; if (!top) return;
-  const r = await apiPost({ op:'hoan_tac', request_id:`HT_${Date.now()}_${top.batchId}`, batch_id:top.batchId, station:top.station, prev_status:top.prev });
-  if (r.ok) { pushHist(top.batchId, `Hoàn tác → ${top.prev}`, 'warn'); setTimeout(()=>loadBoard(true), 800); }
+async function assignBatch(batchId, ord, overrideMachine='', overrideWorker='') {
+  const worker = overrideWorker || $('quickWorkerSel')?.value || $('workerSel')?.value || actor();
+  const machine = overrideMachine || $('machineSel')?.value || 'CẮT_1';
+  const m = getAssign(); m[batchId] = { worker, machine, at:Date.now() }; saveAssign(m);
+  await postJson({ op:'giao_viec', request_id:`GV_${Date.now()}_${batchId}`, target_type:'LÔ', target_id:batchId, batch_id:batchId, station:machine, assigned_worker:worker, action:'GIAO_VIỆC' });
+  pushHist(batchId,`Giao ${worker}@${machine}`,'ok');
 }
 async function autoBalanceAll() {
   if (!confirm('Chia tải thủ công cho các lô đang chờ?')) return;
-  const pending = state.items.filter(b=>b.status!=='ĐÃ_CẮT_XONG'), printers = CATALOG.printers, cutters = CATALOG.cutters.filter(s=>s!=='CẮT_TAY');
-  const load = new Map([...printers, ...cutters].map(s=>[s,0]));
-  const updates = pending.map(b=>{
-    const pSt = b.need_print ? printers.sort((a,c)=>load.get(a)-load.get(c))[0] : '';
-    const cSt = b.cut_station==='CẮT_TAY' ? 'CẮT_TAY' : cutters.sort((a,c)=>load.get(a)-load.get(c))[0];
-    if (pSt) load.set(pSt, load.get(pSt)+b.area_num); if (cSt!=='CẮT_TAY') load.set(cSt, load.get(cSt)+b.area_num);
-    return { batch_id:b.batch_id, print_station:pSt, cut_station:cSt };
-  });
-  const r = await apiPost({ op:'giao_viec_hang_loat', request_id:`BULK_BAL_${Date.now()}`, updates });
-  if (r.ok) { showToast(`Đã chia tải ${updates.length} lô`, 'ok'); loadBoard(true); }
+  const pending=state.items.filter(b=>b.status!=='ĐÃ_CẮT_XONG'), printers=getPrinters(), cutters=getCutters().filter(s=>s!=='CẮT_TAY');
+  const load=new Map([...printers,...cutters].map(s=>[s,0]));
+  const updates=pending.map(b=>{ const pSt=b.need_print?printers.slice().sort((a,c)=>load.get(a)-load.get(c))[0]:''; const cSt=b.cut_station==='CẮT_TAY'?'CẮT_TAY':cutters.slice().sort((a,c)=>load.get(a)-load.get(c))[0]; if(pSt)load.set(pSt,load.get(pSt)+b.area_num); if(cSt!=='CẮT_TAY')load.set(cSt,load.get(cSt)+b.area_num); return {batch_id:b.batch_id,print_station:pSt,cut_station:cSt}; });
+  const r = await postJson({ op:'giao_viec_hang_loat', request_id:`BV_${Date.now()}`, updates });
+  if (r.ok) { showToast(`Đã chia tải ${updates.length} lô`,'ok'); loadBoard(true); }
+}
+async function sendEv(batchId, ord, station, action) {
+  const k=batchId+'|'+action; if(inflight.has(k)) return; inflight.add(k);
+  const cur=state.items.find(x=>x.batch_id===batchId); undoStack.unshift({batchId,ord,station,action,prev:cur?cur.status:'CHỜ_CẮT'}); $('btnUndo').disabled=false;
+  try { const r=await postJson({op:'ghi_quet',request_id:`QK_${Date.now()}_${batchId}`,target_type:'LÔ',target_id:batchId,batch_id:batchId,order_norm:ord||'',station,action}); if(r.ok){pushHist(ord||batchId,action,action==='LỖI_QC'?'err':'ok');setTimeout(()=>loadBoard(true),900);} }
+  finally { setTimeout(()=>inflight.delete(k),1000); }
+}
+async function undoLast(){ const top=undoStack.shift(); $('btnUndo').disabled=!undoStack.length; if(!top)return; const r=await postJson({op:'hoan_tac',request_id:`HT_${Date.now()}_${top.batchId}`,batch_id:top.batchId,station:top.station,prev_status:top.prev}); if(r.ok){pushHist(top.batchId,`Hoàn tác → ${top.prev}`,'warn');setTimeout(()=>loadBoard(true),900);} }
+
+async function doLookup() {
+  const raw=($('orderInput').value||'').trim(); state.q=raw; state.page=1; renderBoard();
+  if(!raw){$('lookupCard')?.classList.add('hide');return;}
+  const seq=++SCAN_SEQ, ord=normOrder(raw);
+  $('lookupCard')?.classList.remove('hide'); $('lookupMeta').textContent=`${ord} · đang tra...`;
+  try { const r=await fetch(`${API_URL}?op=tra_don&ma_don=${encodeURIComponent(ord)}`,{cache:'no-store'}); const d=await r.json(); if(seq!==SCAN_SEQ)return; const bs=enrich(d.batches||[]); $('lookupMeta').textContent=`${ord} · ${bs.length} lô`; $('lookupResult').innerHTML=bs.map(b=>renderLookupCard(b,ord)).join('')||'Không thấy lô trên Sheet.'; } catch(_){}
+}
+function renderLookupCard(b,ord){ return `<div class="lookup-item"><div><b>${b.batch_id}</b> · ${b.customer} · ${b.material||'-'} · ${b.area_num.toFixed(4)}m²</div><div>${quickScanBtnHtml(b)} ${linkActionsHtml(b)}</div></div>`; }
+
+function renderEventsTable() {
+  const df=$('evDateFilter')?.value||'', actF=$('evActionFilter')?.value||'ALL', q=($('evSearch')?.value||'').trim().toLowerCase();
+  const rows=EVENTS_CACHE.filter(r=>(!df||parseDayKey(r.thoi_gian)===df)&&(actF==='ALL'||String(r.hanh_dong||'').toUpperCase()===actF)&&(!q||[r.nguoi_thao_tac,r.tram,r.ma_doi_tuong,r.hanh_dong,r.ma_lo,r.ghi_chu].join(' ').toLowerCase().includes(q)));
+  $('evKpiGrid').innerHTML = [{lbl:'Tổng bản ghi',val:EVENTS_CACHE.length,sub:`Hiển thị: ${rows.length}`,cls:''},{lbl:'Hoàn tất Cắt',val:EVENTS_CACHE.filter(r=>String(r.hanh_dong||'').includes('CẮT')).length,sub:'XONG_CẮT',cls:'ok'},{lbl:'Kiểm soát QC',val:EVENTS_CACHE.filter(r=>String(r.hanh_dong||'').includes('QC')).length,sub:'PASS / Lỗi',cls:'warn'},{lbl:'Lỗi',val:EVENTS_CACHE.filter(r=>String(r.hanh_dong||'').includes('LỖI')).length,sub:'Cần rà soát',cls:'err'}].map(k=>`<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
+  $('eventsTbody').innerHTML = rows.map(r=>`<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join('')||'<tr><td colspan="8">Trống</td></tr>';
 }
 
-function renderActive() {
-  const v = document.querySelector('.nav-btn.active')?.dataset.view || 'viectoi';
-  if (v==='viectoi') renderViecToi(); else if (v==='controltower') renderControlTower(); else if (v==='tomay') renderTomayBoard();
-  else if (v==='dieuphoi') renderGateTable(); else if (v==='qc') renderQc(); else if (v==='dieudo') renderBoard();
-}
-function switchView(v) {
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  if (v!=='quetpass') stopCam();
-  ['viectoi','controltower','tomay','dieuphoi','qc','daylo','quetpass','dieudo','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  renderActive(); if (v==='nhatky') loadEvents();
-}
-
-async function loadBoard(force=false) {
-  try { const cached = JSON.parse(localStorage.getItem(LS.board)||'null'); if (cached?.items?.length && !force) { state.items = enrich(cached.items); syncFileProgFromServer(state.items); renderActive(); } } catch(_){}
-  try {
-    const res = await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA`, { cache:'no-store' }); const d = await res.json();
-    if (d?.ok) { state.items = enrich(d.items||[]); syncFileProgFromServer(state.items); localStorage.setItem(LS.board, JSON.stringify({ ts:Date.now(), items:state.items })); $('syncStatus').textContent = new Date().toLocaleTimeString('vi-VN'); renderActive(); }
-  } catch(_) { $('syncStatus').textContent = 'Offline/Cache'; }
-}
-async function syncCatalog() {
-  try {
-    const res = await fetch(`${API_URL}?op=danh_muc`, { cache:'no-store' }); const d = await res.json();
-    if (d?.ok) {
-      const ws = (d.nhan_su||[]).map(x=>String(x.ten||'').trim()).filter(Boolean), st = (d.may_tram||[]).map(x=>String(x.ma_tram||'').toUpperCase()).filter(Boolean);
-      CATALOG = Object.assign({}, FALLBACK_CATALOG, { workers:ws.length?ws:FALLBACK_CATALOG.workers, stations:st.length?st:FALLBACK_CATALOG.stations, config:Object.assign({},FALLBACK_CATALOG.config,d.cau_hinh||{}) });
-      $('lStaff').innerHTML = CATALOG.workers.map(w=>`<option>${w}</option>`).join('');
-    }
-  } catch(_){}
-}
-async function loadEvents() {
-  try {
-    const q = ($('evSearch').value||'').trim().toLowerCase(), res = await fetch(`${API_URL}?op=nhat_ky&limit=80`, { cache:'no-store' }), d = await res.json();
-    EVENTS_CACHE = d.nhat_ky || [];
-    const rows = EVENTS_CACHE.filter(r => !q || [r.nguoi_thao_tac,r.tram,r.ma_doi_tuong,r.hanh_dong,r.ma_lo,r.ghi_chu].join(' ').toLowerCase().includes(q));
-    $('eventsTbody').innerHTML = rows.map(r=>`<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join('') || '<tr><td colspan="8">Trống</td></tr>';
-  } catch(_) { showToast('Không tải được nhật ký', 'err'); }
-}
-
-// DXF parser & preview
-function parseDxf(text) {
-  const raw = String(text||'');
-  if (/AutoCAD Binary DXF/i.test(raw.slice(0,64))) return { segs:[], minX:Infinity, minY:Infinity, maxX:-Infinity, maxY:-Infinity, isBinary:true };
-  const lines = raw.split(/\r?\n/), segs = [];
-  let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
-  const pt = (x,y)=>{ if(!Number.isFinite(x)||!Number.isFinite(y)) return; if(x<minX)minX=x; if(y<minY)minY=y; if(x>maxX)maxX=x; if(y>maxY)maxY=y; };
-  let i = 0;
-  while (i < lines.length-1 && segs.length < 8000) {
-    const c = lines[i].trim(), v = lines[i+1].trim();
-    if (c==='0' && v==='LINE') {
-      let x1=0,y1=0,x2=0,y2=0; i+=2;
-      while(i<lines.length-1 && lines[i].trim()!=='0'){ const k=lines[i].trim(),val=parseFloat(lines[i+1]); if(k==='10')x1=val;else if(k==='20')y1=val;else if(k==='11')x2=val;else if(k==='21')y2=val; i+=2; }
-      pt(x1,y1); pt(x2,y2); segs.push(['L',x1,y1,x2,y2]); continue;
-    }
-    if (c==='0' && (v==='LWPOLYLINE'||v==='POLYLINE')) {
-      const pts=[]; i+=2; let cx=null;
-      while(i<lines.length-1 && lines[i].trim()!=='0'){ const k=lines[i].trim(),val=parseFloat(lines[i+1]); if(k==='10')cx=val;else if(k==='20'&&cx!==null){pts.push([cx,val]);pt(cx,val);cx=null;} i+=2; }
-      for(let k=1;k<pts.length;k++) segs.push(['L',pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1]]); continue;
-    }
-    if (c==='0' && v==='CIRCLE') {
-      let cx=0,cy=0,r=0; i+=2;
-      while(i<lines.length-1 && lines[i].trim()!=='0'){ const k=lines[i].trim(),val=parseFloat(lines[i+1]); if(k==='10')cx=val;else if(k==='20')cy=val;else if(k==='40')r=val; i+=2; }
-      if(r>0){pt(cx-r,cy-r);pt(cx+r,cy+r);segs.push(['C',cx,cy,r]);} continue;
-    }
-    i+=2;
-  }
-  return { segs, minX, minY, maxX, maxY, isBinary:false };
-}
-function drawDxf(cv, text) {
-  const ctx = cv.getContext('2d'), w = cv.width=320, h = cv.height=200;
-  ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
-  const { segs, minX, minY, maxX, maxY, isBinary } = parseDxf(text);
-  if (!segs.length || !Number.isFinite(minX)) { ctx.fillStyle='#64748b'; ctx.font='12px sans-serif'; ctx.fillText(isBinary?'Binary DXF · mở Drive':'Không có vector đọc nhanh',14,100); return; }
-  const spanX=Math.max(1e-6,maxX-minX), spanY=Math.max(1e-6,maxY-minY), pad=14, sc=Math.min((w-pad*2)/spanX,(h-pad*2)/spanY);
-  ctx.strokeStyle='#0f172a'; ctx.lineWidth=1.1;
-  for (const s of segs) { ctx.beginPath(); if(s[0]==='L'){ctx.moveTo(pad+(s[1]-minX)*sc,h-pad-(s[2]-minY)*sc);ctx.lineTo(pad+(s[3]-minX)*sc,h-pad-(s[4]-minY)*sc);} else if(s[0]==='C'){ctx.arc(pad+(s[1]-minX)*sc,h-pad-(s[2]-minY)*sc,Math.max(1,s[3]*sc),0,Math.PI*2);} ctx.stroke(); }
-}
-
-function folderIdFromUrl(u){ const m = decodeURIComponent(u||'').match(/\/folders\/([a-zA-Z0-9-_]+)/)||decodeURIComponent(u||'').match(/[?&]id=([a-zA-Z0-9-_]+)/); return m?m[1]:''; }
+function parseDxf(text){ const raw=String(text||''); if(/AutoCAD Binary DXF/i.test(raw.slice(0,64)))return{segs:[],minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity,isBinary:true}; const lines=raw.split(/\r?\n/),segs=[]; let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity; const pt=(x,y)=>{if(!Number.isFinite(x)||!Number.isFinite(y))return;if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y;}; let i=0; while(i<lines.length-1&&segs.length<8000){const c=lines[i].trim(),v=lines[i+1].trim();if(c==='0'&&v==='LINE'){let x1=0,y1=0,x2=0,y2=0;i+=2;while(i<lines.length-1&&lines[i].trim()!=='0'){const k=lines[i].trim(),val=parseFloat(lines[i+1]);if(k==='10')x1=val;else if(k==='20')y1=val;else if(k==='11')x2=val;else if(k==='21')y2=val;i+=2;}pt(x1,y1);pt(x2,y2);segs.push(['L',x1,y1,x2,y2]);continue;}if(c==='0'&&(v==='LWPOLYLINE'||v==='POLYLINE')){const pts=[];i+=2;let cx=null;while(i<lines.length-1&&lines[i].trim()!=='0'){const k=lines[i].trim(),val=parseFloat(lines[i+1]);if(k==='10')cx=val;else if(k==='20'&&cx!==null){pts.push([cx,val]);pt(cx,val);cx=null;}i+=2;}for(let k=1;k<pts.length;k++)segs.push(['L',pts[k-1][0],pts[k-1][1],pts[k][0],pts[k][1]]);continue;}if(c==='0'&&v==='CIRCLE'){let cx=0,cy=0,r=0;i+=2;while(i<lines.length-1&&lines[i].trim()!=='0'){const k=lines[i].trim(),val=parseFloat(lines[i+1]);if(k==='10')cx=val;else if(k==='20')cy=val;else if(k==='40')r=val;i+=2;}if(r>0){pt(cx-r,cy-r);pt(cx+r,cy+r);segs.push(['C',cx,cy,r]);}continue;}i+=2;} return{segs,minX,minY,maxX,maxY,isBinary:false}; }
+function drawDxf(cv,text){ const ctx=cv.getContext('2d'),w=cv.width=320,h=cv.height=200; ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h); const{segs,minX,minY,maxX,maxY,isBinary}=parseDxf(text); if(!segs.length||!Number.isFinite(minX)){ctx.fillStyle='#64748b';ctx.font='12px sans-serif';ctx.fillText(isBinary?'Binary DXF':'Không có vector',14,100);return;} const sc=Math.min((w-28)/Math.max(1e-6,maxX-minX),(h-28)/Math.max(1e-6,maxY-minY)); ctx.strokeStyle='#0f172a';ctx.lineWidth=1.1; for(const s of segs){ctx.beginPath();if(s[0]==='L'){ctx.moveTo(14+(s[1]-minX)*sc,h-14-(s[2]-minY)*sc);ctx.lineTo(14+(s[3]-minX)*sc,h-14-(s[4]-minY)*sc);}else if(s[0]==='C'){ctx.arc(14+(s[1]-minX)*sc,h-14-(s[2]-minY)*sc,Math.max(1,s[3]*sc),0,Math.PI*2);}ctx.stroke();} }
+function folderIdFromUrl(u){ const m=String(u||'').match(/\/folders\/([a-zA-Z0-9-_]+)/)||String(u||'').match(/[?&]id=([a-zA-Z0-9-_]+)/); return m?m[1]:''; }
 function closeNest(){ $('nestModal').classList.add('hide'); $('fileZoomPop').classList.add('hide'); }
-async function openNestPreview(encUrl, batchId) {
-  const url = decodeURIComponent(encUrl||''); $('nestModal').classList.remove('hide'); $('nestTitle').textContent = `Xem nhanh · ${batchId}`; $('nestOpenDrive').href = url || '#';
-  const fid = folderIdFromUrl(url); NEST_FILES = NEST_CACHE.get(fid) || []; renderNestGrid();
-  if (!fid) { $('nestStatus').textContent = 'Chưa có link Drive. Bấm Soi file máy.'; return; }
-  $('nestStatus').textContent = 'Đang đọc danh sách file...';
+async function openNestPreview(driveUrl, batchId) {
+  $('nestModal').classList.remove('hide'); $('nestTitle').textContent=`Xem nhanh · ${batchId||'Thư mục'}`; $('nestOpenDrive').href=driveUrl||'#';
+  const fid=folderIdFromUrl(driveUrl); NEST_FILES=NEST_CACHE.get(fid)||[]; renderNestGrid();
+  if(!fid){$('nestStatus').textContent='Chưa có link Drive. Bấm Soi file máy.';return;}
+  $('nestStatus').textContent='Đang lấy danh sách file...';
   try {
-    const res = await fetch(`${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=80`, { cache:'no-store' }); const d = await res.json();
-    if (d?.ok && Array.isArray(d.files) && d.files.length) { NEST_FILES = d.files; NEST_CACHE.set(fid, d.files); $('nestStatus').textContent = `${d.files.length} file từ Drive`; renderNestGrid(); return; }
+    const res=await fetch(`${API_URL}?op=folder_files&folder_id=${encodeURIComponent(fid)}&limit=80`,{cache:'no-store'}); const d=await res.json();
+    if(d?.ok&&Array.isArray(d.files)&&d.files.length){NEST_FILES=d.files;NEST_CACHE.set(fid,d.files);$('nestStatus').textContent=`${d.files.length} file từ Drive`;renderNestGrid();return;}
   } catch(_){}
-  $('nestStatus').textContent = 'Hiển thị khung Drive nhúng (hoặc bấm Soi file máy)';
-  $('nestGrid').innerHTML = `<iframe src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(fid)}#grid" style="grid-column:1/-1;width:100%;height:65dvh;border:1px solid var(--line2);background:#fff"></iframe>`;
+  $('nestStatus').textContent='Hiển thị khung Drive nhúng (hoặc bấm Soi file máy)';
+  $('nestGrid').innerHTML=`<iframe src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(fid)}#grid" style="grid-column:1/-1;width:100%;height:65dvh;border:1px solid var(--line2);background:#fff"></iframe>`;
 }
-function renderNestGrid() {
-  const q = ($('nestFilter').value||'').trim().toLowerCase(), ext = $('nestExt').value, guard = $('nestGuard').checked;
-  const list = NEST_FILES.filter(f=>{ const n = String(f.name||'').toLowerCase(), isDxf = n.endsWith('.dxf'); if (ext==='PNG'&&isDxf) return false; if (ext==='DXF'&&!isDxf) return false; return !q || n.includes(q); });
-  $('nestGrid').innerHTML = list.map((f,i)=>{
-    const isDxf = String(f.name||'').toLowerCase().endsWith('.dxf'), heavy = guard && Number(f.size||0) > Number(CATALOG.config.heavy_guard_mb||40)*1024*1024;
-    let thumb = '<span style="font-size:11px;color:var(--muted)">File nặng</span>';
-    if (f.localDataUrl && !isDxf) thumb = `<img src="${f.localDataUrl}" />`;
-    else if (f.id && !isDxf && !heavy) thumb = `<img src="https://lh3.googleusercontent.com/d/${f.id}=s400" loading="lazy" />`;
-    else if (isDxf) thumb = `<canvas id="dxf_${i}" width="320" height="200"></canvas>`;
-    return `<div class="nest-tile"><div class="nest-thumb">${thumb}</div><div style="font-weight:700;font-size:11.5px">${f.name}</div></div>`;
-  }).join('');
-  list.forEach((f,i)=>{ if(String(f.name||'').toLowerCase().endsWith('.dxf') && f.localText){ const cv=$('dxf_'+i); if(cv) drawDxf(cv,f.localText); } });
-}
-$('nestGrid').addEventListener('mouseover', e => {
-  const tile = e.target.closest('.nest-tile'); if (!tile) return;
-  const img = tile.querySelector('img'); if (!img) return;
-  $('fileZoomTitle').textContent = tile.querySelector('div:nth-child(2)')?.textContent || 'File';
-  $('fileZoomBody').innerHTML = `<img src="${img.currentSrc||img.src}" />`;
-  $('fileZoomPop').classList.remove('hide');
-});
-$('nestGrid').addEventListener('mouseleave', () => $('fileZoomPop').classList.add('hide'));
+function renderNestGrid(){ const q=($('nestFilter').value||'').trim().toLowerCase(),ext=$('nestExt').value,guard=$('nestGuard').checked; const list=NEST_FILES.filter(f=>{const n=String(f.name||'').toLowerCase(),isDxf=n.endsWith('.dxf');if(ext==='PNG'&&isDxf)return false;if(ext==='DXF'&&!isDxf)return false;return!q||n.includes(q);}); $('nestGrid').innerHTML=list.map((f,i)=>{const isDxf=String(f.name||'').toLowerCase().endsWith('.dxf'),heavy=guard&&Number(f.size||0)>Number(CATALOG.config.heavy_guard_mb||40)*1024*1024;let thumb='<span style="font-size:11px;color:var(--muted)">File nặng</span>';if(f.localDataUrl&&!isDxf)thumb=`<img src="${f.localDataUrl}" />`;else if(f.id&&!isDxf&&!heavy)thumb=`<img src="https://lh3.googleusercontent.com/d/${f.id}=s400" loading="lazy" />`;else if(isDxf)thumb=`<canvas id="dxf_${i}" width="320" height="200"></canvas>`;return `<div class="nest-tile"><div class="nest-thumb">${thumb}</div><div style="font-weight:700;font-size:11.5px">${f.name}</div></div>`;});list.forEach((f,i)=>{if(String(f.name||'').toLowerCase().endsWith('.dxf')&&f.localText){const cv=$('dxf_'+i);if(cv)drawDxf(cv,f.localText);}}); }
+$('nestGrid').addEventListener('mouseover',e=>{const t=e.target.closest('.nest-tile');if(!t)return;const img=t.querySelector('img');if(!img)return;$('fileZoomTitle').textContent=t.querySelector('div:nth-child(2)')?.textContent||'File';$('fileZoomBody').innerHTML=`<img src="${img.currentSrc||img.src}" />`;$('fileZoomPop').classList.remove('hide');});
+$('nestGrid').addEventListener('mouseleave',()=>$('fileZoomPop').classList.add('hide'));
 
-// Quick Scan Modal
-let QSCAN_CURRENT = { batchId:'', code:'', station:'QC', action:'PASS_QC' };
-function closeQuickScanModal(){ $('quickScanModal').classList.add('hide'); }
-function openQuickScanModal(batchId, rawCode='') {
-  const b = state.items.find(x=>x.batch_id===batchId) || null;
-  const code = normOrder(rawCode || batchId || '');
-  const dept = b ? getDeptAction(b) : { station:'QC', action:'PASS_QC' };
-  QSCAN_CURRENT = { batchId:batchId||code, code, station:dept.station, action:dept.action };
-  $('qscanTitle').textContent = `Xem nhanh mã · ${batchId||code}`;
-  $('qscanSub').textContent = b ? `${b.customer} · ${b.material||'-'} · ${b.area_num.toFixed(2)} m² · ${b.status}` : 'Mã quét nhanh';
-  $('qscanCodeText').textContent = code || '—';
-  $('qscanQrImg').src = `https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code||batchId)}`;
-  $('quickScanModal').classList.remove('hide');
-}
-$('btnQscanCopy').addEventListener('click', ()=>{ navigator.clipboard?.writeText(QSCAN_CURRENT.code||''); showToast('Đã copy mã', 'ok'); });
-$('btnQscanToPass').addEventListener('click', ()=>{ closeQuickScanModal(); switchView('quetpass'); $('passCode').value = QSCAN_CURRENT.code; });
-$('btnQscanConfirm').addEventListener('click', async ()=>{
-  const sel = $('qscanActionSel').value;
-  const [st, act] = sel === 'AUTO' ? [QSCAN_CURRENT.station, QSCAN_CURRENT.action] : sel.split('|');
-  await sendEv(QSCAN_CURRENT.batchId, st, act); closeQuickScanModal();
-});
-$('btnQscanErr').addEventListener('click', async ()=>{ await sendEv(QSCAN_CURRENT.batchId, 'QC', 'LỖI_QC'); closeQuickScanModal(); });
+let QSCAN_CURRENT={batchId:'',code:'',station:'QC',action:'PASS_QC'};
+function closeQuickScanModal(){$('quickScanModal').classList.add('hide');}
+function openQuickScanModal(batchId,rawCode=''){const b=state.items.find(x=>x.batch_id===batchId)||null,code=normOrder(rawCode||batchId||''),dept=b?getDeptAction(b):{station:'QC',action:'PASS_QC'};QSCAN_CURRENT={batchId:batchId||code,code,station:dept.station,action:dept.action};$('qscanTitle').textContent=`Xem nhanh mã · ${batchId||code}`;$('qscanSub').textContent=b?`${b.customer} · ${b.material||'-'} · ${b.area_num.toFixed(2)} m² · ${b.status}`:'Mã quét nhanh';$('qscanCodeText').textContent=code||'—';$('qscanQrImg').src=`https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code||batchId)}`;$('quickScanModal').classList.remove('hide');}
+$('btnQscanCopy').addEventListener('click',()=>{navigator.clipboard?.writeText(QSCAN_CURRENT.code||'');showToast('Đã copy mã','ok');});
+$('btnQscanToPass').addEventListener('click',()=>{closeQuickScanModal();switchView('quetpass');$('passCode').value=QSCAN_CURRENT.code;});
+$('btnQscanConfirm').addEventListener('click',async()=>{const sel=$('qscanActionSel').value;const[st,act]=sel==='AUTO'?[QSCAN_CURRENT.station,QSCAN_CURRENT.action]:sel.split('|');await sendEv(QSCAN_CURRENT.batchId,'',st,act);closeQuickScanModal();});
+$('btnQscanErr').addEventListener('click',async()=>{await sendEv(QSCAN_CURRENT.batchId,'','QC','LỖI_QC');closeQuickScanModal();});
 
-// Barcode & QR
-function makeBarcode(code) {
-  const clean = String(code||'NTH00001').toUpperCase().replace(/[^A-Z0-9-]/g,'')||'NTH00001';
-  if (typeof JsBarcode==='function') { const svg = document.createElementNS('http://www.w3.org/2000/svg','svg'); JsBarcode(svg, clean, {format:'CODE128',displayValue:false,margin:2,width:1.5,height:40,lineColor:'#000'}); return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)); }
-  return '';
-}
-function openQr(batchId, qty){ $('qrBatchId').value=batchId; $('qrCount').value=Math.max(1,Number(qty||1)); switchView('daylo'); renderQr(); }
-function renderQr() {
-  const b = ($('qrBatchId').value||'').trim(), n = Math.min(100,Math.max(1,Number($('qrCount').value||1))), rw = ($('qrRework').value||'').trim(); if (!b) return;
-  const ngay = new Date().toLocaleDateString('vi-VN'), out = [];
-  for (let i=1;i<=n;i++){
-    const code = `NTH-${b.toUpperCase().replace(/[^A-Z0-9]+/g,'')}-T${String(i).padStart(2,'0')}${rw?'-'+rw.toUpperCase():''}`;
-    const qrUrl = `https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code)}`;
-    out.push(`<div class="card" style="padding:8px"><div class="tem-lo"><div><img class="tem-vach" src="${makeBarcode(code)}" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="${qrUrl}" /><div style="font-size:4.2pt">${ngay}</div></div></div>${sampleImgUrl?`<img src="${sampleImgUrl}" style="width:100%;max-height:130px;object-fit:contain;margin-top:6px" />`:''}<div class="no-print" style="display:flex;gap:4px;margin-top:6px"><button class="ok sm" onclick="submitPass('${code}',false)">PASS</button><button class="err sm" onclick="submitPass('${code}',true)">Lỗi</button><button class="ghost sm" onclick="printSingleLabel('${code}','${ngay}')">In thẻ</button></div></div>`);
-  }
-  $('qrGrid').innerHTML = out.join(''); $('sheetProg').textContent = `0 / ${n}`;
-}
-function printSingleLabel(code, ngay) {
-  const portal = $('printPortal'); portal.classList.remove('hide');
-  portal.innerHTML = `<div class="tem-lo"><div><img class="tem-vach" src="${makeBarcode(code)}" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code)}" /><div style="font-size:4.2pt">${ngay}</div></div></div>`;
-  document.body.classList.add('print-single'); window.print();
-  setTimeout(()=>{ document.body.classList.remove('print-single'); portal.classList.add('hide'); portal.innerHTML=''; }, 350);
-}
+function makeBarcode(code){const clean=String(code||'NTH00001').toUpperCase().replace(/[^A-Z0-9-]/g,'')||'NTH00001';if(typeof JsBarcode==='function'){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(svg,clean,{format:'CODE128',displayValue:false,margin:2,width:1.5,height:40,lineColor:'#000'});return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));}return '';}
+async function makeQrRealDataUrl(text){if(window.QRCode&&typeof window.QRCode.toDataURL==='function'){try{return await window.QRCode.toDataURL(String(text),{width:160,margin:1});}catch(_){}}return `https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(String(text))}`;}
+function openQr(batchId,qty){$('qrBatchId').value=batchId;$('qrCount').value=Math.max(1,Number(qty||1));switchView('daylo');renderQr();syncQr();}
+async function renderQr(){const b=($('qrBatchId').value||'').trim(),n=Math.min(100,Math.max(1,Number($('qrCount').value||1))),rw=($('qrRework').value||'').trim();if(!b)return;const ngay=new Date().toLocaleDateString('vi-VN'),out=[];let done=0;for(let i=1;i<=n;i++){const code=`NTH-${b.toUpperCase().replace(/[^A-Z0-9]+/g,'')}-T${String(i).padStart(2,'0')}${rw?'-'+rw.toUpperCase():''}`;const st=sheetMap[code]?.hanh_dong||'';if(['XONG_CẮT','XONG_IN','PASS_QC'].includes(st))done++;const qrUrl=await makeQrRealDataUrl(code);out.push(`<div class="card" style="padding:8px"><div class="tem-lo ${st==='LỖI_QC'?'err':(done?'done':'')}"><div><img class="tem-vach" src="${makeBarcode(code)}" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="${qrUrl}" /><div style="font-size:4.2pt">${ngay}</div></div></div>${sampleImgUrl?`<img src="${sampleImgUrl}" style="width:100%;max-height:130px;object-fit:contain;margin-top:6px" />`:''}<div class="no-print" style="display:flex;gap:4px;margin-top:6px"><button class="ok sm" onclick="submitPass('${code}',false)">PASS</button><button class="err sm" onclick="submitPass('${code}',true)">Lỗi</button><button class="ghost sm" onclick="printSingleLabel('${code}','${ngay}','${qrUrl}')">In thẻ</button></div></div>`);}$('qrGrid').innerHTML=out.join('');$('sheetProg').textContent=`${done} / ${n}`;}
+async function syncQr(){const b=($('qrBatchId').value||'').trim().toUpperCase();if(!b)return;try{const r=await fetch(`${API_URL}?op=trang_thai_tam&ma_lo=${encodeURIComponent(b)}`,{cache:'no-store'});const d=await r.json();if(d?.ok&&d.tam){sheetMap={...sheetMap,...d.tam};renderQr();}}catch(_){}}
+function printSingleLabel(code,ngay,qrUrl){const p=$('printPortal');p.classList.remove('hide');p.innerHTML=`<div class="tem-lo"><div><img class="tem-vach" src="${makeBarcode(code)}" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="${qrUrl}" /><div style="font-size:4.2pt">${ngay}</div></div></div>`;document.body.classList.add('print-single');window.print();setTimeout(()=>{document.body.classList.remove('print-single');p.classList.add('hide');p.innerHTML='';},350);}
 
-// Camera QR + Scan Image
-async function startCam() {
-  stopCam();
-  if ('BarcodeDetector' in window) { try { camDetector = new window.BarcodeDetector({formats:['qr_code','code_128']}); } catch(_){ camDetector=null; } }
-  try {
-    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('camFacingSel')?.value||'environment'}},audio:false});
-    $('passVideo').srcObject = camStream; await $('passVideo').play(); $('btnCamStart').disabled=true; $('btnCamStop').disabled=false;
-    const track = camStream.getVideoTracks()[0]; const caps = track?.getCapabilities ? track.getCapabilities() : {};
-    $('btnCamTorch').disabled = !caps.torch;
-    const tick = async () => {
-      if (!camStream) return; const vid = $('passVideo');
-      if (vid.readyState >= 2 && !PENDING_SCAN && !camBusy) {
-        camBusy = true;
-        let code = '';
-        if (camDetector) { const res = await camDetector.detect(vid).catch(()=>[]); if (res[0]) code = res[0].rawValue||''; }
-        if (!code && window.jsQR) { camCanvas.width=640; camCanvas.height=480; camCtx.drawImage(vid,0,0,640,480); const img=camCtx.getImageData(0,0,640,480); const qr=window.jsQR(img.data,640,480); if (qr?.data) code=qr.data; }
-        if (code) { PENDING_SCAN = normOrder(code); $('passCode').value = PENDING_SCAN; $('scCode').textContent = PENDING_SCAN; $('scanConfirmBox').classList.remove('hide'); }
-        camBusy = false;
-      }
-      camRaf = requestAnimationFrame(tick);
-    };
-    camRaf = requestAnimationFrame(tick);
-  } catch(e) { $('passBanner').className='pill err'; $('passBanner').textContent='Lỗi cam: '+(e.message||'HTTPS'); }
-}
-function stopCam(){ if(camRaf)cancelAnimationFrame(camRaf); if(camStream)camStream.getTracks().forEach(t=>t.stop()); camStream=null; $('btnCamStart').disabled=false; $('btnCamStop').disabled=true; $('btnCamTorch').disabled=true; }
-$('btnCamTorch').addEventListener('click', async ()=>{
-  if (!camStream) return; const track = camStream.getVideoTracks()[0]; if (!track?.applyConstraints) return;
-  camTorchOn = !camTorchOn; await track.applyConstraints({advanced:[{torch:camTorchOn}]}).catch(()=>{camTorchOn=false;});
-  $('btnCamTorch').textContent = camTorchOn ? '🔦 Đèn: Bật' : '🔦 Đèn: Tắt';
-});
-$('passImgFile').addEventListener('change', async e=>{
-  const f = e.target.files?.[0]; if(!f) return; const url = URL.createObjectURL(f);
-  const im = await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url;});
-  if (im && window.jsQR) { camCanvas.width=Math.min(1024,im.width); camCanvas.height=Math.round(camCanvas.width*(im.height/im.width)); camCtx.drawImage(im,0,0,camCanvas.width,camCanvas.height); const img=camCtx.getImageData(0,0,camCanvas.width,camCanvas.height); const qr=window.jsQR(img.data,img.width,img.height); if(qr?.data){PENDING_SCAN=normOrder(qr.data);$('passCode').value=PENDING_SCAN;$('scCode').textContent=PENDING_SCAN;$('scanConfirmBox').classList.remove('hide');} }
-  URL.revokeObjectURL(url); e.target.value='';
-});
-$('btnScConfirm').addEventListener('click', async () => { const c = PENDING_SCAN; PENDING_SCAN = null; $('scanConfirmBox').classList.add('hide'); if (c) await submitPass(c, false); });
-$('btnScErr').addEventListener('click', async () => { const c = PENDING_SCAN; PENDING_SCAN = null; $('scanConfirmBox').classList.add('hide'); if (c) await submitPass(c, true); });
-$('btnScCancel').addEventListener('click', () => { PENDING_SCAN = null; $('scanConfirmBox').classList.add('hide'); });
+async function startCam(){stopCam();if('BarcodeDetector'in window){try{camDetector=new window.BarcodeDetector({formats:['qr_code','code_128']});}catch(_){camDetector=null;}}try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:$('camFacingSel')?.value||'environment'}},audio:false});$('passVideo').srcObject=camStream;await $('passVideo').play();$('btnCamStart').disabled=true;$('btnCamStop').disabled=false;const tr=camStream.getVideoTracks()[0];const caps=tr?.getCapabilities?tr.getCapabilities():{};$('btnCamTorch').disabled=!caps.torch;const tick=async()=>{if(!camStream)return;const vid=$('passVideo');if(vid.readyState>=2&&!PENDING_SCAN&&!camBusy){camBusy=true;let code='';if(camDetector){const res=await camDetector.detect(vid).catch(()=>[]);if(res[0])code=res[0].rawValue||'';}if(!code&&window.jsQR){camCanvas.width=640;camCanvas.height=480;camCtx.drawImage(vid,0,0,640,480);const img=camCtx.getImageData(0,0,640,480);const qr=window.jsQR(img.data,640,480);if(qr?.data)code=qr.data;}if(code){PENDING_SCAN=normOrder(code);$('passCode').value=PENDING_SCAN;$('scCode').textContent=PENDING_SCAN;$('scanConfirmBox').classList.remove('hide');}camBusy=false;}camRaf=requestAnimationFrame(tick);};camRaf=requestAnimationFrame(tick);}catch(e){$('passBanner').className='pill err';$('passBanner').textContent='Lỗi cam: '+(e.message||'HTTPS');}}
+function stopCam(){if(camRaf)cancelAnimationFrame(camRaf);if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('btnCamStart').disabled=false;$('btnCamStop').disabled=true;$('btnCamTorch').disabled=true;}
+$('btnCamTorch').addEventListener('click',async()=>{if(!camStream)return;const tr=camStream.getVideoTracks()[0];if(!tr?.applyConstraints)return;camTorchOn=!camTorchOn;await tr.applyConstraints({advanced:[{torch:camTorchOn}]}).catch(()=>{camTorchOn=false;});$('btnCamTorch').textContent=camTorchOn?'🔦 Đèn: Bật':'🔦 Đèn: Tắt';});
+$('passImgFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;const u=URL.createObjectURL(f);const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});if(im&&window.jsQR){camCanvas.width=Math.min(1024,im.width);camCanvas.height=Math.round(camCanvas.width*(im.height/im.width));camCtx.drawImage(im,0,0,camCanvas.width,camCanvas.height);const img=camCtx.getImageData(0,0,camCanvas.width,camCanvas.height);const qr=window.jsQR(img.data,img.width,img.height);if(qr?.data){PENDING_SCAN=normOrder(qr.data);$('passCode').value=PENDING_SCAN;$('scCode').textContent=PENDING_SCAN;$('scanConfirmBox').classList.remove('hide');}}URL.revokeObjectURL(u);e.target.value='';});
+$('btnScConfirm').addEventListener('click',async()=>{const c=PENDING_SCAN;PENDING_SCAN=null;$('scanConfirmBox').classList.add('hide');if(c)await submitPass(c,false);});
+$('btnScErr').addEventListener('click',async()=>{const c=PENDING_SCAN;PENDING_SCAN=null;$('scanConfirmBox').classList.add('hide');if(c)await submitPass(c,true);});
+$('btnScCancel').addEventListener('click',()=>{PENDING_SCAN=null;$('scanConfirmBox').classList.add('hide');});
 
-async function submitPass(raw, forceErr=false) {
-  const code = normOrder(raw); if (!code) return;
-  const now = Date.now(), dup = Number(CATALOG.config.duplicate_scan_ms||8000);
-  if (!forceErr && LAST_SCAN.has(code) && now - LAST_SCAN.get(code) < dup) { $('passBanner').className='pill warn'; $('passBanner').textContent=`Trùng: ${code}`; return; }
-  LAST_SCAN.set(code, now);
-  const batch = state.items.find(x=>x.batch_id.toUpperCase()===code) || null, batchId = batch ? batch.batch_id : code, sel = $('passStage').value;
-  let st='QC', act='PASS_QC';
-  if (forceErr) { st='QC'; act='LỖI_QC'; } else if (sel!=='AUTO') { [st,act]=sel.split('|'); } else if (batch) { const d=getDeptAction(batch); st=d.station; act=d.action; }
-  const r = await apiPost({ op:'ghi_quet', request_id:`P_${now}_${code}`, target_type:batch?'LÔ':'TẤM', target_id:code, batch_id:batchId, order_norm:code, station:st, action:act });
-  if (r.ok) {
-    $('passBanner').className=forceErr?'pill err':'pill ok'; $('passBanner').textContent=`${act} · ${batchId}`;
-    const tr = document.createElement('tr'); tr.innerHTML = `<td>${new Date().toLocaleTimeString('vi-VN')}</td><td><b>${code}</b></td><td>${batchId}</td><td>${st}</td><td>${act}</td><td>${AUTH?.staff||'WEB'}</td>`;
-    $('passTbody').prepend(tr); pushHist(batchId, act, forceErr?'err':'ok'); $('passCode').value=''; setTimeout(()=>loadBoard(true), 800);
-  }
-}
+async function submitPass(raw,forceErr=false){const code=normOrder(raw);if(!code)return;const now=Date.now(),dup=Number(CATALOG.config.duplicate_scan_ms||8000);if(!forceErr&&LAST_SCAN.has(code)&&now-LAST_SCAN.get(code)<dup){$('passBanner').className='pill warn';$('passBanner').textContent=`Trùng: ${code}`;return;}LAST_SCAN.set(code,now);const batch=state.items.find(x=>x.batch_id.toUpperCase()===code)||null,batchId=batch?batch.batch_id:code,sel=$('passStage').value;let st='QC',act='PASS_QC';if(forceErr){st='QC';act='LỖI_QC';}else if(sel!=='AUTO'){[st,act]=sel.split('|');}else if(batch){const d=getDeptAction(batch);st=d.station;act=d.action;}const r=await postJson({op:'ghi_quet',request_id:`P_${now}_${code}`,target_type:batch?'LÔ':'TẤM',target_id:code,batch_id:batchId,order_norm:code,station:st,action:act});if(r.ok){$('passBanner').className=forceErr?'pill err':'pill ok';$('passBanner').textContent=`${act} · ${batchId}`;const tr=document.createElement('tr');tr.innerHTML=`<td>${new Date().toLocaleTimeString('vi-VN')}</td><td><b>${code}</b></td><td>${batchId}</td><td>${st}</td><td>${act}</td><td>${actor()}</td>`;$('passTbody').prepend(tr);pushHist(batchId,act,forceErr?'err':'ok');$('passCode').value='';setTimeout(()=>loadBoard(true),800);}}
 
-function addDesignRow(p={}) {
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input class="m-mat" value="${p.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${p.w||910}" style="width:70px" /></td><td><input class="m-h" type="number" value="${p.h||730}" style="width:70px" /></td><td><input class="m-q" type="number" value="${p.q||1}" style="width:58px" /></td><td><input class="m-area" type="number" step="0.0001" value="${p.area||'0.6643'}" style="width:82px" /></td><td><select class="m-st">${CATALOG.cutters.map(s=>`<option>${s}</option>`).join('')}</select></td><td><input class="m-hand" type="checkbox" /></td><td><input class="m-err" type="checkbox" /></td><td><input class="m-note" value="In xong mới cắt; Cắt sạch" /></td><td><button type="button" class="err sm" onclick="this.closest('tr').remove()">X</button></td>`;
-  const recalc = ()=>{ tr.querySelector('.m-area').value = ((Number(tr.querySelector('.m-w').value||0)*Number(tr.querySelector('.m-h').value||0)*Number(tr.querySelector('.m-q').value||1))/1e6).toFixed(4); };
-  tr.querySelector('.m-w').addEventListener('input',recalc); tr.querySelector('.m-h').addEventListener('input',recalc); tr.querySelector('.m-q').addEventListener('input',recalc);
-  $('designRows').appendChild(tr);
+function addDesignRow(p={}){const tr=document.createElement('tr');tr.innerHTML=`<td><input class="m-mat" value="${p.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${p.w||910}" style="width:70px" /></td><td><input class="m-h" type="number" value="${p.h||730}" style="width:70px" /></td><td><input class="m-q" type="number" value="${p.q||1}" style="width:58px" /></td><td><input class="m-area" type="number" step="0.0001" value="${p.area||'0.6643'}" style="width:82px" /></td><td><select class="m-st">${getCutters().map(s=>`<option>${s}</option>`).join('')}</select></td><td><input class="m-hand" type="checkbox" /></td><td><input class="m-err" type="checkbox" /></td><td><input class="m-note" value="In xong mới cắt; Cắt sạch" /></td><td><button type="button" class="err sm" onclick="this.closest('tr').remove()">X</button></td>`;const recalc=()=>{tr.querySelector('.m-area').value=((Number(tr.querySelector('.m-w').value||0)*Number(tr.querySelector('.m-h').value||0)*Number(tr.querySelector('.m-q').value||1))/1e6).toFixed(4);};tr.querySelector('.m-w').addEventListener('input',recalc);tr.querySelector('.m-h').addEventListener('input',recalc);tr.querySelector('.m-q').addEventListener('input',recalc);$('designRows').appendChild(tr);}
+
+function renderActiveViewsFast(){const v=document.querySelector('.nav-btn.active')?.dataset.view||'viectoi';if(v==='viectoi')renderViecToiBoard();else if(v==='controltower')renderControlTower();else if(v==='tomay')renderTomayBoard();else if(v==='dieuphoi')renderGateTable();else if(v==='qc')renderQcBoard();else if(v==='dieudo')renderBoard();}
+function switchView(v){document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v!=='quetpass')stopCam();['viectoi','controltower','tomay','dieuphoi','qc','daylo','quetpass','dieudo','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));renderActiveViewsFast();if(v==='nhatky')fetch(`${API_URL}?op=nhat_ky&limit=80`,{cache:'no-store'}).then(r=>r.json()).then(d=>{EVENTS_CACHE=d.nhat_ky||[];renderEventsTable();}).catch(()=>showToast('Không tải được nhật ký','err'));}
+
+async function loadBoard(force=false){
+  try{const c=JSON.parse(localStorage.getItem(LS.board)||'null');if(c?.items?.length&&!force){state.items=enrich(c.items);syncFileProgFromServer(state.items);renderActiveViewsFast();$('syncStatus').textContent='Cache';}}catch(_){}
+  if(LOAD_INFLIGHT&&!force)return LOAD_INFLIGHT;
+  LOAD_INFLIGHT=(async()=>{try{const r=await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA`,{cache:'no-store'});const d=await r.json();if(d?.ok){state.items=enrich(d.items||[]);syncFileProgFromServer(state.items);localStorage.setItem(LS.board,JSON.stringify({ts:Date.now(),items:state.items}));$('syncStatus').textContent=new Date().toLocaleTimeString('vi-VN');renderActiveViewsFast();}}catch(_){$('syncStatus').textContent='Offline/Cache';}finally{LOAD_INFLIGHT=null;}})();
+  return LOAD_INFLIGHT;
+}
+async function syncCatalogFromBackend(){
+  try{const r=await fetch(`${API_URL}?op=danh_muc`,{cache:'no-store'});const d=await r.json();if(d?.ok){const ws=(d.nhan_su||[]).map(x=>String(x.ten||'').trim()).filter(Boolean);const mt=(d.may_tram||[]).filter(x=>String(x.trang_thai||'HOAT_DONG').toUpperCase()!=='NGUNG');const printers=mt.filter(x=>String(x.loai||'').toUpperCase()==='IN').map(x=>String(x.ma_tram).toUpperCase());const cutters=mt.filter(x=>String(x.loai||'').toUpperCase()!=='IN'&&String(x.ma_tram).toUpperCase()!=='QC').map(x=>String(x.ma_tram).toUpperCase());const stations=mt.map(x=>String(x.ma_tram).toUpperCase());CATALOG={staffMeta:d.nhan_su||[],workers:ws.length?ws:FALLBACK_CATALOG.workers,printers:printers.length?printers:FALLBACK_CATALOG.printers,cutters:cutters.length?cutters:FALLBACK_CATALOG.cutters,stations:stations.length?stations:FALLBACK_CATALOG.stations,notes:FALLBACK_CATALOG.notes,stages:FALLBACK_CATALOG.stages,config:Object.assign({},FALLBACK_CATALOG.config,d.cau_hinh||{})};applyCatalogToUI();}}catch(_){applyCatalogToUI();}
+}
+function applyCatalogToUI(){
+  const st=getAllStations().filter(s=>s!=='QC');
+  if($('machineSel'))$('machineSel').innerHTML=st.map(s=>`<option value="${s}">${s}</option>`).join('');
+  if($('ddStationSel'))$('ddStationSel').innerHTML='<option value="TAT_CA">Mọi máy In/Cắt</option>'+st.map(s=>`<option value="${s}">${s}</option>`).join('');
+  if($('stationChips')){$('stationChips').innerHTML=['TAT_CA',...st].map(x=>`<button class="ghost sm ${state.station===x?'active':''}" data-st="${x}">${x==='TAT_CA'?'Tất cả':x}</button>`).join('');$('stationChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{$('stationChips').querySelectorAll('button').forEach(y=>y.classList.remove('active'));b.classList.add('active');state.station=b.dataset.st;state.page=1;renderBoard();}));}
+  syncQuickDispatchControls(getWorkers());
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
-document.querySelectorAll('.kpi').forEach(k=>k.addEventListener('click',()=>{ document.querySelectorAll('.kpi').forEach(x=>x.classList.remove('active')); k.classList.add('active'); state.stage=k.dataset.stage; state.page=1; renderBoard(); }));
-document.querySelectorAll('[data-tl-scope="gate"] .tl-chip').forEach(c=>c.addEventListener('click',()=>{ document.querySelectorAll('[data-tl-scope="gate"] .tl-chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.tlGate=c.dataset.tl; renderGateTable(); }));
-$('btnRefresh').addEventListener('click',()=>loadBoard(true)); $('btnVtRefresh').addEventListener('click',()=>loadBoard(true)); $('btnRefreshGate').addEventListener('click',()=>loadBoard(true)); $('btnTomayRefresh').addEventListener('click',()=>loadBoard(true)); $('btnQcRefresh').addEventListener('click',()=>loadBoard(true));
-$('btnUndo').addEventListener('click',undoLast); $('btnRetry').addEventListener('click',retryOutbox); $('btnAutoAssignAll').addEventListener('click',autoBalanceAll);
-$('btnTopLogin').addEventListener('click',()=>$('btnAuth')?.click());
-$('btnClearHist').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem(LS.hist);renderHist();}); $('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('hide'));
+document.querySelectorAll('.kpi').forEach(k=>k.addEventListener('click',()=>{document.querySelectorAll('.kpi').forEach(x=>x.classList.remove('active'));k.classList.add('active');state.stage=k.dataset.stage;state.page=1;renderBoard();}));
+document.querySelectorAll('[data-tl-scope="gate"] .tl-chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('[data-tl-scope="gate"] .tl-chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');TL_STATE.gate=c.dataset.tl;renderGateTable();}));
+document.querySelectorAll('[data-tl-scope="tomay"] .tl-chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('[data-tl-scope="tomay"] .tl-chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');TL_STATE.tomay=c.dataset.tl;renderTomayBoard();}));
+document.querySelectorAll('[data-tl-scope="dieudo"] .tl-chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('[data-tl-scope="dieudo"] .tl-chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');TL_STATE.dieudo=c.dataset.tl;renderBoard();}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-mode]').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.mode=b.dataset.mode;renderBoard();}));
+document.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>{$('orderInput').value=b.dataset.sample;doLookup();}));
+$('btnLookup').addEventListener('click',doLookup);
+$('orderInput').addEventListener('keydown',e=>{if(e.key==='Enter')doLookup();});
+$('btnQueue').addEventListener('click',()=>loadBoard(true)); $('btnRefresh').addEventListener('click',()=>loadBoard(true)); $('btnVtRefresh').addEventListener('click',()=>loadBoard(true)); $('btnRefreshGate').addEventListener('click',()=>loadBoard(true)); $('btnTomayRefresh').addEventListener('click',()=>loadBoard(true)); $('btnQcRefresh').addEventListener('click',()=>loadBoard(true));
+$('btnUndo').addEventListener('click',undoLast); $('btnRetry').addEventListener('click',retryOutbox); $('btnAutoAssignAll').addEventListener('click',autoBalanceAll); $('btnTopLogin').addEventListener('click',()=>$('btnAuth')?.click());
+$('btnToggleAssign').addEventListener('click',()=>$('assignDrawer').classList.toggle('hide'));
+$('btnGroupTree').addEventListener('click',()=>{state.groupTree=!state.groupTree;$('btnGroupTree').textContent=state.groupTree?'Cây lô: Bật':'Cây lô: Tắt';renderBoard();});
+$('btnAddWorker').addEventListener('click',()=>{const n=($('newWorkerInp').value||'').trim();if(!n)return;let e=[];try{e=JSON.parse(localStorage.getItem('nth_w_v5')||'[]');}catch(_){}if(!e.includes(n)){e.push(n);localStorage.setItem('nth_w_v5',JSON.stringify(e));}$('newWorkerInp').value='';syncQuickDispatchControls(getWorkers());});
+$('btnClearWorker').addEventListener('click',()=>{state.worker='TAT_CA';$('workerFilterLabel').textContent='Người: Tất cả';renderBoard();});
+$('btnClearHist').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem(LS.hist);renderHist();});
+$('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('hide'));
 $('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault(); const staff=$('lStaff').value, password=$('lPass').value, stage=$('lStage').value;
-  $('lErr').classList.add('hide');
-  const r = await apiPost({ op:'dang_nhap', staff, password, stage });
+  e.preventDefault(); const staff=$('lStaff').value, password=$('lPass').value, stage=$('lStage').value; $('lErr').classList.add('hide');
+  const r = await postJson({ op:'dang_nhap', staff, password, stage });
   if (!r.ok || !r.data?.session_token) {
-    const code = String(r.data?.loi || r.error || '').toUpperCase();
-    $('lErr').textContent = code === 'KHONG_HO_TRO_TAC_VU'
-      ? 'Backend chưa cập nhật nhánh dang_nhap (v51-PRO). Hãy deploy lại Code.gs trước.'
-      : (r.data?.loi || 'Sai mật khẩu hoặc không kết nối được máy chủ');
+    const code = String(r.data?.loi||r.error||'').toUpperCase();
+    $('lErr').textContent = code==='KHONG_HO_TRO_TAC_VU' ? 'Backend chưa cập nhật nhánh dang_nhap (v51-PRO). Hãy deploy lại Code.gs trước.' : (r.data?.loi||'Sai thông tin đăng nhập hoặc không kết nối được máy chủ');
     $('lErr').classList.remove('hide'); return;
   }
-  AUTH = { session_token:r.data.session_token, staff:r.data.staff, stage:r.data.stage, role:r.data.role, can_approve_gate:Boolean(r.data.can_approve_gate) };
-  localStorage.setItem(LS.auth, JSON.stringify(AUTH)); $('loginModal').classList.add('hide'); updateAuthUI(); updateGateBadge(); renderActive(); showToast(`Xin chào ${AUTH.staff}`, 'ok');
+  AUTH = { session_token:r.data.session_token, staff:r.data.staff, stage:r.data.stage, role:r.data.role, can_approve_gate:Boolean(r.data.can_approve_gate), at:Date.now() };
+  localStorage.setItem(LS.auth, JSON.stringify(AUTH)); $('loginModal').classList.add('hide'); updateAuthUI(); updateGateBadge(); renderActiveViewsFast(); showToast(`Xin chào ${AUTH.staff}`,'ok');
 });
-$('btnAddRow').addEventListener('click',()=>addDesignRow()); $('btnGenQr').addEventListener('click',renderQr);
-$('qrSampleImg').addEventListener('change',e=>{ const f=e.target.files?.[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{sampleImgUrl=r.result;renderQr();}; r.readAsDataURL(f); });
+$('btnAddRow').addEventListener('click',()=>addDesignRow()); $('btnGenQr').addEventListener('click',renderQr); $('btnSyncQr').addEventListener('click',syncQr);
+$('qrSampleImg').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{sampleImgUrl=r.result;renderQr();};r.readAsDataURL(f);});
 $('btnCamStart').addEventListener('click',startCam); $('btnCamStop').addEventListener('click',stopCam);
 $('btnPassOk').addEventListener('click',()=>submitPass($('passCode').value,false)); $('btnPassErr').addEventListener('click',()=>submitPass($('passCode').value,true));
 $('passCode').addEventListener('keydown',e=>{if(e.key==='Enter')submitPass($('passCode').value,false);});
 $('btnPushBatch').addEventListener('click',async()=>{
-  const rows = Array.from($('designRows').querySelectorAll('tr')).map(tr=>({ material:tr.querySelector('.m-mat').value.trim(), qty_sheets:Number(tr.querySelector('.m-q').value||1), area_m2:Number(tr.querySelector('.m-area').value||0), cut_station:tr.querySelector('.m-st').value, need_print:!tr.querySelector('.m-hand').checked, hand_cut:tr.querySelector('.m-hand').checked, is_rework:tr.querySelector('.m-err').checked, note:tr.querySelector('.m-note').value.trim() })).filter(r=>r.material);
-  const orders = $('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean), tag = $('dTag').value.trim()||($('dCustomer').value.trim()||'GEN')+'-LO';
-  const r = await apiPost({ op:'tao_lo', request_id:`LO_${Date.now()}`, customer:$('dCustomer').value.trim()||'GEN', source_tab:$('dTab').value.trim()||'DATA TỔNG', design_tag:tag, drive_folder_url:$('dDrive').value.trim(), batches:rows, orders });
-  if (r.ok) { pushHist(tag,`Đẩy ${rows.length} lô`,'ok'); $('qrBatchId').value=tag.replace(/\s+/g,'-').toUpperCase(); $('qrCount').value=rows.reduce((s,x)=>s+Math.max(1,x.qty_sheets),0); renderQr(); loadBoard(true); }
+  const rows=Array.from($('designRows').querySelectorAll('tr')).map(tr=>({material:tr.querySelector('.m-mat').value.trim(),qty_sheets:Number(tr.querySelector('.m-q').value||1),area_m2:Number(tr.querySelector('.m-area').value||0),cut_station:tr.querySelector('.m-st').value,need_print:!tr.querySelector('.m-hand').checked,hand_cut:tr.querySelector('.m-hand').checked,is_rework:tr.querySelector('.m-err').checked,note:tr.querySelector('.m-note').value.trim()})).filter(r=>r.material);
+  const orders=$('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean), tag=$('dTag').value.trim()||($('dCustomer').value.trim()||'GEN')+'-LO';
+  const r=await postJson({op:'tao_lo',request_id:`LO_${Date.now()}`,customer:$('dCustomer').value.trim()||'GEN',source_tab:$('dTab').value.trim()||'DATA TỔNG',design_tag:tag,drive_folder_url:$('dDrive').value.trim(),batches:rows,orders});
+  if(r.ok){pushHist(tag,`Đẩy ${rows.length} lô`,'ok');$('qrBatchId').value=tag.replace(/\s+/g,'-').toUpperCase();$('qrCount').value=rows.reduce((s,x)=>s+Math.max(1,x.qty_sheets),0);switchView('daylo');renderQr();loadBoard(true);}
 });
-$('nestLocalFiles').addEventListener('change',async e=>{ const fs=Array.from(e.target.files||[]); if(!fs.length)return; const add=await Promise.all(fs.map(async f=>{ if(f.name.toLowerCase().endsWith('.dxf')) return {name:f.name,size:f.size,localText:await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}; return {name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}; })); NEST_FILES=[...add,...NEST_FILES]; renderNestGrid(); });
-['vtMachineSel','vtSearch','tomayGroupFilter','tomayScopeFilter','tomaySearch','gateScopeFilter','gateSearch','qcScopeSel','qcSearch','orderInput','quickSearch','sortSel'].forEach(id=>$(id)?.addEventListener('input',renderActive));
-$('btnLoadEvents').addEventListener('click',loadEvents);
+$('nestLocalFiles').addEventListener('change',async e=>{const fs=Array.from(e.target.files||[]);if(!fs.length)return;const add=await Promise.all(fs.map(async f=>f.name.toLowerCase().endsWith('.dxf')?{name:f.name,size:f.size,localText:await(f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}:{name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}));NEST_FILES=[...add,...NEST_FILES];renderNestGrid();});
+['vtMachineSel','vtSearch','tomayGroupFilter','tomayScopeFilter','tomaySearch','tomayDate','gateScopeFilter','gateSearch','gateDate','qcScopeSel','qcSearch','quickSearch','sortSel','ddFromDate','ddToDate','ddStationSel'].forEach(id=>$(id)?.addEventListener('input',renderActiveViewsFast));
+$('btnDdClearDate').addEventListener('click',()=>{$('ddFromDate').value='';$('ddToDate').value='';$('ddStationSel').value='TAT_CA';TL_STATE.dieudo='ALL';renderBoard();});
+$('btnGateClearTl').addEventListener('click',()=>{$('gateSearch').value='';$('gateDate').value='';TL_STATE.gate='ALL';renderGateTable();});
+$('btnTomayClearTl').addEventListener('click',()=>{$('tomaySearch').value='';$('tomayDate').value='';TL_STATE.tomay='ALL';renderTomayBoard();});
+$('chkAging').addEventListener('change',e=>{state.aging=e.target.checked;renderBoard();});
+$('btnLoadEvents').addEventListener('click',()=>switchView('nhatky'));
+['evDateFilter','evActionFilter','evSearch'].forEach(id=>$(id)?.addEventListener('input',renderEventsTable));
 
-updateAuthUI(); updateGateBadge(); updateOutboxBtn(); renderHist(); addDesignRow();
-loadBoard(false); syncCatalog();
-liveTimer = setInterval(()=>{ if(!document.hidden) loadBoard(true); }, 30000);
+updateAuthUI(); updateGateBadge(); updateOutboxBtn(); renderHist(); applyCatalogToUI(); addDesignRow();
+loadBoard(false); setTimeout(syncCatalogFromBackend, 120);
+liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel')?.value!=='0') loadBoard(true); }, 30000);
 </script>
 </body>
 </html>
