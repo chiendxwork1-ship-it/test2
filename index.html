@@ -100,32 +100,33 @@
     .chk-done { display:inline-flex; align-items:center; gap:4px; padding:4px 7px; border:1px solid var(--line); border-radius:7px; font-size:12px; background:#f8fafc; cursor:pointer; }
     .empty-hero { min-height:130px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); text-align:center; gap:6px; }
 
-    /* TEM LÔ 100mm x 18mm GỌN + 2 Ô KÝ TÊN IN - CẮT */
-    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(385px,1fr)); gap:10px; }
+    /* TEM LÔ 100mm x 18mm: MÃ VẠCH | Ô KÝ IN | Ô KÝ CẮT | QR (KÈM NGÀY/LÔ/TẤM) */
+    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(390px,1fr)); gap:10px; }
     .tem-wrap { border:1px solid var(--line); border-radius:8px; padding:7px; background:#fff; }
     .tem-lo {
       position:relative; width:100mm; max-width:100%; height:18mm; margin:0 auto;
-      background:#fff; padding:1mm 1.5mm; border:0.25mm solid #94a3b8; border-radius:3px;
-      display:grid; grid-template-columns:minmax(0,1fr) auto 14.8mm 14.8mm; align-items:center; gap:1.2mm; overflow:hidden;
+      background:#fff; padding:1mm 1.4mm; border:0.25mm solid #94a3b8; border-radius:3px;
+      display:grid; grid-template-columns:minmax(0,1fr) 12.5mm 12.5mm 16.5mm; align-items:stretch; gap:1.2mm; overflow:hidden;
     }
     .tem-lo.done { border-color:#16a34a; background:#f0fdf4; }
     .tem-lo.err { border-color:#dc2626; background:#fef2f2; }
-    .tem-trai { display:flex; flex-direction:column; justify-content:center; height:100%; min-width:0; overflow:hidden; }
-    .tem-vach { width:100%; max-width:44mm; height:9.2mm; display:block; }
-    .tem-ma-row { display:flex; align-items:center; gap:3px; margin-top:0.3mm; }
-    .tem-logo { width:3.2mm; height:3.2mm; object-fit:contain; flex-shrink:0; }
-    .tem-ma { font-family:"Consolas","Liberation Mono",monospace; font-size:6.8pt; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#0f172a; }
-    .tem-ngay { writing-mode:vertical-rl; transform:rotate(180deg); font-family:"Consolas",monospace; font-size:5.3pt; font-weight:700; color:#0f172a; line-height:1; }
-    .tem-ky {
-      width:14.8mm; height:15.2mm; display:grid; grid-template-rows:1fr 1fr; gap:0.8mm; flex-shrink:0;
-    }
+    .tem-trai { display:flex; flex-direction:column; justify-content:space-between; height:100%; min-width:0; overflow:hidden; }
+    .tem-vach { width:100%; height:9.2mm; display:block; }
+    .tem-meta-row { display:flex; align-items:center; justify-content:space-between; gap:3px; min-width:0; }
+    .tem-ma-row { display:flex; align-items:center; gap:2.5px; min-width:0; flex:1; }
+    .tem-logo { width:3mm; height:3mm; object-fit:contain; flex-shrink:0; }
+    .tem-ma { font-family:"Consolas","Liberation Mono",monospace; font-size:6.2pt; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#0f172a; }
+    .tem-tam { font-family:"Consolas","Liberation Mono",monospace; font-size:5.6pt; font-weight:800; padding:0.2mm 1mm; border-radius:2px; background:#e2e8f0; color:#0f172a; flex-shrink:0; }
     .tem-ky-box {
-      border:0.25mm solid #0f172a; border-radius:2px; padding:0.4mm 0.8mm;
-      display:flex; flex-direction:column; justify-content:space-between; font-size:4.6pt; font-weight:800; color:#0f172a; line-height:1;
+      border:0.25mm solid #0f172a; border-radius:2px; padding:0.5mm 0.7mm;
+      display:flex; flex-direction:column; justify-content:space-between;
+      font-size:5pt; font-weight:800; color:#0f172a; line-height:1; background:#fff;
     }
-    .tem-ky-box span { opacity:.85; }
-    .tem-qr { width:14.8mm; height:14.8mm; object-fit:contain; display:block; flex-shrink:0; }
-    .tem-ver { position:absolute; left:1.6mm; bottom:0.15mm; font-size:4pt; color:#64748b; pointer-events:none; }
+    .tem-ky-box small { font-size:4pt; font-weight:600; color:#64748b; }
+    .tem-qr-col { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.2mm; min-width:0; }
+    .tem-qr { width:13.2mm; height:13.2mm; object-fit:contain; display:block; }
+    .tem-qr-meta { font-family:"Consolas",monospace; font-size:4.2pt; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; line-height:1.05; }
+    .tem-ver { position:absolute; left:1.4mm; bottom:0.1mm; font-size:3.8pt; color:#64748b; pointer-events:none; }
     .tem-tools { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-top:6px; }
     .qr-state { font-size:11px; color:var(--muted); }
     .print-only-card { display:none; }
@@ -927,14 +928,14 @@ function makeBarcodeSvgDataUrl(text) {
   let seed = 0;
   for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 100000;
   let x = 2, rects = '';
-  for (let i = 0; i < 42 && x < 166; i++) {
+  for (let i = 0; i < 48 && x < 196; i++) {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
     const w = (seed % 2) + 1;
     const gap = ((seed >>> 8) % 2) + 1;
     if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="48" fill="#0f172a"/>`;
     x += w + gap;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 48" preserveAspectRatio="none">${rects}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" preserveAspectRatio="none">${rects}</svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 function loadImageEl(src) {
@@ -943,44 +944,53 @@ function loadImageEl(src) {
     im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
   });
 }
+function parseSheetParts(code) {
+  const m = String(code || '').match(/^(.*)-(T\d+(?:-L\d+)?)$/i);
+  if (m) return { lotName: m[1], sheetTag: m[2].toUpperCase() };
+  return { lotName: code, sheetTag: 'T01' };
+}
 async function exportLabelWithSample(code, ngay, statusText, downloadOnly = true) {
-  const qrImg = await loadImageEl(`https://quickchart.io/qr?size=240&margin=1&text=${encodeURIComponent(code)}`);
+  const { lotName, sheetTag } = parseSheetParts(code);
+  const qrPayload = `${ngay}|${lotName}|${sheetTag}`;
+  const qrImg = await loadImageEl(`https://quickchart.io/qr?size=240&margin=1&text=${encodeURIComponent(qrPayload)}`);
   const barImg = await loadImageEl(makeBarcodeSvgDataUrl(code));
   const logoImg = await loadImageEl('nthfactory.png');
   const sampleImg = QR_SAMPLE_DATA_URL ? await loadImageEl(QR_SAMPLE_DATA_URL) : null;
 
-  const W = 1180, H = sampleImg ? 920 : 220;
+  const W = 1200, H = sampleImg ? 940 : 220;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
 
-  // Tem 100mm x 18mm gọn ở trên
-  const lx = 20, ly = 16, lw = 1140, lh = 188;
+  const lx = 16, ly = 14, lw = 1168, lh = 192;
   ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeRect(lx, ly, lw, lh);
-  if (barImg) ctx.drawImage(barImg, lx + 16, ly + 18, 490, 108);
-  if (logoImg) ctx.drawImage(logoImg, lx + 16, ly + 136, 40, 40);
-  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px Consolas, monospace';
-  ctx.fillText(code, lx + 64, ly + 166);
 
-  // Ngày dọc
-  ctx.save(); ctx.translate(lx + 545, ly + 168); ctx.rotate(-Math.PI / 2);
-  ctx.font = 'bold 22px Consolas, monospace'; ctx.fillText(ngay, 0, 0); ctx.restore();
+  const barW = 540;
+  if (barImg) ctx.drawImage(barImg, lx + 14, ly + 14, barW, 112);
+  if (logoImg) ctx.drawImage(logoImg, lx + 14, ly + 138, 36, 36);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 24px Consolas, monospace';
+  ctx.fillText(lotName, lx + 56, ly + 165);
+  ctx.fillRect(lx + barW - 76, ly + 138, 90, 36);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px Consolas, monospace';
+  ctx.fillText(sheetTag, lx + barW - 64, ly + 164);
 
-  // 2 ô vuông ký tên IN - CẮT
-  const sx = lx + 595, sw = 176, sh = 82;
-  ctx.strokeRect(sx, ly + 16, sw, sh); ctx.strokeRect(sx, ly + 106, sw, sh);
-  ctx.font = 'bold 20px Arial, sans-serif';
-  ctx.fillText('IN (ký)', sx + 10, ly + 44);
-  ctx.fillText('CẮT (ký)', sx + 10, ly + 134);
+  const inX = lx + barW + 26, inW = 196;
+  ctx.fillStyle = '#0f172a';
+  ctx.strokeRect(inX, ly + 14, inW, lh - 28);
+  ctx.font = 'bold 24px Arial, sans-serif';
+  ctx.fillText('IN', inX + 12, ly + 46);
 
-  // QR vuông
-  if (qrImg) ctx.drawImage(qrImg, lx + lw - 186, ly + 14, 172, 172);
-  ctx.fillStyle = '#64748b'; ctx.font = '16px Arial, sans-serif';
-  ctx.fillText(`${APP_VERSION} · ${statusText || 'CHƯA QUÉT'}`, lx + 784, ly + 180);
+  const cutX = inX + inW + 14, cutW = 196;
+  ctx.strokeRect(cutX, ly + 14, cutW, lh - 28);
+  ctx.fillText('CẮT', cutX + 12, ly + 46);
 
-  // Phần ảnh mẫu / ảnh chưa tem đính kèm khi tải hoặc in
+  const qrX = cutX + cutW + 18, qrSize = 152;
+  if (qrImg) ctx.drawImage(qrImg, qrX + 10, ly + 10, qrSize, qrSize);
+  ctx.font = 'bold 16px Consolas, monospace';
+  ctx.fillText(`${ngay} · ${sheetTag}`, qrX + 4, ly + 182);
+
   if (sampleImg) {
-    const pad = 20, topImg = ly + lh + 18, maxH = H - topImg - 20, maxW = W - pad * 2;
+    const pad = 16, topImg = ly + lh + 16, maxH = H - topImg - 16, maxW = W - pad * 2;
     const ratio = Math.min(maxW / sampleImg.width, maxH / sampleImg.height);
     const dw = sampleImg.width * ratio, dh = sampleImg.height * ratio;
     ctx.drawImage(sampleImg, (W - dw) / 2, topImg + (maxH - dh) / 2, dw, dh);
@@ -1009,10 +1019,12 @@ function renderSheetQrList(){
   const cards = []; let doneCount = 0;
   for(let i=1;i<=count;i++){
     const code = makeSheetCode(batchId,i,rework);
+    const { lotName, sheetTag } = parseSheetParts(code);
+    const qrPayload = `${ngay}|${lotName}|${sheetTag}`;
     const st = sheetMapState[code]?.hanh_dong || cachedMap[code]?.hanh_dong || '';
     if(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC') doneCount++;
     const cls = st==='LỖI_QC'?'err':(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC')?'done':'';
-    const qrUrl = `https://quickchart.io/qr?size=240&margin=1&text=${encodeURIComponent(code)}`;
+    const qrUrl = `https://quickchart.io/qr?size=240&margin=1&text=${encodeURIComponent(qrPayload)}`;
     const barUrl = makeBarcodeSvgDataUrl(code);
     const sampleHtml = QR_SAMPLE_DATA_URL ? `<img src="${QR_SAMPLE_DATA_URL}" alt="Ảnh chưa tem" style="width:100%;max-height:150px;object-fit:contain;border-radius:6px;margin-top:6px;border:1px dashed #cbd5e1" />` : '';
     cards.push(`
@@ -1020,17 +1032,20 @@ function renderSheetQrList(){
         <div class="tem-lo ${cls}">
           <div class="tem-trai">
             <img class="tem-vach" src="${barUrl}" alt="barcode" />
-            <div class="tem-ma-row">
-              <img class="tem-logo" src="nthfactory.png" alt="NTH" onerror="this.style.display='none'" />
-              <span class="tem-ma">${code}</span>
+            <div class="tem-meta-row">
+              <div class="tem-ma-row">
+                <img class="tem-logo" src="nthfactory.png" alt="NTH" onerror="this.style.display='none'" />
+                <span class="tem-ma" title="${code}">${lotName}</span>
+              </div>
+              <span class="tem-tam">${sheetTag}</span>
             </div>
           </div>
-          <div class="tem-ngay">${ngay}</div>
-          <div class="tem-ky">
-            <div class="tem-ky-box"><span>IN</span><span></span></div>
-            <div class="tem-ky-box"><span>CẮT</span><span></span></div>
+          <div class="tem-ky-box"><span>IN</span><small>ký</small></div>
+          <div class="tem-ky-box"><span>CẮT</span><small>ký</small></div>
+          <div class="tem-qr-col">
+            <img class="tem-qr" src="${qrUrl}" alt="${code}" />
+            <span class="tem-qr-meta">${ngay} · ${sheetTag}</span>
           </div>
-          <img class="tem-qr" src="${qrUrl}" alt="${code}" />
           <span class="tem-ver">${APP_VERSION}</span>
         </div>
         ${sampleHtml}
