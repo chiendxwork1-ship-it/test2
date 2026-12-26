@@ -260,7 +260,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v19</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v20</span></div>
       </div>
     </div>
 
@@ -269,6 +269,7 @@
       <button class="nav-btn" data-view="dieuphoi"><span>Kế hoạch &amp; Điều phối</span><span>›</span></button>
       <button class="nav-btn" data-view="tomay"><span>Bàn Tổ máy</span><span>›</span></button>
       <button class="nav-btn" data-view="viectoi"><span>Việc của tôi</span><span>›</span></button>
+      <button class="nav-btn" data-view="qc"><span>QC Kiểm tra</span><span>›</span></button>
       <button class="nav-btn" data-view="daylo"><span>Đẩy lô &amp; Tem</span><span>›</span></button>
       <button class="nav-btn" data-view="quetpass"><span>Quét PASS</span><span>›</span></button>
       <button class="nav-btn" data-view="nhatky"><span>Nhật ký</span><span>›</span></button>
@@ -605,6 +606,28 @@
       </div>
     </section>
 
+    
+    <section id="view-qc" class="view hide">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">QC KIỂM TRA (MỤC RIÊNG) <span class="pill info" id="qcCountPill">Chờ QC: 0 · Lỗi: 0</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <select id="qcScopeSel">
+              <option value="WAIT_QC" selected>Chờ QC (Đã cắt xong)</option>
+              <option value="ERROR">Đang lỗi / Bù phôi</option>
+              <option value="ALL">Tất cả lô liên quan</option>
+            </select>
+            <input id="qcSearch" placeholder="Tìm mã lô / VL / KH..." style="width:170px;padding:4px 8px;font-size:11.5px" />
+            <button type="button" class="ghost sm" id="btnQcRefresh">↻ Tải lại</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
+          Mục riêng cho bộ phận <b>QC</b> kiểm tra chất lượng sau khi cắt xong — đã tách khỏi màn <b>Việc của tôi</b> và <b>Bàn Tổ máy</b> để thợ vận hành tập trung In/Cắt.
+        </div>
+        <div id="qcList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px"></div>
+      </div>
+    </section>
+
     <section id="view-daylo" class="view hide">
       <div class="card">
         <div class="card-title" style="margin-bottom:8px">Đẩy lô nesting</div>
@@ -842,7 +865,7 @@ function applyRoleNavigation() {
       btn.classList.remove('hide');
     } else {
       // Tổ viên: giữ Việc của tôi, Quét PASS, Nhật ký, và cho phép xem Điều độ/Bàn Tổ máy nếu muốn
-      const allowedForWorker = ['viectoi', 'quetpass', 'tomay', 'dieudo'];
+      const allowedForWorker = ['viectoi', 'qc', 'quetpass', 'tomay', 'dieudo'];
       btn.classList.toggle('hide', !allowedForWorker.includes(v));
     }
   });
@@ -869,6 +892,49 @@ function renderViecToiCard(b, isMine) {
     </div>
   </div>`;
 }
+
+function renderQcBoard() {
+  if (!$('qcList')) return;
+  const scope = $('qcScopeSel')?.value || 'WAIT_QC';
+  const q = ($('qcSearch')?.value || '').trim().toLowerCase();
+  const waitCnt = state.items.filter(b => normStatus(b.status) === 'ĐÃ_CẮT_XONG').length;
+  const errCnt = state.items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING').length;
+  if ($('qcCountPill')) $('qcCountPill').textContent = `Chờ QC: ${waitCnt} · Lỗi: ${errCnt}`;
+
+  const rows = state.items.filter(b => {
+    const st = normStatus(b.status);
+    if (scope === 'WAIT_QC' && st !== 'ĐÃ_CẮT_XONG') return false;
+    if (scope === 'ERROR' && st !== 'LỖI_TÁI_NESTING') return false;
+    if (scope === 'ALL' && st !== 'ĐÃ_CẮT_XONG' && st !== 'LỖI_TÁI_NESTING') return false;
+    if (q) {
+      const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.cut_station, b.note].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  $('qcList').innerHTML = rows.map(b => {
+    const st = normStatus(b.status);
+    const isErr = st === 'LỖI_TÁI_NESTING';
+    const route = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
+    return `<div class="tm-card ${isErr ? 'urgent' : 'common'}">
+      <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
+        <b style="font-size:13px">${b.batch_id}</b>
+        <span class="pill ${isErr ? 'err' : 'ok'}">${st}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted)">
+        ${b.customer} · <b>${b.material || '-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${route}
+        ${b.note ? `<div style="color:var(--txt);margin-top:2px">📝 ${b.note}</div>` : ''}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+        <button type="button" class="btn-update sm" style="flex:1" onclick="sendEv('${b.batch_id}','','QC','PASS_QC');showToast('Đã PASS QC · ${b.batch_id}','ok')">PASS QC</button>
+        <button type="button" class="err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Báo lỗi / Bù</button>
+        ${b.drive_folder_url ? `<button type="button" class="ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chờ QC.</div>';
+}
+
 function renderViecToiBoard() {
   if (!$('vtMineList')) return;
   const me = String(AUTH?.staff || '').trim();
@@ -877,7 +943,7 @@ function renderViecToiBoard() {
   const q = ($('vtSearch')?.value || '').trim().toLowerCase();
   const as = getAssign();
 
-  const released = state.items.filter(isReleasedToShop).filter(b => {
+  const released = state.items.filter(isReleasedToShop).filter(b => normStatus(b.status) !== 'ĐÃ_CẮT_XONG').filter(b => {
     if (q) {
       const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.print_station, b.cut_station].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
@@ -958,7 +1024,7 @@ async function revokeGateBatch(batchId) {
   });
   pushHist(batchId, 'Rút về Chờ duyệt', 'warn');
   showToast(`Đã rút lô ${batchId} về Chờ duyệt`, 'warn');
-  renderBoard(); renderViecToiBoard(); renderGateTable(); renderTomayBoard();
+  renderBoard(); renderViecToiBoard(); renderQcBoard(); renderGateTable(); renderTomayBoard();
 }
 
 function isGateReady(b) {
@@ -1187,6 +1253,11 @@ applyRoleNavigation();
 $('btnVtRefresh')?.addEventListener('click', () => loadBoard(true));
 $('vtMachineSel')?.addEventListener('change', renderViecToiBoard);
 $('vtSearch')?.addEventListener('input', renderViecToiBoard);
+
+
+$('qcScopeSel')?.addEventListener('change', renderQcBoard);
+$('qcSearch')?.addEventListener('input', renderQcBoard);
+$('btnQcRefresh')?.addEventListener('click', () => loadBoard(true));
 
 updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
@@ -1975,8 +2046,8 @@ function addDesignRow(p={}){
 
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  ['dieudo','dieuphoi','tomay','viectoi','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ EVENTS_CACHE = d.nhat_ky || []; renderEventsTable(); });
+  ['dieudo','dieuphoi','tomay','viectoi','qc','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
+  if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ EVENTS_CACHE = d.nhat_ky || []; renderEventsTable(); });
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
