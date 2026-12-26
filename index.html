@@ -949,7 +949,25 @@ async function loadBoard(force=false) {
           as[b.batch_id] = { ...prev, print_station: b.print_station || prev.print_station || '', cut_station: b.cut_station || prev.cut_station || '', at: prev.at || Date.now() };
         }
       }
-      if (changed) saveAssign(as);
+      if (changed) {
+        saveAssign(as);
+        const updates = sorted
+          .filter(b => (b.need_print && b.print_station) || b.cut_station)
+          .map(b => ({
+            batch_id: b.batch_id,
+            print_station: b.print_station || '',
+            cut_station: b.cut_station || '',
+            worker: b.assigned_worker || as[b.batch_id]?.worker || ''
+          }));
+        if (updates.length) {
+          postJson({
+            op: 'giao_viec_hang_loat',
+            request_id: 'AUTO_LOAD_' + Date.now(),
+            actor: actor(),
+            updates
+          });
+        }
+      }
     })();
     localStorage.setItem(LS.board,JSON.stringify({ts:Date.now(),items:state.items}));
     renderKPIs(); renderCustStrip(); renderWorkload(); renderBoard();
