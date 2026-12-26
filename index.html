@@ -316,7 +316,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v26</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v27</span></div>
       </div>
     </div>
 
@@ -748,12 +748,23 @@
               <button class="ghost sm" id="btnCamStop" disabled>Tắt cam</button>
               <label class="ghost sm" style="display:inline-flex;align-items:center;cursor:pointer;margin:0">Quét ảnh<input type="file" accept="image/*" id="passImgFile" style="display:none" /></label>
             </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px">
+                <input type="checkbox" id="chkAutoSendScan" checked /> Quét xong tự ghi nhận ngay
+              </label>
+              <select id="passFileMode" style="font-size:11.5px;padding:4px 7px" title="Cách ghi khi mã là lô/file">
+                <option value="AUTO_STAGE">Theo công đoạn (IN / CẮT / QC)</option>
+                <option value="FILE_DONE">Ghi xong file/tấm (+1)</option>
+                <option value="BATCH_ALL">Chốt xong cả lô</option>
+              </select>
+              <input id="passRepeatQty" type="number" min="1" value="1" style="width:68px;padding:4px 6px;font-size:11.5px" title="Số tấm/lượt gom (mặc định 1)" />
+            </div>
             <div style="display:flex;gap:6px">
-              <input id="passCode" placeholder="Bắn / nhập mã NTH-...-T01..." style="flex:1;font-weight:700" />
-              <button class="ok" id="btnPassOk">PASS</button>
+              <input id="passCode" placeholder="Bắn / nhập mã lô hoặc tem (VD: GEN-2612-M1 hoặc NTH-...-T01)..." style="flex:1;font-weight:700" />
+              <button class="ok" id="btnPassOk">Ghi nhận</button>
               <button class="err" id="btnPassErr">Lỗi</button>
             </div>
-            <div id="passBanner" class="pill ok" style="padding:8px 10px;border-radius:7px">Sẵn sàng ghi PASS.</div>
+            <div id="passBanner" class="pill ok" style="padding:8px 10px;border-radius:7px">Mở cam hoặc bắn mã — tự nhận lô/file và ghi đúng bước (In / Cắt / QC).</div>
           </div>
           <div>
             <div class="cam-wrap">
@@ -2403,6 +2414,19 @@ function parseScannedCode(rawText) {
   return { raw: clean, norm, batchHint: mBatch ? mBatch[1] : '' };
 }
 
+function resolveBatchFromScan(normCode) {
+  const clean = String(normCode || '').trim().toUpperCase();
+  if (!clean) return null;
+  let b = state.items.find(x => String(x.batch_id || '').toUpperCase() === clean);
+  if (b) return b;
+  const m = clean.match(/^NTH-([A-Z0-9]+)-T(\d+)/);
+  if (m) {
+    const prefix = m[1];
+    b = state.items.find(x => String(x.batch_id || '').replace(/[^A-Z0-9]/gi, '').toUpperCase().includes(prefix));
+  }
+  return b || null;
+}
+
 async function handleDecodedCode(rawText, sourceLabel = 'CAM') {
   const parsed = parseScannedCode(rawText);
   if (!parsed.norm) return;
@@ -2416,7 +2440,12 @@ async function handleDecodedCode(rawText, sourceLabel = 'CAM') {
   if ($('passStatus')) $('passStatus').textContent = `${sourceLabel}: ${parsed.norm}`;
   const isErrMode = $('passStage')?.value === 'ERR';
   playScanBeep(isErrMode);
-  await submitPass(parsed.norm, isErrMode);
+  if ($('chkAutoSendScan')?.checked !== false) {
+    await submitPass(parsed.norm, isErrMode);
+  } else {
+    $('passBanner').className = 'pill info';
+    $('passBanner').textContent = `Đã bắt mã ${parsed.norm} — bấm Ghi nhận hoặc Lỗi.`;
+  }
 }
 
 async function initBarcodeDetector() {
@@ -2556,14 +2585,70 @@ async function submitPass(raw, forceErr=false){
     $('passBanner').className='pill warn'; $('passBanner').textContent=`Trùng 8s: ${code}`; return;
   }
   LAST_SCAN.set(key, now);
-  const sel = $('passStage').value, [st, act] = forceErr?['QC','LỖI_QC']:(sel==='AUTO'?['QC','PASS_QC']:sel.split('|'));
+
+  const batch = resolveBatchFromScan(code);
+  const fileMode = $('passFileMode')?.value || 'AUTO_STAGE';
+  const stepQty = Math.max(1, Number($('passRepeatQty')?.value || 1));
+  const sel = $('passStage').value;
+
+  let st = 'QC', act = 'PASS_QC', label = 'PASS QC';
+  if (forceErr) {
+    st = 'QC'; act = 'LỖI_QC'; label = 'BÁO LỖI';
+  } else if (sel !== 'AUTO') {
+    [st, act] = sel.split('|');
+    label = act;
+  } else if (batch) {
+    const dept = getDeptAction(batch);
+    st = dept.station; act = dept.action; label = dept.label;
+  }
+
+  const batchId = batch ? batch.batch_id : code;
+  if (batch && !forceErr && (fileMode === 'FILE_DONE' || stepQty > 1)) {
+    const quota = getDesignQuota(batch);
+    if (!FILE_PROG[batchId]) FILE_PROG[batchId] = { done: [], err: [], repeat: 0, guardMsg: '' };
+    const rec = FILE_PROG[batchId];
+    const curRun = Number(rec.repeat || 0);
+    const remain = Math.max(0, quota.maxRuns - curRun);
+    if (remain <= 0 || stepQty > remain) {
+      const msg = `Chặn vượt định mức thiết kế (${curRun}/${quota.maxRuns}) · ${batchId}`;
+      $('passBanner').className = 'pill err';
+      $('passBanner').textContent = msg;
+      playScanBeep(true);
+      return;
+    }
+    const fMatch = code.match(/-T(\d+)/);
+    const fileCodes = fMatch ? [`F${fMatch[1].padStart(2, '0')}`] : [];
+    rec.repeat = curRun + stepQty;
+    if (fileCodes.length) rec.done = Array.from(new Set([...(rec.done || []), ...fileCodes]));
+    saveFileProg();
+    await postJson({
+      op: 'ghi_quet_lo_nhieu',
+      request_id: 'QS_' + now,
+      batch_id: batchId,
+      station: st,
+      action: act,
+      actor: actor(),
+      file_codes: fileCodes,
+      total_files: quota.totalFiles,
+      max_runs: quota.maxRuns,
+      repeat_count: stepQty,
+      batch_mode: fileMode === 'BATCH_ALL' ? 'STANDARD' : 'REPEAT_BATCH'
+    });
+  } else {
+    await postJson({op:'ghi_quet',request_id:'P_'+now,target_type:batch?'LÔ':'TẤM',target_id:code,batch_id:batchId,order_norm:code,station:st,action:act,actor:actor()});
+  }
+
   sheetMap[code] = { hanh_dong: act };
-  await postJson({op:'ghi_quet',request_id:'P_'+now,target_type:'TẤM',target_id:code,batch_id:code,order_norm:code,station:st,action:act,actor:actor()});
   $('passBanner').className = forceErr?'pill err':'pill ok';
-  $('passBanner').textContent = `${act} · ${code} (${actor()})`;
+  $('passBanner').textContent = `${label} (${act}) · ${batchId} (${actor()})`;
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${new Date().toLocaleTimeString('vi-VN')}</td><td><b>${code}</b></td><td>${code}</td><td>${st}</td><td>${act}</td><td>${actor()}</td>`;
-  $('passTbody').prepend(tr); pushHist(code, act, forceErr?'err':'ok'); $('passCode').value='';
+  tr.innerHTML = `<td>${new Date().toLocaleTimeString('vi-VN')}</td><td><b>${code}</b></td><td>${batchId}</td><td>${st}</td><td>${label}</td><td>${actor()}</td>`;
+  $('passTbody').prepend(tr);
+  pushHist(batchId, `${label} x${stepQty}`, forceErr?'err':'ok');
+  $('passCode').value='';
+  if ($('passRepeatQty')) $('passRepeatQty').value = '1';
+  localStorage.removeItem(LS.board);
+  setTimeout(() => loadBoard(true), 1200);
 }
 
 function addDesignRow(p={}){
