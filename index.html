@@ -534,6 +534,42 @@
       padding:3px 7px !important; font-size:11px !important; border-radius:6px !important;
     }
 
+  
+    .filter-drawer-backdrop {
+      position:fixed; inset:0; background:rgba(15,23,42,.35); backdrop-filter:blur(2px);
+      z-index:260; display:flex; justify-content:flex-end;
+    }
+    .filter-drawer {
+      width:min(460px, 94vw); height:100%; background:#ffffff; border-left:1px solid var(--line);
+      box-shadow:-16px 0 40px rgba(15,23,42,.16); display:flex; flex-direction:column; overflow:hidden;
+    }
+    .filter-drawer-hdr {
+      padding:12px 16px; border-bottom:1px solid var(--line); display:flex;
+      justify-content:space-between; align-items:center; gap:8px; background:#f8fafc;
+    }
+    .filter-drawer-body {
+      padding:14px 16px; overflow:auto; display:flex; flex-direction:column; gap:12px; flex:1;
+    }
+    .fd-sec { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#ffffff; display:flex; flex-direction:column; gap:8px; }
+    .fd-label { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; }
+
+    /* Hover zoom on file thumbnails & zoom inspector */
+    .nest-tile { position:relative; transition:transform .16s ease, box-shadow .16s ease; }
+    .nest-tile:hover { z-index:20; transform:scale(1.12); box-shadow:0 18px 36px rgba(15,23,42,.24); border-color:var(--accent); }
+    .zoom-lens-bar {
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+      padding:8px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--line);
+    }
+    .zoom-stage {
+      position:fixed; right:20px; bottom:20px; width:min(540px, 48vw); max-height:72vh;
+      background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:12px;
+      box-shadow:0 24px 60px rgba(2,6,23,.55); z-index:350; padding:10px;
+      display:flex; flex-direction:column; gap:8px; pointer-events:none;
+    }
+    .zoom-stage img, .zoom-stage canvas {
+      width:100%; max-height:58vh; object-fit:contain; background:#ffffff; border-radius:8px;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -546,7 +582,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50</span></div>
       </div>
     </div>
 
@@ -588,28 +624,11 @@
   <main class="main">
     <section id="view-dieudo" class="view hide">
       <div class="bar">
-        <input id="orderInput" placeholder="Mã đơn (vd: 68115037PM-1, 11)..." style="min-width:220px;flex:1.3" />
-        <button id="btnLookup">Tra cứu</button>
-        <button class="ok" id="btnQueue">Hàng đợi</button>
-        <button type="button" class="ghost sm" onclick="switchView('nhatky')">Nhật ký</button>
-        <input id="quickSearch" placeholder="Lọc lô / VL / nhãn..." style="width:170px" />
-        <select id="sortSel">
-          <option value="priority">Ưu tiên: Lỗi → Tồn lâu</option>
-          <option value="area_desc">m² giảm dần</option>
-          <option value="customer">Khách A-Z</option>
-        </select>
-        <select id="liveSel">
-          <option value="0">Live: Tắt</option>
-          <option value="15">Live: 15s</option>
-          <option value="30" selected>Live: 30s</option>
-          <option value="60">Live: 60s</option>
-        </select>
+        <input id="quickSearch" placeholder="Tìm nhanh lô / VL / mã đơn..." style="min-width:220px;flex:1.4" />
+        <button type="button" class="ghost active" id="btnOpenFilterDrawer">🎛 Bộ lọc &amp; Tra cứu</button>
+        <button class="ok sm" id="btnQueue">Hàng đợi</button>
         <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải 2 máy in & 7 máy cắt theo m²">Tự chia tải</button>
-        <select id="scopeViewSel" title="Lọc lô chung / lô được giao">
-          <option value="ALL">Mọi lô (Chung + Giao)</option>
-          <option value="COMMON">Lô chung (chưa giao riêng)</option>
-          <option value="MINE">Lô được giao cho tôi</option>
-        </select>
+        <button type="button" class="ghost sm" onclick="switchView('nhatky')">Nhật ký</button>
         <span id="filterSummary" style="font-size:11.5px;color:var(--muted);margin-left:auto"></span>
       </div>
 
@@ -634,39 +653,7 @@
       </div>
 
       
-      <div class="bar" id="dieudoTimelineBar">
-        <span style="font-weight:700;font-size:12px">Timeline ngày:</span>
-        <div class="tl-strip" style="margin:0" data-tl-scope="dieudo">
-          <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
-          <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
-          <button type="button" class="tl-chip" data-tl="YESTERDAY">Hôm qua</button>
-          <button type="button" class="tl-chip" data-tl="3D">3 ngày</button>
-          <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
-          <button type="button" class="tl-chip" data-tl="OVERDUE">Trễ hạn</button>
-        </div>
-        <input type="date" id="ddFromDate" class="tl-date" title="Từ ngày" />
-        <span style="color:var(--muted)">→</span>
-        <input type="date" id="ddToDate" class="tl-date" title="Đến ngày" />
-        <select id="ddStationSel" class="tl-date" title="Lọc nhanh máy In/Cắt">
-          <option value="TAT_CA">Mọi máy In/Cắt</option>
-        </select>
-        <button type="button" class="ghost sm" id="btnDdClearDate">Xóa ngày</button>
-        <span id="ddTimelineMeta" class="tl-meta"></span>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <div class="card-title">Tra cứu đơn <span id="lookupMeta" style="font-weight:400;color:var(--muted)">Chưa tra mã</span></div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap">
-            <button class="ghost sm" data-sample="68115037PM-1">68115037PM-1</button>
-            <button class="ghost sm" data-sample="4179606668">4179606668</button>
-            <button class="ghost sm" data-sample="E249791-01">E249791-01</button>
-          </div>
-        </div>
-        <div id="lookupResult" style="font-size:12px;color:var(--muted)">Nhập mã đơn hoặc bấm mã mẫu để mở lô.</div>
-      </div>
-
-      <div class="card">
+            <div class="card">
         <div class="card-top">
           <div class="card-title">Danh sách lô</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -2652,7 +2639,50 @@ async function undoLast() {
 }
 
 /* DXF + PNG PREVIEW */
-function closeNest(){ $('nestModal').classList.add('hide'); }
+
+function toggleFilterDrawer(open) {
+  const el = $('filterDrawerBackdrop');
+  if (!el) return;
+  if (typeof open === 'boolean') el.classList.toggle('hide', !open);
+  else el.classList.toggle('hide');
+}
+$('btnOpenFilterDrawer')?.addEventListener('click', () => toggleFilterDrawer());
+
+(function initHoverZoom(){
+  const grid = $('nestGrid');
+  const stage = $('hoverZoomStage');
+  const cap = $('hoverZoomCaption');
+  const body = $('hoverZoomBody');
+  if (!grid || !stage || !cap || !body) return;
+  let hideTimer = null;
+
+  grid.addEventListener('mouseover', e => {
+    const tile = e.target.closest('.nest-tile');
+    if (!tile) return;
+    clearTimeout(hideTimer);
+    const name = tile.querySelector('div:nth-child(2)')?.textContent || 'File';
+    const img = tile.querySelector('.nest-thumb img');
+    const cv = tile.querySelector('.nest-thumb canvas');
+    if (!img && !cv) return;
+    cap.textContent = `🔍 ${name}`;
+    if (img) {
+      body.innerHTML = `<img src="${img.currentSrc || img.src}" alt="${name}" />`;
+    } else if (cv) {
+      const outCv = document.createElement('canvas');
+      outCv.width = 960; outCv.height = 600;
+      outCv.getContext('2d').drawImage(cv, 0, 0, outCv.width, outCv.height);
+      body.innerHTML = '';
+      body.appendChild(outCv);
+    }
+    stage.classList.remove('hide');
+  });
+
+  grid.addEventListener('mouseleave', () => {
+    hideTimer = setTimeout(() => stage.classList.add('hide'), 140);
+  });
+})();
+
+function closeNest(){ $('nestModal').classList.add('hide'); $('hoverZoomStage')?.classList.add('hide'); }
 function folderIdFromUrl(u){ const m = String(u||'').match(/\/folders\/([a-zA-Z0-9-_]+)/)||String(u||'').match(/[?&]id=([a-zA-Z0-9-_]+)/); return m?m[1]:''; }
 function fmtSize(n){ n=Number(n||0); if(!n) return '—'; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'; }
 
@@ -3521,5 +3551,78 @@ liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') l
 </div>
 
 <div id="toastBox" class="toast-box"></div>
+
+<div id="filterDrawerBackdrop" class="filter-drawer-backdrop hide" onclick="if(event.target===this)toggleFilterDrawer(false)">
+  <aside class="filter-drawer" onclick="event.stopPropagation()">
+    <div class="filter-drawer-hdr">
+      <div style="font-weight:900;font-size:13.5px">🎛 Bộ lọc &amp; Tra cứu đơn</div>
+      <button type="button" class="ghost sm" onclick="toggleFilterDrawer(false)">✕</button>
+    </div>
+    <div class="filter-drawer-body">
+      <div class="fd-sec">
+        <div class="fd-label">Tra cứu mã đơn</div>
+        <div style="display:flex;gap:6px">
+          <input id="orderInput" placeholder="Mã đơn (vd: 68115037PM-1)..." style="flex:1" />
+          <button id="btnLookup">Tra cứu</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="ghost sm" data-sample="68115037PM-1">68115037PM-1</button>
+          <button class="ghost sm" data-sample="4179606668">4179606668</button>
+          <button class="ghost sm" data-sample="E249791-01">E249791-01</button>
+        </div>
+        <div id="lookupMeta" style="font-size:11.5px;color:var(--muted)">Chưa tra mã</div>
+        <div id="lookupResult" style="font-size:12px;color:var(--muted)">Nhập mã đơn hoặc bấm mã mẫu.</div>
+      </div>
+
+      <div class="fd-sec">
+        <div class="fd-label">Sắp xếp · Phạm vi · Live</div>
+        <select id="sortSel">
+          <option value="priority">Ưu tiên: Lỗi → Tồn lâu</option>
+          <option value="area_desc">m² giảm dần</option>
+          <option value="customer">Khách A-Z</option>
+        </select>
+        <select id="scopeViewSel">
+          <option value="ALL">Mọi lô (Chung + Giao)</option>
+          <option value="COMMON">Lô chung (chưa giao riêng)</option>
+          <option value="MINE">Lô được giao cho tôi</option>
+        </select>
+        <select id="liveSel">
+          <option value="0">Live: Tắt</option>
+          <option value="15">Live: 15s</option>
+          <option value="30" selected>Live: 30s</option>
+          <option value="60">Live: 60s</option>
+        </select>
+      </div>
+
+      <div class="fd-sec">
+        <div class="fd-label">Timeline &amp; Ngày</div>
+        <div class="tl-strip" data-tl-scope="dieudo">
+          <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
+          <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
+          <button type="button" class="tl-chip" data-tl="YESTERDAY">Hôm qua</button>
+          <button type="button" class="tl-chip" data-tl="3D">3 ngày</button>
+          <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
+          <button type="button" class="tl-chip" data-tl="OVERDUE">Trễ hạn</button>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="date" id="ddFromDate" class="tl-date" style="flex:1" />
+          <span>→</span>
+          <input type="date" id="ddToDate" class="tl-date" style="flex:1" />
+        </div>
+        <select id="ddStationSel" class="tl-date">
+          <option value="TAT_CA">Mọi máy In/Cắt</option>
+        </select>
+        <button type="button" class="ghost sm" id="btnDdClearDate">Xóa ngày</button>
+        <span id="ddTimelineMeta" class="tl-meta"></span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div id="hoverZoomStage" class="zoom-stage hide">
+  <div id="hoverZoomCaption" style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+  <div id="hoverZoomBody"></div>
+</div>
+
 </body>
 </html>
