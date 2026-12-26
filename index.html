@@ -100,12 +100,24 @@
     .chk-done { display:inline-flex; align-items:center; gap:4px; padding:4px 7px; border:1px solid var(--line); border-radius:7px; font-size:12px; background:#f8fafc; cursor:pointer; }
     .empty-hero { min-height:130px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); text-align:center; gap:6px; }
 
-    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(168px,1fr)); gap:8px; }
-    .qr-card { border:1px solid var(--line); border-radius:8px; padding:8px; background:#fff; text-align:center; }
-    .qr-card.done { border-color:#86efac; background:#f0fdf4; }
-    .qr-card.err { border-color:#fca5a5; background:#fef2f2; }
-    .qr-card img { width:114px; height:114px; object-fit:contain; }
-    .qr-code { font-size:11px; font-weight:700; word-break:break-all; margin-top:4px; }
+    /* TEM LÔ 100mm x 18mm CHUẨN BỐ CỤC */
+    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(360px,1fr)); gap:10px; }
+    .tem-lo {
+      position:relative; width:100%; max-width:100mm; height:18mm; margin:0 auto;
+      background:#fff; padding:1.2mm 1.8mm; border:0.25mm solid #cbd5e1; border-radius:4px;
+      display:grid; grid-template-columns:1fr auto 15.6mm; align-items:center; gap:1.6mm; overflow:hidden;
+    }
+    .tem-lo.done { border-color:#16a34a; background:#f0fdf4; }
+    .tem-lo.err { border-color:#dc2626; background:#fef2f2; }
+    .tem-trai { display:flex; flex-direction:column; justify-content:center; height:100%; min-width:0; overflow:hidden; }
+    .tem-vach { width:100%; height:10.5mm; display:block; }
+    .tem-ma-row { display:flex; align-items:center; gap:4px; margin-top:0.4mm; }
+    .tem-logo { width:3.4mm; height:3.4mm; object-fit:contain; flex-shrink:0; }
+    .tem-ma { font-family:"Consolas","Liberation Mono",monospace; font-size:7.6pt; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#0f172a; }
+    .tem-ngay { writing-mode:vertical-rl; transform:rotate(180deg); font-family:"Consolas",monospace; font-size:5.8pt; font-weight:700; color:#0f172a; line-height:1; }
+    .tem-qr { width:15.2mm; height:15.2mm; object-fit:contain; display:block; }
+    .tem-ver { position:absolute; right:1.8mm; bottom:0.2mm; font-size:4.2pt; color:#64748b; pointer-events:none; }
+    .tem-tools { display:flex; justify-content:center; gap:4px; margin-top:6px; }
     .qr-state { font-size:11px; color:var(--muted); margin-top:2px; }
 
     .pass-hero { display:grid; grid-template-columns:minmax(260px, 1fr) minmax(260px, 1fr); gap:10px; }
@@ -133,12 +145,18 @@
       .top-toolbar .summary { margin-left:0; width:100%; }
       .batch-item { grid-template-columns:1fr; }
     }
-    @media print { .sidebar, .top-toolbar, .kpi-strip, .no-print { display:none !important; } body { background:#fff; } .workspace { padding:0; } .card { border:0; } }
+    @media print {
+      @page { size: 100mm 18mm; margin: 0; }
+      .sidebar, .top-toolbar, .kpi-strip, .no-print { display:none !important; }
+      body { background:#fff; }
+      .workspace { padding:0; }
+      .card { border:0; padding:0; }
+      .tem-lo { border:0; border-radius:0; }
+    }
   </style>
 </head>
 <body>
 <div class="app">
-  <!-- CỘT TRÁI (1/5) -->
   <aside class="sidebar">
     <div class="brand-box">
       <div class="brand-logo">
@@ -186,10 +204,7 @@
     <div class="card" style="padding:6px 7px"><pre id="logBox"></pre></div>
   </aside>
 
-  <!-- CỘT PHẢI (5/5) -->
   <main class="workspace" id="workspace">
-
-    <!-- MODULE 1: ĐIỀU ĐỘ & TRA CỨU -->
     <section id="view-dieudo" class="view-panel">
       <div class="top-toolbar">
         <input id="orderInput" placeholder="Nhập / bắn mã đơn (vd: 68115037PM-1)..." style="min-width:220px;flex:1" />
@@ -273,7 +288,6 @@
       </div>
     </section>
 
-    <!-- MODULE 2: ĐẨY LÔ & QR TẤM -->
     <section id="view-daylo" class="view-panel hide">
       <div class="card">
         <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN) <span class="ver-pill">v4.25-tem-nth</span></h2></div>
@@ -306,7 +320,7 @@
 
       <div class="card">
         <div class="card-hdr">
-          <h2>Mã QR từng tấm (gắn vào file Drive)</h2>
+          <h2>Tem lô 100mm × 18mm (gắn vào file Drive)</h2>
           <span id="sheetProgressBadge" style="font-size:12px;font-weight:700;color:var(--brand)">0 / 0 tấm xong</span>
         </div>
         <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
@@ -321,7 +335,6 @@
       </div>
     </section>
 
-    <!-- MODULE 3: QUÉT QR GHI PASS ĐA CÔNG ĐOẠN -->
     <section id="view-quetpass" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
@@ -369,7 +382,6 @@
       </div>
     </section>
 
-    <!-- MODULE 4: NHẬT KÝ QUÉT -->
     <section id="view-nhatky" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
@@ -389,7 +401,6 @@
   </main>
 </div>
 
-<!-- MODAL ĐĂNG NHẬP NHÂN SỰ (THEO V4.24) -->
 <div id="loginModal" class="modal-bg hide">
   <form class="modal-box" id="loginForm">
     <h3 style="margin:0;font-size:15px">Đăng nhập nhân sự & công đoạn</h3>
@@ -437,7 +448,8 @@ const $ = id => document.getElementById(id);
 
 let state = { items:[], stageFilter:'TAT_CA', customerFilter:'TAT_CA', stationFilter:'TAT_CA', workerFilter:'TAT_CA', agingOnly:false, q:'' };
 
-const log = msg => { const t = new Date().toLocaleTimeString('vi-VN'); $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent; };
+const log = msg => { const t = new Date().toLocaleTimeString('vi-VN'); $('logBox').textContent = `[${t}] ${msg}
+` + $('logBox').textContent; };
 const normOrder = raw => String(raw||'').trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase();
 const normStatus = st => {
   const u = String(st||'').trim().toUpperCase();
@@ -493,7 +505,7 @@ function pushHistory(code, action, level='ok'){
 }
 function renderHistory(){
   const list = getHistory(); $('histCount').textContent = list.length;
-  $('historyList').innerHTML = list.map(h => `<div class="h-item" onclick="quickLookup('${(h.code||'').replace(/'/g,"\\'")}')"><span><i class="dot dot-${h.level}"></i><b>${h.code}</b> · ${h.action}</span><span style="color:var(--muted);font-size:10.5px">${h.t}</span></div>`).join('');
+  $('historyList').innerHTML = list.map(h => `<div class="h-item" onclick="quickLookup('${(h.code||'').replace(/'/g,"\'")}')"><span><i class="dot dot-${h.level}"></i><b>${h.code}</b> · ${h.action}</span><span style="color:var(--muted);font-size:10.5px">${h.t}</span></div>`).join('');
 }
 
 function switchView(view){
@@ -531,7 +543,7 @@ function renderWorkloadBoard(){
   $('workloadBoard').innerHTML = workers.map(name => {
     const owned = state.items.filter(b => (assign[b.batch_id]?.worker||'') === name && normStatus(b.status) !== 'ĐÃ_CẮT_XONG');
     const area = owned.reduce((s,x)=>s+Number(x.area_m2||0),0);
-    return `<div class="mini-box ${state.workerFilter===name?'active':''}" onclick="filterByWorker('${name.replace(/'/g,"\\'")}')"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>${name}</span><span>${owned.length} lô</span></div><div style="font-size:11.5px;color:var(--muted)">Đang nhận: <b>${area.toFixed(2)} m²</b></div></div>`;
+    return `<div class="mini-box ${state.workerFilter===name?'active':''}" onclick="filterByWorker('${name.replace(/'/g,"\'")}')"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>${name}</span><span>${owned.length} lô</span></div><div style="font-size:11.5px;color:var(--muted)">Đang nhận: <b>${area.toFixed(2)} m²</b></div></div>`;
   }).join('');
 }
 
@@ -798,9 +810,24 @@ function downloadQr(code){
   const img = `https://quickchart.io/qr?size=240&margin=2&text=${encodeURIComponent(code)}`;
   const a = document.createElement('a'); a.href = img; a.download = `${code}.png`; a.target = '_blank'; a.click();
 }
+function makeBarcodeSvgDataUrl(text) {
+  let seed = 0;
+  for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 100000;
+  let x = 2, rects = '';
+  for (let i = 0; i < 64 && x < 236; i++) {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    const w = (seed % 3) + 1;
+    const gap = ((seed >>> 8) % 2) + 1;
+    if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="60" fill="#0f172a"/>`;
+    x += w + gap;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" preserveAspectRatio="none">${rects}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
 function renderSheetQrList(){
   const batchId = ($('qrBatchId').value||'').trim(), count = Math.min(100,Math.max(1,Number($('qrCount').value||1)));
   const rework = ($('qrRework').value||'').trim(); if(!batchId) return;
+  const ngay = new Date().toLocaleDateString('vi-VN');
   const cachedMap = (()=>{ try{return JSON.parse(localStorage.getItem(LS_SHEET_KEY)||'{}');}catch(_){return {};} })();
   const cards = []; let doneCount = 0;
   for(let i=1;i<=count;i++){
@@ -808,8 +835,29 @@ function renderSheetQrList(){
     const st = sheetMapState[code]?.hanh_dong || cachedMap[code]?.hanh_dong || '';
     if(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC') doneCount++;
     const cls = st==='LỖI_QC'?'err':(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC')?'done':'';
-    const img = `https://quickchart.io/qr?size=160&margin=2&text=${encodeURIComponent(code)}`;
-    cards.push(`<div class="qr-card ${cls}"><img src="${img}" alt="${code}" /><div class="qr-code">${code}</div><div class="qr-state">${st||'CHƯA QUÉT'}</div><div class="actions no-print" style="justify-content:center"><button class="ok" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',false)">PASS</button><button class="err" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',true)">Lỗi</button><button class="sec" style="padding:3px 6px;font-size:11px" onclick="downloadQr('${code}')">Tải</button></div></div>`);
+    const qrUrl = `https://quickchart.io/qr?size=240&margin=1&text=${encodeURIComponent(code)}`;
+    const barUrl = makeBarcodeSvgDataUrl(code);
+    cards.push(`
+      <div>
+        <div class="tem-lo ${cls}">
+          <div class="tem-trai">
+            <img class="tem-vach" src="${barUrl}" alt="barcode" />
+            <div class="tem-ma-row">
+              <img class="tem-logo" src="nthfactory.png" alt="NTH" onerror="this.style.display='none'" />
+              <span class="tem-ma">${code}</span>
+            </div>
+          </div>
+          <div class="tem-ngay">${ngay}</div>
+          <img class="tem-qr" src="${qrUrl}" alt="${code}" />
+          <span class="tem-ver">${APP_VERSION}</span>
+        </div>
+        <div class="tem-tools no-print">
+          <span class="qr-state" style="align-self:center;margin-right:4px">${st||'CHƯA QUÉT'}</span>
+          <button class="ok" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',false)">PASS</button>
+          <button class="err" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',true)">Lỗi</button>
+          <button class="sec" style="padding:3px 6px;font-size:11px" onclick="downloadQr('${code}')">Tải</button>
+        </div>
+      </div>`);
   }
   $('qrSheetGrid').innerHTML = cards.join('');
   $('sheetProgressBadge').textContent = `${doneCount} / ${count} tấm xong`;
@@ -847,7 +895,8 @@ async function pushDesignBatch(){
     const qty = Number(tr.querySelector('.m-q').value||1);
     return {material:tr.querySelector('.m-mat').value.trim(),qty_sheets:qty,area_m2:Number(tr.querySelector('.m-area').value||0),cut_station:tr.querySelector('.m-st').value,need_print:!handCut,hand_cut:handCut,is_rework:tr.querySelector('.m-err').checked,note:tr.querySelector('.m-note').value.trim()};
   }).filter(r=>r.material);
-  const orders = $('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean);
+  const orders = $('dOrders').value.split(/[
+,;]+/).map(normOrder).filter(Boolean);
   if(!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
   const tag = $('dTag').value.trim() || ($('dCustomer').value.trim()||'GEN')+'-LO';
   await postJson({op:'tao_lo',request_id:'LO_'+Date.now(),customer:$('dCustomer').value.trim()||'GEN',source_tab:$('dTab').value.trim()||'DATA TỔNG',design_tag:tag,drive_folder_url:$('dDrive').value.trim(),designer:currentActor(),batches:rows,orders});
