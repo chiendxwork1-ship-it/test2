@@ -758,7 +758,7 @@ function renderQr(){
     if(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC') done++;
     const cls = st==='LỖI_QC'?'err':(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC')?'done':'';
     const qr=`https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code)}`;
-    out.push(`<div class="card" style="padding:8px"><div class="tem-lo ${cls}"><div><img class="tem-vach" src="${makeBarcode(code)}" alt="" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="${qr}" alt="" /><div style="font-size:4.2pt">${ngay}</div></div></div>${sampleImgUrl?`<img src="${sampleImgUrl}" style="width:100%;max-height:130px;object-fit:contain;margin-top:6px" />`:''}<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:4px"><span style="font-size:11px;color:var(--muted)">${st||'CHƯA QUÉT'}</span><div style="display:flex;gap:4px"><button class="ok sm" onclick="submitPass('${code}',false)">PASS</button><button class="err sm" onclick="submitPass('${code}',true)">Lỗi</button><button class="ghost sm" onclick="printSingleLabel('${code}','${ngay}')">In thẻ</button></div></div></div>`);
+    out.push(`<div class="card" style="padding:8px"><div class="tem-lo ${cls}"><div><img class="tem-vach" src="${makeBarcode(code)}" alt="" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="${qr}" alt="" /><div style="font-size:4.2pt">${ngay}</div></div></div>${sampleImgUrl?`<img src="${sampleImgUrl}" style="width:100%;max-height:130px;object-fit:contain;margin-top:6px" />`:''}<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:4px"><span style="font-size:11px;color:var(--muted)">${st||'CHƯA QUÉT'}</span><div style="display:flex;gap:4px"><button class="ok sm" onclick="submitPass('${code}',false)">PASS</button><button class="err sm" onclick="submitPass('${code}',true)">Lỗi</button><button class="ghost sm" onclick="copyLabelToClipboard('${code}','${ngay}',this)">Copy ảnh</button><button class="ghost sm" onclick="downloadLabelPng('${code}','${ngay}',false)">Tải tem</button>${sampleImgUrl?`<button class="ghost sm" onclick="downloadLabelPng('${code}','${ngay}',true)">Tải+Ảnh</button>`:''}<button class="ghost sm" onclick="printSingleLabel('${code}','${ngay}')">In thẻ</button></div></div></div>`);
   }
   $('qrGrid').innerHTML = out.join(''); $('sheetProg').textContent = `${done} / ${n}`;
 }
@@ -766,6 +766,96 @@ async function syncQr(){
   const b = ($('qrBatchId').value||'').trim().toUpperCase(); if(!b) return;
   try{ const r=await fetch(`${API_URL}?op=trang_thai_tam&ma_lo=${encodeURIComponent(b)}`,{cache:'no-store'}); const d=await r.json(); if(d?.ok&&d.tam){ sheetMap={...sheetMap,...d.tam}; renderQr(); } }catch(_){}
 }
+function loadImgSafe(src) {
+  return new Promise(res => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+
+async function buildLabelCanvas(code, ngay, includeSample = false) {
+  const barUrl = makeBarcode(code);
+  const qrUrl = `https://quickchart.io/qr?size=260&margin=1&text=${encodeURIComponent(code)}`;
+  const [barImg, qrImg, logoImg, sampleImg] = await Promise.all([
+    barUrl ? loadImgSafe(barUrl) : Promise.resolve(null),
+    loadImgSafe(qrUrl),
+    loadImgSafe('nthfactory.png'),
+    includeSample && sampleImgUrl ? loadImgSafe(sampleImgUrl) : Promise.resolve(null)
+  ]);
+
+  const W = 1200, lh = 216;
+  const H = sampleImg ? 980 : 248;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const lx = 16, ly = 16, lw = W - 32;
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(lx, ly, lw, lh);
+
+  const barW = 540;
+  if (barImg) ctx.drawImage(barImg, lx + 14, ly + 14, barW, 128);
+  if (logoImg) ctx.drawImage(logoImg, lx + 14, ly + 152, 44, 44);
+  ctx.fillStyle = '#000000';
+  ctx.font = 'bold 28px Consolas, monospace';
+  ctx.fillText(code, lx + 66, ly + 184);
+
+  const inX = lx + barW + 20, boxW = 204, boxH = lh - 28;
+  ctx.strokeRect(inX, ly + 14, boxW, boxH);
+  ctx.font = 'bold 26px Arial, sans-serif';
+  ctx.fillText('IN', inX + 12, ly + 48);
+
+  const cutX = inX + boxW + 14;
+  ctx.strokeRect(cutX, ly + 14, boxW, boxH);
+  ctx.fillText('CẮT', cutX + 12, ly + 48);
+
+  const qrX = cutX + boxW + 16, qrSize = 172;
+  if (qrImg) ctx.drawImage(qrImg, qrX + 8, ly + 10, qrSize, qrSize);
+  ctx.font = 'bold 18px Consolas, monospace';
+  ctx.fillText(ngay, qrX + 26, ly + 202);
+
+  if (sampleImg) {
+    const pad = 16, topY = ly + lh + 18, maxH = H - topY - 16, maxW = W - pad * 2;
+    const ratio = Math.min(maxW / sampleImg.width, maxH / sampleImg.height);
+    const dw = sampleImg.width * ratio, dh = sampleImg.height * ratio;
+    ctx.drawImage(sampleImg, (W - dw) / 2, topY + (maxH - dh) / 2, dw, dh);
+  }
+  return cv;
+}
+
+async function copyLabelToClipboard(code, ngay, btnEl) {
+  try {
+    const cv = await buildLabelCanvas(code, ngay, false);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    if (!blob || !navigator.clipboard || typeof ClipboardItem === 'undefined') {
+      await downloadLabelPng(code, ngay, false);
+      return;
+    }
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    if (btnEl) {
+      const old = btnEl.textContent;
+      btnEl.textContent = 'Đã copy!';
+      setTimeout(() => { btnEl.textContent = old; }, 1400);
+    }
+  } catch (_) {
+    await downloadLabelPng(code, ngay, false);
+  }
+}
+
+async function downloadLabelPng(code, ngay, includeSample = false) {
+  const cv = await buildLabelCanvas(code, ngay, includeSample);
+  const a = document.createElement('a');
+  a.href = cv.toDataURL('image/png');
+  a.download = `${code}${includeSample ? '_kem_anh' : '_tem'}.png`;
+  a.click();
+}
+
 function printSingleLabel(code, ngay){
   const portal=$('printPortal'); portal.classList.remove('hide');
   portal.innerHTML=`<div class="tem-lo"><div><img class="tem-vach" src="${makeBarcode(code)}" alt="" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code)}" alt="" /><div style="font-size:4.2pt">${ngay}</div></div></div>${sampleImgUrl?`<img src="${sampleImgUrl}" style="width:100%;max-height:170mm;object-fit:contain;margin-top:6mm" />`:''}`;
@@ -825,7 +915,30 @@ $('btnAddWorker').addEventListener('click',()=>{ const n=($('newWorkerInp').valu
 $('btnClearWorker').addEventListener('click',()=>{ state.worker='TAT_CA'; $('workerFilterLabel').textContent='Người: Tất cả'; renderBoard(); renderWorkload(); });
 $('btnClearHist').addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS.hist); renderHist(); });
 $('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('hide'));
-$('loginForm').addEventListener('submit',e=>{ e.preventDefault(); AUTH={staff:$('lStaff').value,stage:$('lStage').value}; localStorage.setItem(LS.auth,JSON.stringify(AUTH)); updateAuthUI(); $('loginModal').classList.add('hide'); });
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const staff = $('lStaff').value, password = $('lPass').value, stage = $('lStage').value;
+  $('lErr').classList.add('hide');
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ op: 'dang_nhap', staff, password, stage })
+    });
+    const text = await res.text();
+    let d = null;
+    try { d = JSON.parse(text); } catch (_) {}
+    if (d && d.ok === false) {
+      $('lErr').textContent = d.loi || 'Sai thông tin đăng nhập';
+      $('lErr').classList.remove('hide');
+      return;
+    }
+  } catch (_) {}
+  AUTH = { staff, stage, at: Date.now() };
+  localStorage.setItem(LS.auth, JSON.stringify(AUTH));
+  updateAuthUI();
+  $('loginModal').classList.add('hide');
+});
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
 $('btnGenQr').addEventListener('click',renderQr);
 $('btnSyncQr').addEventListener('click',syncQr);
@@ -845,7 +958,23 @@ $('btnPushBatch').addEventListener('click',async()=>{
   pushHist(tag,`ĐẨY ${rows.length} lô`,'ok'); $('qrBatchId').value=tag.replace(/\s+/g,'-').toUpperCase(); $('qrCount').value=rows.reduce((s,r)=>s+Math.max(1,r.qty_sheets),0); switchView('daylo'); renderQr();
 });
 
-updateAuthUI(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); renderHist(); addDesignRow(); loadBoard(false);
+async function syncStaffFromBackend() {
+  try {
+    const r = await fetch(`${API_URL}?op=nhan_su`, { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.ok && Array.isArray(d.nhan_su) && d.nhan_su.length) {
+      const names = d.nhan_su.map(x => String(x.ten || x.name || '').trim()).filter(Boolean);
+      if (names.length) {
+        const merged = Array.from(new Set([...names, ...getWorkers()]));
+        localStorage.setItem(LS.workers, JSON.stringify(merged));
+        $('workerSel').innerHTML = merged.map(w => `<option>${w}</option>`).join('');
+        $('lStaff').innerHTML = merged.map(w => `<option>${w}</option>`).join('');
+        renderWorkload();
+      }
+    }
+  } catch (_) {}
+}
+updateAuthUI(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); syncStaffFromBackend(); renderHist(); addDesignRow(); loadBoard(false);
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 15000);
 </script>
 </body>
