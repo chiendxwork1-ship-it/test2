@@ -319,6 +319,16 @@
       border:1px solid var(--line); padding:6px; object-fit:contain;
     }
 
+  
+    .main { padding:10px 12px; gap:8px; }
+    .card { padding:10px 12px; border-radius:10px; }
+    .bar { padding:7px 10px; border-radius:10px; }
+    .tm-card { padding:8px 10px; gap:5px; }
+    .tm-flow { font-size:10px; gap:3px; }
+    .bulk-box { padding:6px 8px; gap:4px; }
+    .qscan-qr-img { width:92px; height:92px; padding:4px; }
+    .qscan-code-box { font-size:12px; padding:6px 8px; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -331,7 +341,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v28</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v29</span></div>
       </div>
     </div>
 
@@ -695,7 +705,7 @@
           </div>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
-          Mục riêng cho bộ phận <b>QC</b> kiểm tra chất lượng sau khi cắt xong — đã tách khỏi màn <b>Việc của tôi</b> và <b>Bàn Tổ máy</b> để thợ vận hành tập trung In/Cắt.
+          Hàng đợi QC (đã cắt xong / lỗi bù).
         </div>
         <div id="qcList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px"></div>
       </div>
@@ -2913,7 +2923,7 @@ liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') l
     <div class="modal-hdr">
       <div>
         <div id="qscanTitle" style="font-weight:800">Xem nhanh mã &amp; Quét lô</div>
-        <div id="qscanSub" style="font-size:11px;color:var(--muted)">Mở nhanh mã QR/Barcode để ghi nhận hoặc chuyển sang Quét PASS</div>
+        <div id="qscanSub" style="font-size:11px;color:var(--muted)">QR/mã lô · ghi nhanh hoặc chuyển Quét PASS</div>
       </div>
       <button type="button" class="ghost sm" onclick="closeQuickScanModal()">✕</button>
     </div>
