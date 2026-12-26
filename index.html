@@ -139,6 +139,20 @@
     .modal-bg { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; padding:14px; z-index:90; }
     .modal-box { background:#fff; border-radius:12px; width:100%; max-width:380px; padding:16px; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,.25); }
 
+    .view-mode-bar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px; }
+    .overview-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px; margin-bottom:8px; }
+    .ov-card { border:1px solid var(--line); border-radius:9px; padding:8px 10px; background:#fff; cursor:pointer; }
+    .ov-card:hover { border-color:var(--brand); background:#f8fafc; }
+    .ov-card.err { border-left:4px solid var(--err); }
+    .ov-card.warn { border-left:4px solid var(--warn); }
+    .ov-card.cut { border-left:4px solid var(--brand2); }
+    .ov-card.done { border-left:4px solid var(--ok); }
+    .ov-top { display:flex; justify-content:space-between; align-items:center; gap:6px; font-weight:800; font-size:12.5px; }
+    .ov-meta { font-size:11px; color:var(--muted); margin-top:3px; display:flex; flex-wrap:wrap; gap:6px; }
+    .compact-tbl { width:100%; border-collapse:collapse; font-size:12px; }
+    .compact-tbl th, .compact-tbl td { border:1px solid var(--line); padding:5px 7px; text-align:left; }
+    .compact-tbl th { background:#f1f5f9; font-size:11px; text-transform:uppercase; }
+    .pager-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--muted); }
     .table-wrap { overflow-x:auto; margin-bottom:8px; }
     table { width:100%; min-width:740px; border-collapse:collapse; font-size:12px; }
     th, td { border:1px solid var(--line); padding:5px; text-align:left; }
@@ -460,7 +474,7 @@ let SCAN_SEQ = 0, liveTimer = null, camStream = null, camRaf = null, sheetMapSta
 let AUTH = (()=>{ try{return JSON.parse(localStorage.getItem(LS_AUTH_KEY)||'null');}catch(_){return null;} })();
 const $ = id => document.getElementById(id);
 
-let state = { items:[], stageFilter:'TAT_CA', customerFilter:'TAT_CA', stationFilter:'TAT_CA', workerFilter:'TAT_CA', agingOnly:false, q:'' };
+let state = { items:[], stageFilter:'TAT_CA', customerFilter:'TAT_CA', stationFilter:'TAT_CA', workerFilter:'TAT_CA', agingOnly:false, q:'', viewMode:'overview', page:1, pageSize:20, expandedBatches:new Set() };
 
 const log = msg => { const t = new Date().toLocaleTimeString('vi-VN'); $('logBox').textContent = `[${t}] ${msg}
 ` + $('logBox').textContent; };
@@ -631,18 +645,102 @@ function renderBatchItem(b, orderNorm=''){
   return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · In: ${b.need_print?'CÓ':'KHÔNG'}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
 }
 
+function setBoardViewMode(mode){
+  state.viewMode = mode;
+  state.page = 1;
+  renderBoard();
+}
+function changeBoardPage(delta){
+  state.page = Math.max(1, state.page + delta);
+  renderBoard();
+}
 function renderBoard(){
   const list = getFilteredItems();
-  $('filterSummary').textContent = `Khách: ${state.customerFilter} · Người: ${state.workerFilter} · Công đoạn: ${state.stageFilter} · Trạm: ${state.stationFilter} · ${list.length} lô`;
-  const stages = [['LỖI_TÁI_NESTING','1. Lỗi / Tái-nesting'],['CHỜ_IN_UV','2. Chờ In UV'],['CHỜ_CẮT','3. Chờ Cắt'],['ĐÃ_CẮT_XONG','4. Đã cắt xong']];
-  const html = stages.map(([st,lbl])=>{
-    const grp = list.filter(x=>normStatus(x.status)===st); if(!grp.length) return '';
-    return `<div class="stage-hdr s-${st}"><span>${lbl}</span><span>${grp.length} lô · ${grp.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²</span></div>`+grp.map(b=>renderBatchItem(b,'')).join('');
-  }).join('');
-  $('stageBoard').innerHTML = html || '<div style="font-size:12px;color:var(--muted)">Không có lô khớp bộ lọc.</div>';
+  const total = list.length;
+  const perPage = state.viewMode === 'table' ? 50 : (state.viewMode === 'overview' ? 36 : 15);
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  state.page = Math.max(1, Math.min(state.page, totalPages));
+  const slice = list.slice((state.page - 1) * perPage, state.page * perPage);
+
+  $('filterSummary').textContent = `Khách: ${state.customerFilter} · Người: ${state.workerFilter} · Công đoạn: ${state.stageFilter} · Trạm: ${state.stationFilter} · ${total} lô`;
+
+  const modeBar = `
+    <div class="view-mode-bar">
+      <div class="chips">
+        <span class="chip ${state.viewMode==='overview'?'active':''}" onclick="setBoardViewMode('overview')">Tổng quan (${total})</span>
+        <span class="chip ${state.viewMode==='table'?'active':''}" onclick="setBoardViewMode('table')">Bảng gọn</span>
+        <span class="chip ${state.viewMode==='detail'?'active':''}" onclick="setBoardViewMode('detail')">Chi tiết</span>
+      </div>
+      <span style="font-size:11.5px;color:var(--muted);margin-left:auto">Chạm lô để xem chi tiết / thao tác</span>
+    </div>`;
+
+  if(!total){
+    $('stageBoard').innerHTML = modeBar + '<div style="font-size:12px;color:var(--muted)">Không có lô khớp bộ lọc.</div>';
+    return;
+  }
+
+  let bodyHtml = '';
+  if(state.viewMode === 'overview'){
+    const assign = getAssignments();
+    bodyHtml = '<div class="overview-grid">' + slice.map(b => {
+      const st = normStatus(b.status);
+      const cls = st==='LỖI_TÁI_NESTING'?'err':st==='CHỜ_IN_UV'?'warn':st==='ĐÃ_CẮT_XONG'?'done':'cut';
+      const own = assign[b.batch_id];
+      return `
+        <div class="ov-card ${cls}" onclick="state.expandedBatches.add('${b.batch_id}');setBoardViewMode('detail')">
+          <div class="ov-top"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.batch_id}</span><span class="badge b-${st}">${st.replace('_',' ')}</span></div>
+          <div class="ov-meta"><span><b>${b.customer}</b></span><span>VL: <b>${b.material||'-'}</b></span><span>${b.area_num.toFixed(2)} m²</span><span>${b.cut_station||'-'}</span>${b.aging_h>=24&&st!=='ĐÃ_CẮT_XONG'?`<span class="badge b-age">${b.aging_h}h</span>`:''}</div>
+          <div class="ov-meta">${own?`<span>👤 ${own.worker}</span>`:'<span>Chưa giao</span>'}${b.drive_folder_url?`<a href="${b.drive_folder_url}" target="_blank" onclick="event.stopPropagation()">Drive</a>`:''}</div>
+        </div>`;
+    }).join('') + '</div>';
+  } else if(state.viewMode === 'table'){
+    const assign = getAssignments();
+    bodyHtml = `
+      <div class="table-wrap" style="margin-bottom:0">
+        <table class="compact-tbl">
+          <thead><tr><th>Mã lô</th><th>Khách</th><th>VL</th><th>m²</th><th>Trạm</th><th>Trạng thái</th><th>Người</th><th>Tồn</th><th>Thao tác nhanh</th></tr></thead>
+          <tbody>` + slice.map(b => {
+            const st = normStatus(b.status);
+            const own = assign[b.batch_id]?.worker || '-';
+            return `<tr>
+              <td><b>${b.batch_id}</b><div style="font-size:10.5px;color:var(--muted)">${b.design_tag||''}</div></td>
+              <td>${b.customer}</td>
+              <td>${b.material||'-'}</td>
+              <td style="text-align:right">${b.area_num.toFixed(2)}</td>
+              <td>${b.cut_station||'-'}</td>
+              <td><span class="badge b-${st}">${st}</span></td>
+              <td>${own}</td>
+              <td>${b.aging_h}h</td>
+              <td style="white-space:nowrap">
+                <button class="sec" style="padding:2px 6px;font-size:11px" onclick="sendEvent('${b.batch_id}','','IN_UV','XONG_IN')">In</button>
+                <button class="ok" style="padding:2px 6px;font-size:11px" onclick="sendEvent('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Cắt</button>
+                <button class="sec" style="padding:2px 6px;font-size:11px" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR</button>
+              </td>
+            </tr>`;
+          }).join('') + `</tbody>
+        </table>
+      </div>`;
+  } else {
+    const stages = [['LỖI_TÁI_NESTING','1. Lỗi / Tái-nesting'],['CHỜ_IN_UV','2. Chờ In UV'],['CHỜ_CẮT','3. Chờ Cắt'],['ĐÃ_CẮT_XONG','4. Đã cắt xong']];
+    bodyHtml = stages.map(([st,lbl])=>{
+      const grp = slice.filter(x=>normStatus(x.status)===st); if(!grp.length) return '';
+      return `<div class="stage-hdr s-${st}"><span>${lbl}</span><span>${grp.length} lô trang này</span></div>`+grp.map(b=>renderBatchItem(b,'')).join('');
+    }).join('');
+  }
+
+  const pagerHtml = totalPages > 1 ? `
+    <div class="pager-bar">
+      <span>Trang <b>${state.page}</b> / ${totalPages} (${perPage} lô/trang)</span>
+      <div style="display:flex;gap:6px">
+        <button class="sec" ${state.page<=1?'disabled':''} onclick="changeBoardPage(-1)">‹ Trước</button>
+        <button class="sec" ${state.page>=totalPages?'disabled':''} onclick="changeBoardPage(1)">Sau ›</button>
+      </div>
+    </div>` : '';
+
+  $('stageBoard').innerHTML = modeBar + bodyHtml + pagerHtml;
 }
 
-function setCustomerFilter(c){ state.customerFilter = c; renderCustomerMatrix(); renderBoard(); }
+function setCustomerFilter(c){ state.customerFilter = c; state.page = 1; renderCustomerMatrix(); renderBoard(); }
 
 async function postJson(payload){
   try {
@@ -1006,16 +1104,16 @@ function setupLiveSync(){
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
-document.querySelectorAll('.kpi').forEach(k=>k.addEventListener('click',()=>{ document.querySelectorAll('.kpi').forEach(x=>x.classList.remove('active')); k.classList.add('active'); state.stageFilter=k.dataset.stage; renderBoard(); }));
-document.querySelectorAll('#stationChips .chip').forEach(c=>c.addEventListener('click',()=>{ document.querySelectorAll('#stationChips .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.stationFilter=c.dataset.st; renderBoard(); }));
+document.querySelectorAll('.kpi').forEach(k=>k.addEventListener('click',()=>{ document.querySelectorAll('.kpi').forEach(x=>x.classList.remove('active')); k.classList.add('active'); state.stageFilter=k.dataset.stage; state.page=1; renderBoard(); }));
+document.querySelectorAll('#stationChips .chip').forEach(c=>c.addEventListener('click',()=>{ document.querySelectorAll('#stationChips .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.stationFilter=c.dataset.st; state.page=1; renderBoard(); }));
 document.querySelectorAll('.chip[data-sample]').forEach(c=>c.addEventListener('click',()=>{ $('orderInput').value=c.dataset.sample; doLookup(); }));
-$('quickSearchInput').addEventListener('input',e=>{ state.q=e.target.value.trim(); renderBoard(); });
+$('quickSearchInput').addEventListener('input',e=>{ state.q=e.target.value.trim(); state.page=1; renderBoard(); });
 $('btnRetryOutbox').addEventListener('click',retryOutbox);
 $('btnAddWorker').addEventListener('click',addCustomWorker);
 $('btnClearWorker').addEventListener('click',()=>filterByWorker('TAT_CA'));
 $('btnUndoLast').addEventListener('click',undoLastAction);
 $('btnClearHist').addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS_HIST_KEY); renderHistory(); });
-$('chkAgingOnly').addEventListener('change',e=>{ state.agingOnly=e.target.checked; renderBoard(); });
+$('chkAgingOnly').addEventListener('change',e=>{ state.agingOnly=e.target.checked; state.page=1; renderBoard(); });
 $('sortSelect').addEventListener('change',renderBoard);
 $('btnQueue').addEventListener('click',()=>loadBoard(true));
 $('btnRefreshNow').addEventListener('click',()=>loadBoard(true));
