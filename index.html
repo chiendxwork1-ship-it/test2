@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH Điều Độ Thông Minh — Khách / Công Đoạn / Độ Tồn</title>
+  <title>NTH Điều Độ Thông Minh — Khách / Công Đoạn / Độ Tồn / Giao Việc</title>
   <style>
     :root { --bg:#0b1220; --card:#131c2e; --card2:#0d1524; --line:#26354f; --txt:#f1f5f9; --muted:#94a3b8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --acc:#38bdf8; }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--txt); padding:12px; }
-    .wrap { max-width:1360px; margin:0 auto; display:grid; gap:10px; }
+    .wrap { max-width:1380px; margin:0 auto; display:grid; gap:10px; }
     .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); padding:10px; border-radius:10px; border:1px solid var(--line); }
     .tabs { display:flex; gap:6px; }
     .tab { padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card2); color:var(--txt); cursor:pointer; font-weight:600; }
@@ -33,9 +33,9 @@
     .main { display:grid; grid-template-columns:390px 1fr; gap:10px; align-items:start; }
     @media (max-width:1020px){ .main{ grid-template-columns:1fr; } }
     .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
-    h3 { margin:0 0 8px; font-size:14px; color:var(--acc); display:flex; justify-content:space-between; align-items:center; }
+    h3 { margin:0 0 8px; font-size:14px; color:var(--acc); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
     .meta { color:var(--muted); font-size:12px; }
-    .cust-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:8px; margin-bottom:10px; }
+    .cust-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px; margin-bottom:10px; }
     .cust-box { background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:8px; cursor:pointer; }
     .cust-box.active { border-color:var(--acc); background:#10223b; }
     .meter { height:6px; border-radius:999px; background:#1e293b; overflow:hidden; margin-top:6px; display:flex; }
@@ -59,14 +59,16 @@
     .b-CUT_DONE { background:#14532d; color:#bbf7d0; }
     .b-ERROR { background:#7f1d1d; color:#fecaca; }
     .b-age { background:#3f1d0b; color:#fdba74; }
-    .actions { display:flex; gap:5px; flex-wrap:wrap; margin-top:7px; }
+    .b-owner { background:#164e63; color:#bae6fd; }
+    .actions { display:flex; gap:5px; flex-wrap:wrap; margin-top:7px; align-items:center; }
+    .chk-done { display:inline-flex; align-items:center; gap:4px; font-size:12px; padding:4px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
     .next-step { margin-top:6px; padding:6px 8px; border-radius:6px; background:#091526; border:1px dashed #2e4a70; font-size:12px; color:#bae6fd; }
     table { width:100%; border-collapse:collapse; font-size:12px; }
     th, td { border:1px solid var(--line); padding:5px; text-align:left; }
     th { background:var(--card2); color:var(--muted); }
     td input, td select { width:100%; padding:4px 6px; font-size:12px; }
     a { color:#7dd3fc; text-decoration:none; }
-    pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:11px; color:#cbd5e1; max-height:150px; overflow:auto; }
+    pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:11px; color:#cbd5e1; max-height:170px; overflow:auto; }
     .hide { display:none; }
   </style>
 </head>
@@ -87,7 +89,6 @@
       <span class="meta" id="syncBadge">Đang tải...</span>
     </div>
 
-    <!-- KPI LỌC NHANH THEO CÔNG ĐOẠN -->
     <div class="grid-top">
       <div class="kpi active" data-stage="ALL"><div class="lbl">Tổng lô tồn</div><div class="val" id="kAll">-</div><div class="sub" id="kAllSub">Tất cả khách</div></div>
       <div class="kpi" data-stage="WAIT_PRINT"><div class="lbl">Chờ In UV</div><div class="val" id="kPrint">-</div><div class="sub" id="kPrintSub">need_print=TRUE</div></div>
@@ -98,7 +99,6 @@
 
     <section id="tab-ops">
       <div class="main">
-        <!-- CỘT TRÁI: TRA CỨU ĐƠN NHANH CHO MÁY / QC -->
         <div class="card">
           <h3>Tra cứu mã đơn (Scan / Lookup)</h3>
           <div class="bar" style="padding:0;border:0;background:none;margin-bottom:8px">
@@ -118,8 +118,28 @@
           <pre id="logBox"></pre>
         </div>
 
-        <!-- CỘT PHẢI: MA TRẬN THEO KHÁCH + CÔNG ĐOẠN + ĐỘ TỒN -->
         <div class="card">
+          <div class="card" style="margin-bottom:10px;background:var(--card2)">
+            <h3>
+              <span>Giao việc & Tích việc theo Máy / Người</span>
+              <span class="meta" id="workerFilterBadge">Đang xem: Tất cả người</span>
+            </h3>
+            <div class="bar" style="padding:6px 8px;margin-bottom:8px">
+              <select id="workerSelect"></select>
+              <select id="machineAssignSelect">
+                <option value="PRINT">Máy In UV (PRINT)</option>
+                <option value="CUT_1">Máy Cắt 1 (CUT_1)</option>
+                <option value="CUT_2">Máy Cắt 2 (CUT_2)</option>
+                <option value="HAND_CUT">Cắt Tay (HAND_CUT)</option>
+                <option value="QC">QC</option>
+              </select>
+              <input id="newWorkerInput" placeholder="Thêm tên thợ/ca..." style="width:140px" />
+              <button class="sec" id="btnAddWorker">+ Lưu người</button>
+              <button class="sec" id="btnClearWorkerFilter">Bỏ lọc người</button>
+            </div>
+            <div id="workloadBoard" class="cust-grid" style="margin-bottom:0"></div>
+          </div>
+
           <h3>
             <span>Tổng quan tồn theo Khách & Công đoạn</span>
             <span class="meta" id="filterSummary"></span>
@@ -185,7 +205,10 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
-const LS_KEY = 'nth_smart_board_v1';
+const LS_KEY = 'nth_smart_board_v2';
+const LS_ASSIGN_KEY = 'nth_assign_v1';
+const LS_WORKERS_KEY = 'nth_workers_v1';
+const DEFAULT_WORKERS = ['Mạnh', 'Bình', 'Thu', 'Thợ In 1', 'Thợ Cắt 1', 'QC'];
 const inflight = new Set();
 const $ = id => document.getElementById(id);
 
@@ -194,6 +217,7 @@ let state = {
   stageFilter: 'ALL',
   customerFilter: 'ALL',
   stationFilter: 'ALL',
+  workerFilter: 'ALL',
   agingOnly: false
 };
 
@@ -202,6 +226,63 @@ const log = msg => {
   $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent;
 };
 const normOrder = raw => String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
+const getAssignments = () => {
+  try { return JSON.parse(localStorage.getItem(LS_ASSIGN_KEY) || '{}'); } catch (_) { return {}; }
+};
+const saveAssignments = map => localStorage.setItem(LS_ASSIGN_KEY, JSON.stringify(map));
+const getWorkers = () => {
+  try {
+    const extra = JSON.parse(localStorage.getItem(LS_WORKERS_KEY) || '[]');
+    return Array.from(new Set([...DEFAULT_WORKERS, ...(Array.isArray(extra) ? extra : [])]));
+  } catch (_) { return DEFAULT_WORKERS.slice(); }
+};
+
+function renderWorkerSelect() {
+  const cur = $('workerSelect').value;
+  const workers = getWorkers();
+  $('workerSelect').innerHTML = workers.map(w => `<option value="${w}">${w}</option>`).join('');
+  if (cur && workers.includes(cur)) $('workerSelect').value = cur;
+}
+
+function addCustomWorker() {
+  const name = ($('newWorkerInput').value || '').trim();
+  if (!name) return;
+  const extra = getWorkers().filter(w => !DEFAULT_WORKERS.includes(w));
+  if (!DEFAULT_WORKERS.includes(name) && !extra.includes(name)) {
+    extra.push(name);
+    localStorage.setItem(LS_WORKERS_KEY, JSON.stringify(extra));
+  }
+  $('newWorkerInput').value = '';
+  renderWorkerSelect();
+  $('workerSelect').value = name;
+  renderWorkloadBoard();
+}
+
+function filterByWorker(name) {
+  state.workerFilter = state.workerFilter === name ? 'ALL' : name;
+  $('workerFilterBadge').textContent = 'Đang xem: ' + (state.workerFilter === 'ALL' ? 'Tất cả người' : state.workerFilter);
+  renderWorkloadBoard();
+  renderBoard();
+}
+
+function renderWorkloadBoard() {
+  const assign = getAssignments();
+  const workers = getWorkers();
+  $('workloadBoard').innerHTML = workers.map(name => {
+    const owned = state.items.filter(b => (assign[b.batch_id]?.worker || '') === name && String(b.status).toUpperCase() !== 'CUT_DONE');
+    const area = owned.reduce((s, x) => s + Number(x.area_m2 || 0), 0);
+    const active = state.workerFilter === name;
+    return `
+      <div class="cust-box ${active ? 'active' : ''}" onclick="filterByWorker('${name.replace(/'/g, "\\'")}')">
+        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px">
+          <span>${name}</span>
+          <span>${owned.length} lô</span>
+        </div>
+        <div class="meta">Đang nhận: <b>${area.toFixed(2)} m²</b></div>
+      </div>`;
+  }).join('');
+}
+
 const inferCustomer = b => {
   const tag = String(b.design_tag || b.batch_id || '').toUpperCase();
   if (tag.startsWith('GEN')) return 'GEN';
@@ -242,14 +323,12 @@ function renderKPIs() {
   const cutL = bySt('WAIT_CUT');
   const errL = bySt('ERROR');
   const doneL = bySt('CUT_DONE');
-  const cutArea = cutL.reduce((s, x) => s + x.area_num, 0);
-
   $('kAll').textContent = all.length;
   $('kAllSub').textContent = `${all.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m² tổng`;
   $('kPrint').textContent = printL.length;
   $('kPrintSub').textContent = `${printL.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m² chờ in`;
   $('kCut').textContent = cutL.length;
-  $('kCutSub').textContent = `${cutArea.toFixed(2)} m² chờ cắt`;
+  $('kCutSub').textContent = `${cutL.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m² chờ cắt`;
   $('kErr').textContent = errL.length;
   $('kDone').textContent = doneL.length;
 }
@@ -299,10 +378,12 @@ function renderCustomerMatrix() {
 }
 
 function getFilteredItems() {
+  const assign = getAssignments();
   let list = state.items.slice();
   if (state.stageFilter !== 'ALL') list = list.filter(b => String(b.status).toUpperCase() === state.stageFilter);
   if (state.customerFilter !== 'ALL') list = list.filter(b => b.customer === state.customerFilter);
   if (state.stationFilter !== 'ALL') list = list.filter(b => String(b.cut_station).toUpperCase() === state.stationFilter);
+  if (state.workerFilter !== 'ALL') list = list.filter(b => (assign[b.batch_id]?.worker || '') === state.workerFilter);
   if (state.agingOnly) list = list.filter(b => b.aging_h >= 24);
 
   const sortMode = $('sortSelect').value;
@@ -319,6 +400,7 @@ function getFilteredItems() {
 function renderBatchRow(b, orderNorm = '') {
   const st = String(b.status || '').toUpperCase();
   const hot = b.aging_h >= 24 && st !== 'CUT_DONE';
+  const own = getAssignments()[b.batch_id];
   const linkHtml = b.drive_folder_url
     ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive nesting</a>`
     : `<span class="meta">Chưa có link Drive</span>`;
@@ -329,6 +411,7 @@ function renderBatchRow(b, orderNorm = '') {
           <strong>${b.batch_id}</strong>
           <span class="badge b-${st}">${st}</span>
           <span class="badge">${b.customer}</span>
+          ${own ? `<span class="badge b-owner">${own.worker} @ ${own.machine}</span>` : ''}
           ${hot ? `<span class="badge b-age">Tồn ${b.aging_h}h</span>` : ''}
         </div>
         <div class="meta" style="margin-top:4px">
@@ -336,8 +419,13 @@ function renderBatchRow(b, orderNorm = '') {
         </div>
         <div class="next-step">${nextActionText(b)}</div>
         <div class="actions">
+          <button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button>
           <button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button>
           <button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station || 'CUT_1'}','DONE_CUT')">Xong Cắt</button>
+          <label class="chk-done">
+            <input type="checkbox" ${st === 'CUT_DONE' ? 'checked' : ''} onchange="if(this.checked) sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station || 'CUT_1'}','DONE_CUT')" />
+            Tích xong
+          </label>
           <button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','QC_ERR')">Lỗi QC</button>
         </div>
       </div>
@@ -347,7 +435,7 @@ function renderBatchRow(b, orderNorm = '') {
 
 function renderBoard() {
   const list = getFilteredItems();
-  $('filterSummary').textContent = `Khách: ${state.customerFilter} · Công đoạn: ${state.stageFilter} · Trạm: ${state.stationFilter} · ${list.length} lô`;
+  $('filterSummary').textContent = `Khách: ${state.customerFilter} · Người: ${state.workerFilter} · Công đoạn: ${state.stageFilter} · Trạm: ${state.stationFilter} · ${list.length} lô`;
   if (!list.length) {
     $('stageBoard').innerHTML = '<div class="meta">Không có lô khớp bộ lọc hiện tại.</div>';
     return;
@@ -380,13 +468,47 @@ function setCustomerFilter(c) {
   renderBoard();
 }
 
+async function postJson(payload) {
+  await fetch(API_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+}
+
+async function assignBatch(batchId, orderNorm) {
+  const worker = $('workerSelect').value;
+  const machine = $('machineAssignSelect').value;
+  const map = getAssignments();
+  map[batchId] = { worker, machine, at: Date.now() };
+  saveAssignments(map);
+  renderWorkloadBoard();
+  renderBoard();
+  if (normOrder($('orderInput').value)) doLookup();
+
+  await postJson({
+    op: 'scan_event',
+    request_id: 'ASG_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    target_type: 'BATCH',
+    target_id: batchId,
+    batch_id: batchId,
+    order_norm: orderNorm || '',
+    station: machine,
+    action: 'ASSIGN_BATCH',
+    actor: ($('actorInput').value || '').trim() || 'DIEU_DO',
+    note: `Giao cho ${worker} @ ${machine}`
+  });
+  log(`ASSIGN ${batchId} -> ${worker} (${machine})`);
+}
+
 async function loadBoard(forceLive = false) {
   if (!forceLive) {
     try {
       const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
       if (saved && Array.isArray(saved.items)) {
         state.items = enrichItems(saved.items);
-        renderKPIs(); renderCustomerMatrix(); renderBoard();
+        renderKPIs(); renderWorkloadBoard(); renderCustomerMatrix(); renderBoard();
         $('syncBadge').textContent = 'Cache cục bộ (đang đối chiếu...)';
       }
     } catch (_) {}
@@ -396,7 +518,7 @@ async function loadBoard(forceLive = false) {
     const data = await res.json();
     state.items = enrichItems(data.items || []);
     localStorage.setItem(LS_KEY, JSON.stringify({ ts: Date.now(), items: state.items }));
-    renderKPIs(); renderCustomerMatrix(); renderBoard();
+    renderKPIs(); renderWorkloadBoard(); renderCustomerMatrix(); renderBoard();
     $('syncBadge').textContent = 'Live ' + new Date().toLocaleTimeString('vi-VN');
   } catch (e) {
     $('syncBadge').textContent = 'Lỗi tải live';
@@ -415,15 +537,6 @@ async function doLookup() {
   $('lookupResult').innerHTML = batches.length
     ? batches.map(b => renderBatchRow(b, ord)).join('')
     : '<div class="meta">Chưa có lô nào map mã này.</div>';
-}
-
-async function postJson(payload) {
-  await fetch(API_URL, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
 }
 
 async function sendEvent(batchId, orderNorm, station, action) {
@@ -538,6 +651,8 @@ document.querySelectorAll('#stationChips .chip').forEach(c => {
 document.querySelectorAll('.chip[data-sample]').forEach(c => {
   c.addEventListener('click', () => { $('orderInput').value = c.dataset.sample; doLookup(); });
 });
+$('btnAddWorker').addEventListener('click', addCustomWorker);
+$('btnClearWorkerFilter').addEventListener('click', () => filterByWorker('ALL'));
 $('chkAgingOnly').addEventListener('change', e => { state.agingOnly = e.target.checked; renderBoard(); });
 $('sortSelect').addEventListener('change', renderBoard);
 $('btnRefreshAll').addEventListener('click', () => loadBoard(true));
@@ -546,6 +661,7 @@ $('orderInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLook
 $('btnAddRow').addEventListener('click', () => addDesignRow());
 $('btnPushBatch').addEventListener('click', pushDesignBatch);
 
+renderWorkerSelect();
 addDesignRow({ mat: 'M2', w: 910, h: 730, q: 1, area: '0.6643' });
 loadBoard(false);
 </script>
