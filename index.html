@@ -553,21 +553,17 @@
     .fd-sec { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#ffffff; display:flex; flex-direction:column; gap:8px; }
     .fd-label { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; }
 
-    /* Hover zoom on file thumbnails & zoom inspector */
+    /* Strong hover zoom on file tiles + floating zoom stage */
     .nest-tile { position:relative; transition:transform .16s ease, box-shadow .16s ease; }
-    .nest-tile:hover { z-index:20; transform:scale(1.12); box-shadow:0 18px 36px rgba(15,23,42,.24); border-color:var(--accent); }
-    .zoom-lens-bar {
-      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
-      padding:8px 12px; border-radius:8px; background:#f8fafc; border:1px solid var(--line);
-    }
+    .nest-tile:hover { z-index:20; transform:scale(1.18); box-shadow:0 20px 42px rgba(15,23,42,.28); border-color:var(--accent); }
     .zoom-stage {
-      position:fixed; right:20px; bottom:20px; width:min(540px, 48vw); max-height:72vh;
+      position:fixed; right:20px; bottom:20px; width:min(680px, 56vw); max-height:82vh;
       background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:12px;
-      box-shadow:0 24px 60px rgba(2,6,23,.55); z-index:350; padding:10px;
+      box-shadow:0 24px 64px rgba(2,6,23,.62); z-index:350; padding:12px;
       display:flex; flex-direction:column; gap:8px; pointer-events:none;
     }
     .zoom-stage img, .zoom-stage canvas {
-      width:100%; max-height:58vh; object-fit:contain; background:#ffffff; border-radius:8px;
+      width:100%; max-height:70vh; object-fit:contain; background:#ffffff; border-radius:8px;
     }
 
   </style>
@@ -582,7 +578,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v51</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.1</span></div>
       </div>
     </div>
 
@@ -1092,7 +1088,6 @@ let CATALOG = {
   stages: [],
   config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
 };
-const DEFAULT_WORKERS = ['Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Mai Trọng Thảo', 'QC'];
 const FALLBACK_CATALOG = {
   workers: ['QC'],
   printers: ['IN_1'],
@@ -1690,15 +1685,111 @@ function updateAuthUI() {
   if (AUTH && AUTH.staff) {
     $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage}`;
     $('btnAuth').textContent = 'Thoát';
-    $('btnAuth').onclick = () => {
-      AUTH = null;
-      localStorage.removeItem(LS.auth);
-      applyRoleNavigation();
-      updateAuthUI();
-      updateGateBadge();
-      syncQuickDispatchControls(getWorkers());
-      showToast('Đã đăng xuất', 'warn');
-    };
+    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); 
+$('btnAutoAssignAll').addEventListener('click', autoBalanceAll);
+$('btnTopLogin').addEventListener('click', () => $('btnAuth').click());
+
+async function initCatalogBootstrap() {
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ op: 'khoi_tao_danh_muc', request_id: 'DM_INIT_V7' })
+    });
+  } catch (_) {}
+}
+
+
+
+
+
+document.querySelectorAll('.tl-strip[data-tl-scope]').forEach(strip => {
+  const scope = strip.dataset.tlScope;
+  strip.querySelectorAll('.tl-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      strip.querySelectorAll('.tl-chip').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      TL_STATE[scope] = btn.dataset.tl;
+      if (scope === 'dieudo') { state.page = 1; renderBoard(); }
+      if (scope === 'gate') renderGateTable();
+      if (scope === 'tomay') renderTomayBoard();
+    });
+  });
+});
+$('ddFromDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('ddToDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('ddStationSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('btnDdClearDate')?.addEventListener('click', () => {
+  if ($('ddFromDate')) $('ddFromDate').value = '';
+  if ($('ddToDate')) $('ddToDate').value = '';
+  if ($('ddStationSel')) $('ddStationSel').value = 'TAT_CA';
+  TL_STATE.dieudo = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="dieudo"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  state.page = 1; renderBoard();
+});
+$('gateSearch')?.addEventListener('input', renderGateTable);
+$('gateDate')?.addEventListener('change', renderGateTable);
+$('btnGateClearTl')?.addEventListener('click', () => {
+  if ($('gateSearch')) $('gateSearch').value = '';
+  if ($('gateDate')) $('gateDate').value = '';
+  TL_STATE.gate = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="gate"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderGateTable();
+});
+$('tomaySearch')?.addEventListener('input', renderTomayBoard);
+$('tomayDate')?.addEventListener('change', renderTomayBoard);
+$('btnTomayClearTl')?.addEventListener('click', () => {
+  if ($('tomaySearch')) $('tomaySearch').value = '';
+  if ($('tomayDate')) $('tomayDate').value = '';
+  TL_STATE.tomay = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="tomay"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderTomayBoard();
+});
+$('evDateFilter')?.addEventListener('change', renderEventsTable);
+$('evSearch')?.addEventListener('input', renderEventsTable);
+
+applyRoleNavigation(); 
+$('btnVtRefresh')?.addEventListener('click', () => loadBoard(true));
+$('vtMachineSel')?.addEventListener('change', renderViecToiBoard);
+$('vtSearch')?.addEventListener('input', renderViecToiBoard);
+
+
+$('qcScopeSel')?.addEventListener('change', renderQcBoard);
+$('qcSearch')?.addEventListener('input', renderQcBoard);
+$('btnQcRefresh')?.addEventListener('click', () => loadBoard(true));
+
+
+$('btnQscanCopy')?.addEventListener('click', async () => {
+  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); } catch (_) {}
+  showToast(`Đã copy mã ${txt}`, 'ok');
+});
+$('btnQscanToPass')?.addEventListener('click', () => {
+  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
+  closeQuickScanModal();
+  switchView('quetpass');
+  if ($('passCode')) { $('passCode').value = txt; $('passCode').focus(); }
+});
+$('btnQscanConfirm')?.addEventListener('click', async () => {
+  const sel = $('qscanActionSel')?.value || 'AUTO';
+  const qty = Math.max(1, Number($('qscanQtyInp')?.value || 1));
+  if ($('passRepeatQty')) $('passRepeatQty').value = String(qty);
+  if ($('passStage')) $('passStage').value = sel;
+  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
+  await submitPass(code, false);
+  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã ghi nhận ${code} (x${qty}).`;
+  setTimeout(closeQuickScanModal, 500);
+});
+$('btnQscanErr')?.addEventListener('click', async () => {
+  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
+  await submitPass(code, true);
+  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã báo lỗi ${code}.`;
+  setTimeout(closeQuickScanModal, 500);
+});
+
+updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuth').textContent = 'Đăng nhập';
@@ -2574,7 +2665,7 @@ $('btnOpenFilterDrawer')?.addEventListener('click', () => toggleFilterDrawer());
       body.innerHTML = `<img src="${img.currentSrc || img.src}" alt="${name}" />`;
     } else if (cv) {
       const outCv = document.createElement('canvas');
-      outCv.width = 960; outCv.height = 600;
+      outCv.width = 1280; outCv.height = 800;
       outCv.getContext('2d').drawImage(cv, 0, 0, outCv.width, outCv.height);
       body.innerHTML = '';
       body.appendChild(outCv);
@@ -3263,7 +3354,7 @@ $('loginForm').addEventListener('submit',async e=>{
   } catch (_) {}
   AUTH = { staff, stage, at: Date.now() };
   localStorage.setItem(LS.auth, JSON.stringify(AUTH));
-  applyRoleNavigation(); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
+  updateAuthUI(); updateGateBadge();
   $('loginModal').classList.add('hide');
 });
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
