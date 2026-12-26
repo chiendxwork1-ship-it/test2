@@ -50,6 +50,39 @@
     button.err { background:var(--err); border-color:var(--err); color:#fff; }
     button.sm { padding:4px 8px; font-size:11.5px; }
     button:disabled { opacity:.5; cursor:not-allowed; }
+
+    button:disabled, select:disabled, input:disabled {
+      opacity:.62;
+      background:#f1f5f9 !important;
+      color:#94a3b8 !important;
+      border:1px dashed #cbd5e1 !important;
+      cursor:not-allowed !important;
+      box-shadow:none !important;
+    }
+    .btn-locked {
+      background:#f8fafc !important;
+      color:#94a3b8 !important;
+      border:1px dashed #cbd5e1 !important;
+      cursor:not-allowed !important;
+    }
+    .locked-banner {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:#fef2f2;
+      border:1px solid #fecaca;
+      color:#991b1b;
+      padding:8px 12px;
+      border-radius:9px;
+      font-size:12px;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+    tr.row-locked td {
+      background:#f8fafc;
+      color:#64748b;
+    }
+
     a.link-btn { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; }
     a.link-btn:hover { text-decoration:underline; }
 
@@ -133,7 +166,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v13</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v14</span></div>
       </div>
     </div>
 
@@ -289,6 +322,7 @@
             <button type="button" class="ghost sm" id="btnRefreshGate">Tải lại</button>
           </div>
         </div>
+        <div id="gateLockBanner" class="locked-banner hide">🔒 Tài khoản hiện tại chưa được phân quyền <b>Duyệt cửa điều tiết</b> — các nút duyệt và ô chỉnh sửa đang bị khóa.</div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
           Chưa duyệt hoặc chưa phân luồng thì lô chưa xuống Tổ Máy; <b>Deadline có thể để trống</b> (hoặc đặt sau) vẫn đẩy được. Tổ trưởng (vd: <b>Vũ Thị Thu</b>) có thể giao riêng hoặc để mặc định theo hệ thống.
         </div>
@@ -515,9 +549,10 @@ function updateGateBadge() {
     el.className = 'pill ok';
     el.textContent = `Được duyệt cửa (${AUTH.staff})`;
   } else {
-    el.className = 'pill warn';
-    el.textContent = 'Chỉ xem (cần quyền duyệt cửa)';
+    el.className = 'pill err';
+    el.textContent = '🔒 Chỉ xem (chưa phân quyền)';
   }
+  if ($('gateLockBanner')) $('gateLockBanner').classList.toggle('hide', canApproveGate());
 }
 function isGateReady(b) {
   const approved = String(b.gate_status || 'CHỜ_DUYỆT').toUpperCase() === 'ĐÃ_DUYỆT';
@@ -551,24 +586,25 @@ function renderGateTable() {
     const dl = String(b.deadline_at || '').slice(0, 16);
     const stOpts = stations.map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('');
     const wOpts = `<option value="">-- Mặc định tổ --</option>` + workers.map(w => `<option value="${w}" ${b.assigned_worker===w?'selected':''}>${w}</option>`).join('');
-    return `<tr class="${ready?'row-ok':'row-warn'}">
+    const dis = canApp ? '' : 'disabled';
+    return `<tr class="${ready?'row-ok':'row-warn'} ${canApp?'':'row-locked'}">
       <td><b>${b.batch_id}</b><div style="font-size:11px;color:var(--muted)">${b.design_tag||''}</div></td>
       <td>${b.customer} · <b>${b.material||'-'}</b></td>
       <td>${b.area_num.toFixed(2)}</td>
       <td><span class="pill ${ready?'ok':'warn'}">${ready?'ĐÃ MỞ':'CHẶN CỬA'}</span></td>
-      <td><input type="datetime-local" id="dl_${b.batch_id}" value="${dl}" style="font-size:11px;padding:3px" /></td>
+      <td><input type="datetime-local" id="dl_${b.batch_id}" value="${dl}" ${dis} style="font-size:11px;padding:3px" /></td>
       <td>
-        <select id="mode_${b.batch_id}" style="font-size:11px;padding:3px">
+        <select id="mode_${b.batch_id}" ${dis} style="font-size:11px;padding:3px">
           <option value="DEFAULT" ${mode==='DEFAULT'?'selected':''}>Mặc định</option>
           <option value="MACHINE" ${mode==='MACHINE'?'selected':''}>Chỉ máy</option>
           <option value="PERSON" ${mode==='PERSON'?'selected':''}>Chỉ người</option>
           <option value="BOTH" ${mode==='BOTH'?'selected':''}>Cả 2</option>
         </select>
       </td>
-      <td><select id="st_${b.batch_id}" style="font-size:11px;padding:3px">${stOpts}</select></td>
-      <td><select id="wk_${b.batch_id}" style="font-size:11px;padding:3px">${wOpts}</select></td>
+      <td><select id="st_${b.batch_id}" ${dis} style="font-size:11px;padding:3px">${stOpts}</select></td>
+      <td><select id="wk_${b.batch_id}" ${dis} style="font-size:11px;padding:3px">${wOpts}</select></td>
       <td style="white-space:nowrap">
-        <button type="button" class="ok sm" ${canApp?'':'disabled'} onclick="approveAndReleaseBatch('${b.batch_id}')">Duyệt &amp; Đẩy</button>
+        <button type="button" class="${canApp?'ok':'btn-locked'} sm" ${dis} title="${canApp?'Duyệt & đẩy xuống Tổ máy':'Chưa có quyền duyệt cửa điều tiết'}" onclick="approveAndReleaseBatch('${b.batch_id}')">${canApp?'Duyệt &amp; Đẩy':'🔒 Khóa quyền'}</button>
       </td>
     </tr>`;
   }).join('') || `<tr><td colspan="9" style="color:var(--muted)">${scope==='PENDING_GATE'?'Đã duyệt hết! Chuyển sang mục "Đã duyệt (đã đẩy xuống máy)" hoặc "Bàn Tổ máy" để xem.':'Không có lô.'}</td></tr>`;
@@ -676,22 +712,7 @@ async function initCatalogBootstrap() {
 }
 
 
-$('scopeViewSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
-$('gateScopeFilter')?.addEventListener('change', renderGateTable);
-$('btnRefreshGate')?.addEventListener('click', () => loadBoard(true));
 
-
-$('lStaff')?.addEventListener('change', () => {
-  const name = $('lStaff').value;
-  const meta = (CATALOG.staffMeta || []).find(x => (x.ten || x['Họ và tên']) === name);
-  if (meta && meta.cong_doan && $('lStage')) {
-    const opts = Array.from($('lStage').options).map(o => o.value);
-    if (opts.includes(meta.cong_doan)) $('lStage').value = meta.cong_doan;
-  }
-});
-$('btnTomayRefresh')?.addEventListener('click', () => loadBoard(true));
-$('tomayGroupFilter')?.addEventListener('change', renderTomayBoard);
-$('tomayScopeFilter')?.addEventListener('change', renderTomayBoard);
 
 updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
@@ -1482,6 +1503,25 @@ async function syncCatalogFromBackend() {
   } catch (_) {}
   applyCatalogToUI();
 }
+
+// Gắn sự kiện bộ lọc ngay khi tải trang (không nằm trong updateAuthUI)
+$('btnAutoAssignAll')?.addEventListener('click', autoBalanceAll);
+$('btnTopLogin')?.addEventListener('click', () => $('btnAuth')?.click());
+$('scopeViewSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('gateScopeFilter')?.addEventListener('change', renderGateTable);
+$('btnRefreshGate')?.addEventListener('click', () => loadBoard(true));
+$('btnTomayRefresh')?.addEventListener('click', () => loadBoard(true));
+$('tomayGroupFilter')?.addEventListener('change', renderTomayBoard);
+$('tomayScopeFilter')?.addEventListener('change', renderTomayBoard);
+$('lStaff')?.addEventListener('change', () => {
+  const name = $('lStaff').value;
+  const meta = (CATALOG.staffMeta || []).find(x => (x.ten || x['Họ và tên']) === name);
+  if (meta && meta.cong_doan && $('lStage')) {
+    const opts = Array.from($('lStage').options).map(o => o.value);
+    if (opts.includes(meta.cong_doan)) $('lStage').value = meta.cong_doan;
+  }
+});
+
 updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); syncCatalogFromBackend(); renderHist(); addDesignRow(); loadBoard(false);
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 15000);
 </script>
