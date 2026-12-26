@@ -1044,6 +1044,7 @@ $('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('h
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const staff = $('lStaff').value, password = $('lPass').value, stage = $('lStage').value;
+  const matchedStaff = (CATALOG.staffMeta || []).find(x => (x.ten || x['Họ và tên']) === staff);
   $('lErr').classList.add('hide');
   try {
     const res = await fetch(API_URL, {
@@ -1116,7 +1117,7 @@ async function syncCatalogFromBackend() {
     const r = await fetch(`${API_URL}?op=danh_muc`, { cache: 'no-store' });
     const d = await r.json();
     if (d && d.ok) {
-      const workers = (d.nhan_su || []).map(x => String(x.ten || x.name || '').trim()).filter(Boolean);
+      const workers = (d.nhan_su || []).map(x => String(x.ten || x['Họ và tên'] || x.name || '').trim()).filter(Boolean);
       const stationsRows = (d.may_tram || []).filter(x => String(x.trang_thai || 'HOAT_DONG').toUpperCase() !== 'NGUNG');
       const printers = stationsRows.filter(x => String(x.loai || '').toUpperCase() === 'IN').map(x => String(x.ma_tram).toUpperCase());
       const cutters = stationsRows.filter(x => String(x.loai || '').toUpperCase() !== 'IN' && String(x.ma_tram).toUpperCase() !== 'QC').map(x => String(x.ma_tram).toUpperCase());
@@ -1125,6 +1126,7 @@ async function syncCatalogFromBackend() {
       const stages = (d.cong_doan || []).map(x => String(x.ten || x).trim()).filter(Boolean);
 
       CATALOG = {
+        staffMeta: d.nhan_su || [],
         workers: workers.length ? workers : FALLBACK_CATALOG.workers,
         printers: printers.length ? printers : FALLBACK_CATALOG.printers,
         cutters: cutters.length ? cutters : FALLBACK_CATALOG.cutters,
