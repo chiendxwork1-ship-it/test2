@@ -454,6 +454,25 @@
     .vt-anchor-dl { font-size:10.5px; color:#e2e8f0; font-weight:600; }
     .tm-card { overflow:hidden; }
 
+  
+    .tree-group-hdr td {
+      background:#eef2ff; color:#0f172a; border-top:2px solid #6366f1; border-bottom:1px solid #c7d2fe;
+      padding:7px 10px; font-weight:800; font-size:12px;
+    }
+    .tree-group-toggle {
+      background:#ffffff !important; border:1px solid #a5b4fc !important; color:#3730a3 !important;
+      padding:2px 7px !important; font-size:11px !important; border-radius:6px !important; margin-right:6px;
+    }
+    .tree-branch-bar {
+      display:inline-block; width:10px; height:14px; border-left:2px solid #94a3b8; border-bottom:2px solid #94a3b8;
+      margin-right:6px; vertical-align:middle; border-bottom-left-radius:3px;
+    }
+    tr.tree-child td:first-child { padding-left:20px; }
+    .tree-pill {
+      display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px;
+      font-size:10.5px; font-weight:700; background:#e0e7ff; color:#1e1b4b; margin-left:6px;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -466,7 +485,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v39</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v40</span></div>
       </div>
     </div>
 
@@ -600,6 +619,7 @@
             </div>
             <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="chkAging" /> &gt;24h</label>
             <button class="ghost sm" id="btnToggleAssign">Giao việc</button>
+            <button class="ghost sm" id="btnGroupTree" title="Gom các lệnh cùng 1 lô thành 1 cụm/cây">Cây lô: Bật</button>
             <button class="ghost sm active" data-mode="table">Bảng gọn</button>
             <button class="ghost sm" data-mode="overview">Tổng quan</button>
             <button class="ghost sm" data-mode="detail">Chi tiết</button>
@@ -1035,7 +1055,8 @@ const FALLBACK_CATALOG = {
 };
 const $ = id => document.getElementById(id);
 
-let state = { items:[], stage:'TAT_CA', customer:'TAT_CA', station:'TAT_CA', worker:'TAT_CA', aging:false, q:'', mode:'table', page:1 };
+let state = { items:[], stage:'TAT_CA', customer:'TAT_CA', station:'TAT_CA', worker:'TAT_CA', aging:false, q:'', mode:'table', page:1, groupTree:true };
+const COLLAPSED_BATCH_GROUPS = new Set();
 let AUTH = (() => { try { return JSON.parse(localStorage.getItem(LS.auth)||'null'); } catch(_){ return null; } })();
 let SCAN_SEQ = 0, liveTimer = null, camStream = null, camRaf = null, sheetMap = {}, sampleImgUrl = '';
 const inflight = new Set(), undoStack = [], LAST_SCAN = new Map(), NEST_CACHE = new Map();
@@ -2086,12 +2107,29 @@ function renderTomayBoard() {
     : (common.map(b => renderTomayCard(b, false)).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chung.</div>');
 }
 
+
+function toggleBatchCluster(key) {
+  if (COLLAPSED_BATCH_GROUPS.has(key)) COLLAPSED_BATCH_GROUPS.delete(key);
+  else COLLAPSED_BATCH_GROUPS.add(key);
+  renderBoard();
+}
+$('btnGroupTree')?.addEventListener('click', () => {
+  state.groupTree = !state.groupTree;
+  const btn = $('btnGroupTree');
+  if (btn) {
+    btn.textContent = state.groupTree ? 'Cây lô: Bật' : 'Cây lô: Tắt';
+    btn.classList.toggle('active', state.groupTree);
+  }
+  state.page = 1;
+  renderBoard();
+});
+
 function renderBoard() {
   const list = filteredItems();
   const per = state.mode==='table'?40:(state.mode==='overview'?32:15);
   const pages = Math.max(1, Math.ceil(list.length/per));
   state.page = Math.max(1, Math.min(state.page, pages));
-  if (typeof syncModeButtons === 'function') syncModeButtons();
+  if (typeof syncModeButtons === 'function') syncModeButtons(); if ($('btnGroupTree')) $('btnGroupTree').classList.toggle('active', state.groupTree);
   const slice = list.slice((state.page-1)*per, state.page*per);
   const as = getAssign();
   $('filterSummary').textContent = `${list.length} lô · Trang ${state.page}/${pages}`;
@@ -2099,14 +2137,15 @@ function renderBoard() {
   if (!slice.length) { $('boardArea').innerHTML = '<div style="color:var(--muted);padding:8px">Không có lô phù hợp.</div>'; $('boardPager').innerHTML=''; return; }
 
   if (state.mode==='table') {
-    $('boardArea').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Mã lô</th><th>Khách</th><th>VL</th><th>m²</th><th>In / Cắt</th><th>Trạng thái</th><th>Người</th><th>Tồn</th><th>File</th><th>Giao &amp; Thao tác</th></tr></thead><tbody>` + slice.map(b => {
+    const renderRow = (b, isChild=false) => {
       const own = as[b.batch_id]?.worker || '—';
       const rowCls = b.status==='LỖI_TÁI_NESTING'?'row-err':b.status==='CHỜ_IN_UV'?'row-warn':b.status==='ĐÃ_CẮT_XONG'?'row-ok':'';
       const curMach = as[b.batch_id]?.machine || (b.status==='CHỜ_IN_UV'&&b.need_print ? (b.print_station||'IN_1') : (b.cut_station||'CẮT_1'));
       const machOpts = getAllStations().filter(s => s !== 'QC').map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${s}</option>`).join('');
       const stLabel = `${b.need_print?(b.print_station||'IN_UV'):'NO_IN'} → ${b.cut_station||'CẮT_1'}`;
-      return `<tr class="${rowCls}">
-        <td><b>${b.batch_id}</b>${b.note?`<div style="font-size:11px;color:var(--muted)">${b.note}</div>`:''}</td>
+      const branch = isChild ? '<span class="tree-branch-bar"></span>' : '';
+      return `<tr class="${rowCls} ${isChild?'tree-child':''}">
+        <td>${branch}<b>${b.batch_id}</b>${b.note?`<div style="font-size:11px;color:var(--muted)">${b.note}</div>`:''}</td>
         <td>${b.customer}</td><td>${b.material||'-'}</td><td>${b.area_num.toFixed(2)}</td><td>${stLabel}</td>
         <td><span class="pill ${pillClass(b.status)}">${b.status}</span></td><td>${own}</td><td>${b.aging_h}h</td>
         <td>${linkActionsHtml(b)}</td>
@@ -2118,7 +2157,38 @@ function renderBoard() {
           <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>${quickScanBtnHtml(b)}
         </td>
       </tr>`;
-    }).join('') + `</tbody></table></div>`;
+    };
+
+    let bodyHtml = '';
+    if (state.groupTree) {
+      const clusters = new Map();
+      const order = [];
+      for (const b of slice) {
+        const key = String(b.design_tag || b.batch_id || '').trim() || b.batch_id;
+        if (!clusters.has(key)) { clusters.set(key, []); order.push(key); }
+        clusters.get(key).push(b);
+      }
+      for (const key of order) {
+        const grp = clusters.get(key);
+        const totalArea = grp.reduce((s, x) => s + x.area_num, 0);
+        const isCollapsed = COLLAPSED_BATCH_GROUPS.has(key);
+        const safeKey = key.replace(/'/g, "\'");
+        if (grp.length > 1) {
+          bodyHtml += `<tr class="tree-group-hdr"><td colspan="10">
+            <button type="button" class="tree-group-toggle" onclick="toggleBatchCluster('${safeKey}')">${isCollapsed?'+':'−'}</button>
+            <span>CỤM LÔ: ${key}</span>
+            <span class="tree-pill">${grp.length} lệnh · ${totalArea.toFixed(2)} m²</span>
+          </td></tr>`;
+          if (!isCollapsed) bodyHtml += grp.map(b => renderRow(b, true)).join('');
+        } else {
+          bodyHtml += renderRow(grp[0], false);
+        }
+      }
+    } else {
+      bodyHtml = slice.map(b => renderRow(b, false)).join('');
+    }
+    $('boardArea').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Mã lô</th><th>Khách</th><th>VL</th><th>m²</th><th>In / Cắt</th><th>Trạng thái</th><th>Người</th><th>Tồn</th><th>File</th><th>Giao &amp; Thao tác</th></tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
+  }
   } else if (state.mode==='overview') {
     $('boardArea').innerHTML = `<div class="ov-grid">` + slice.map(b => {
       const own = as[b.batch_id]?.worker;
