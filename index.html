@@ -582,7 +582,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v51</span></div>
       </div>
     </div>
 
@@ -1092,6 +1092,7 @@ let CATALOG = {
   stages: [],
   config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
 };
+const DEFAULT_WORKERS = ['Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Mai Trọng Thảo', 'QC'];
 const FALLBACK_CATALOG = {
   workers: ['QC'],
   printers: ['IN_1'],
@@ -1689,111 +1690,15 @@ function updateAuthUI() {
   if (AUTH && AUTH.staff) {
     $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage}`;
     $('btnAuth').textContent = 'Thoát';
-    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); 
-$('btnAutoAssignAll').addEventListener('click', autoBalanceAll);
-$('btnTopLogin').addEventListener('click', () => $('btnAuth').click());
-
-async function initCatalogBootstrap() {
-  try {
-    await fetch(API_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ op: 'khoi_tao_danh_muc', request_id: 'DM_INIT_V7' })
-    });
-  } catch (_) {}
-}
-
-
-
-
-
-document.querySelectorAll('.tl-strip[data-tl-scope]').forEach(strip => {
-  const scope = strip.dataset.tlScope;
-  strip.querySelectorAll('.tl-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      strip.querySelectorAll('.tl-chip').forEach(x => x.classList.remove('active'));
-      btn.classList.add('active');
-      TL_STATE[scope] = btn.dataset.tl;
-      if (scope === 'dieudo') { state.page = 1; renderBoard(); }
-      if (scope === 'gate') renderGateTable();
-      if (scope === 'tomay') renderTomayBoard();
-    });
-  });
-});
-$('ddFromDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
-$('ddToDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
-$('ddStationSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
-$('btnDdClearDate')?.addEventListener('click', () => {
-  if ($('ddFromDate')) $('ddFromDate').value = '';
-  if ($('ddToDate')) $('ddToDate').value = '';
-  if ($('ddStationSel')) $('ddStationSel').value = 'TAT_CA';
-  TL_STATE.dieudo = 'ALL';
-  document.querySelector('.tl-strip[data-tl-scope="dieudo"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
-  state.page = 1; renderBoard();
-});
-$('gateSearch')?.addEventListener('input', renderGateTable);
-$('gateDate')?.addEventListener('change', renderGateTable);
-$('btnGateClearTl')?.addEventListener('click', () => {
-  if ($('gateSearch')) $('gateSearch').value = '';
-  if ($('gateDate')) $('gateDate').value = '';
-  TL_STATE.gate = 'ALL';
-  document.querySelector('.tl-strip[data-tl-scope="gate"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
-  renderGateTable();
-});
-$('tomaySearch')?.addEventListener('input', renderTomayBoard);
-$('tomayDate')?.addEventListener('change', renderTomayBoard);
-$('btnTomayClearTl')?.addEventListener('click', () => {
-  if ($('tomaySearch')) $('tomaySearch').value = '';
-  if ($('tomayDate')) $('tomayDate').value = '';
-  TL_STATE.tomay = 'ALL';
-  document.querySelector('.tl-strip[data-tl-scope="tomay"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
-  renderTomayBoard();
-});
-$('evDateFilter')?.addEventListener('change', renderEventsTable);
-$('evSearch')?.addEventListener('input', renderEventsTable);
-
-applyRoleNavigation(); 
-$('btnVtRefresh')?.addEventListener('click', () => loadBoard(true));
-$('vtMachineSel')?.addEventListener('change', renderViecToiBoard);
-$('vtSearch')?.addEventListener('input', renderViecToiBoard);
-
-
-$('qcScopeSel')?.addEventListener('change', renderQcBoard);
-$('qcSearch')?.addEventListener('input', renderQcBoard);
-$('btnQcRefresh')?.addEventListener('click', () => loadBoard(true));
-
-
-$('btnQscanCopy')?.addEventListener('click', async () => {
-  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
-  if (!txt) return;
-  try { await navigator.clipboard.writeText(txt); } catch (_) {}
-  showToast(`Đã copy mã ${txt}`, 'ok');
-});
-$('btnQscanToPass')?.addEventListener('click', () => {
-  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
-  closeQuickScanModal();
-  switchView('quetpass');
-  if ($('passCode')) { $('passCode').value = txt; $('passCode').focus(); }
-});
-$('btnQscanConfirm')?.addEventListener('click', async () => {
-  const sel = $('qscanActionSel')?.value || 'AUTO';
-  const qty = Math.max(1, Number($('qscanQtyInp')?.value || 1));
-  if ($('passRepeatQty')) $('passRepeatQty').value = String(qty);
-  if ($('passStage')) $('passStage').value = sel;
-  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
-  await submitPass(code, false);
-  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã ghi nhận ${code} (x${qty}).`;
-  setTimeout(closeQuickScanModal, 500);
-});
-$('btnQscanErr')?.addEventListener('click', async () => {
-  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
-  await submitPass(code, true);
-  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã báo lỗi ${code}.`;
-  setTimeout(closeQuickScanModal, 500);
-});
-
-updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
+    $('btnAuth').onclick = () => {
+      AUTH = null;
+      localStorage.removeItem(LS.auth);
+      applyRoleNavigation();
+      updateAuthUI();
+      updateGateBadge();
+      syncQuickDispatchControls(getWorkers());
+      showToast('Đã đăng xuất', 'warn');
+    };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuth').textContent = 'Đăng nhập';
@@ -3358,7 +3263,7 @@ $('loginForm').addEventListener('submit',async e=>{
   } catch (_) {}
   AUTH = { staff, stage, at: Date.now() };
   localStorage.setItem(LS.auth, JSON.stringify(AUTH));
-  updateAuthUI(); updateGateBadge();
+  applyRoleNavigation(); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
   $('loginModal').classList.add('hide');
 });
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
