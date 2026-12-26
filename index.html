@@ -189,6 +189,18 @@
     }
     .btn-update:hover { background:#1d4ed8 !important; }
 
+  
+    .tl-strip { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+    .tl-chip {
+      border:1px solid var(--line); background:#ffffff; color:#334155;
+      border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:600;
+      cursor:pointer; display:inline-flex; align-items:center; gap:5px;
+    }
+    .tl-chip:hover { border-color:var(--accent); color:#1d4ed8; background:#eff6ff; }
+    .tl-chip.active { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:800; }
+    .tl-date { font-size:11.5px; padding:4px 7px; border-radius:7px; border:1px solid var(--line2); background:#ffffff; color:#0f172a; }
+    .tl-meta { font-size:11.5px; color:var(--muted); margin-left:auto; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -200,7 +212,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v15</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v16</span></div>
       </div>
     </div>
 
@@ -284,6 +296,27 @@
         <button class="kpi" data-stage="ĐÃ_CẮT_XONG"><div class="lbl">Đã cắt</div><div class="val" id="kDone">-</div><div class="sub">Chờ QC</div></button>
       </div>
 
+      
+      <div class="bar" id="dieudoTimelineBar">
+        <span style="font-weight:700;font-size:12px">Timeline ngày:</span>
+        <div class="tl-strip" style="margin:0" data-tl-scope="dieudo">
+          <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
+          <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
+          <button type="button" class="tl-chip" data-tl="YESTERDAY">Hôm qua</button>
+          <button type="button" class="tl-chip" data-tl="3D">3 ngày</button>
+          <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
+          <button type="button" class="tl-chip" data-tl="OVERDUE">Trễ hạn</button>
+        </div>
+        <input type="date" id="ddFromDate" class="tl-date" title="Từ ngày" />
+        <span style="color:var(--muted)">→</span>
+        <input type="date" id="ddToDate" class="tl-date" title="Đến ngày" />
+        <select id="ddStationSel" class="tl-date" title="Lọc nhanh máy In/Cắt">
+          <option value="TAT_CA">Mọi máy In/Cắt</option>
+        </select>
+        <button type="button" class="ghost sm" id="btnDdClearDate">Xóa ngày</button>
+        <span id="ddTimelineMeta" class="tl-meta"></span>
+      </div>
+
       <div class="card">
         <div class="card-top">
           <div class="card-title">Tra cứu đơn <span id="lookupMeta" style="font-weight:400;color:var(--muted)">Chưa tra mã</span></div>
@@ -356,6 +389,22 @@
             <button type="button" class="ghost sm" id="btnRefreshGate">Tải lại</button>
           </div>
         </div>
+        
+        <div class="bar" style="margin-bottom:8px;background:#f8fafc">
+          <span style="font-weight:700;font-size:12px">Ngày / Hạn:</span>
+          <div class="tl-strip" style="margin:0" data-tl-scope="gate">
+            <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
+            <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
+            <button type="button" class="tl-chip" data-tl="NO_DL">Chưa đặt hạn</button>
+            <button type="button" class="tl-chip" data-tl="HAS_DL">Có hạn</button>
+            <button type="button" class="tl-chip" data-tl="OVERDUE">Quá hạn</button>
+          </div>
+          <input id="gateSearch" placeholder="Lọc mã lô / KH / VL..." style="width:170px;padding:4px 8px;font-size:11.5px" />
+          <input type="date" id="gateDate" class="tl-date" title="Lọc theo ngày tạo/hạn" />
+          <button type="button" class="ghost sm" id="btnGateClearTl">Xóa lọc</button>
+          <span id="gateTimelineMeta" class="tl-meta"></span>
+        </div>
+
         <div id="gateLockBanner" class="locked-banner hide">🔒 Tài khoản hiện tại chưa được phân quyền <b>Duyệt cửa điều tiết</b> — các nút duyệt và ô chỉnh sửa đang bị khóa.</div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
           Chưa duyệt hoặc chưa phân luồng thì lô chưa xuống Tổ Máy; <b>Deadline có thể để trống</b> (hoặc đặt sau) vẫn đẩy được. Tổ trưởng (vd: <b>Vũ Thị Thu</b>) có thể giao riêng hoặc để mặc định theo hệ thống.
@@ -395,6 +444,22 @@
             <button type="button" class="ghost sm" id="btnTomayRefresh">Tải lại</button>
           </div>
         </div>
+        
+        <div class="bar" style="margin-bottom:8px;background:#f8fafc">
+          <span style="font-weight:700;font-size:12px">Timeline ngày:</span>
+          <div class="tl-strip" style="margin:0" data-tl-scope="tomay">
+            <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
+            <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
+            <button type="button" class="tl-chip" data-tl="YESTERDAY">Hôm qua</button>
+            <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
+            <button type="button" class="tl-chip" data-tl="NO_DL">Chưa đặt hạn</button>
+          </div>
+          <input id="tomaySearch" placeholder="Lọc lô / máy / người..." style="width:170px;padding:4px 8px;font-size:11.5px" />
+          <input type="date" id="tomayDate" class="tl-date" title="Lọc theo ngày" />
+          <button type="button" class="ghost sm" id="btnTomayClearTl">Xóa lọc</button>
+          <span id="tomayTimelineMeta" class="tl-meta"></span>
+        </div>
+
         <div id="tomayLoadSummary" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px">
           <div class="card" style="background:var(--panel2)">
@@ -491,6 +556,10 @@
       <div class="card">
         <div class="card-top">
           <div class="card-title">Nhật ký quét</div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <input type="date" id="evDateFilter" class="tl-date" title="Lọc theo ngày" />
+            <input id="evSearch" placeholder="Lọc người / trạm / mã..." style="width:170px;padding:4px 8px;font-size:11.5px" />
+          </div>
           <button class="ghost sm" id="btnLoadEvents">Tải lại</button>
         </div>
         <div class="tbl-wrap"><table><thead><tr><th>Thời gian</th><th>Người</th><th>Trạm</th><th>Loại</th><th>Mã</th><th>Hành động</th><th>Lô</th><th>Ghi chú</th></tr></thead><tbody id="eventsTbody"></tbody></table></div>
@@ -566,6 +635,61 @@ let SCAN_SEQ = 0, liveTimer = null, camStream = null, camRaf = null, sheetMap = 
 const inflight = new Set(), undoStack = [], LAST_SCAN = new Map(), NEST_CACHE = new Map();
 let NEST_FILES = [];
 
+
+
+const TL_STATE = { dieudo: 'ALL', gate: 'ALL', tomay: 'ALL' };
+let EVENTS_CACHE = [];
+function parseDayKey(v) {
+  if (!v) return '';
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return String(v).slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function matchPresetTimeline(b, preset) {
+  if (!preset || preset === 'ALL') return true;
+  const now = new Date();
+  const todayKey = parseDayKey(now);
+  const yest = new Date(now.getTime() - 864e5);
+  const yestKey = parseDayKey(yest);
+  const ref = b.updated_at || b.created_at;
+  const refDay = parseDayKey(ref);
+  const dlRaw = String(b.deadline_at || '').trim();
+  const dlTime = dlRaw ? new Date(dlRaw).getTime() : NaN;
+  if (preset === 'TODAY') return refDay === todayKey || (dlRaw && parseDayKey(dlRaw) === todayKey);
+  if (preset === 'YESTERDAY') return refDay === yestKey;
+  if (preset === '3D') return ref && (now.getTime() - new Date(ref).getTime()) <= 3 * 864e5;
+  if (preset === '7D') return ref && (now.getTime() - new Date(ref).getTime()) <= 7 * 864e5;
+  if (preset === 'NO_DL') return !dlRaw;
+  if (preset === 'HAS_DL') return Boolean(dlRaw);
+  if (preset === 'OVERDUE') return Number.isFinite(dlTime) && dlTime < now.getTime();
+  return true;
+}
+function matchDateRange(b, fromVal, toVal) {
+  if (!fromVal && !toVal) return true;
+  const d = parseDayKey(b.updated_at || b.created_at);
+  if (!d) return false;
+  if (fromVal && d < fromVal) return false;
+  if (toVal && d > toVal) return false;
+  return true;
+}
+function renderEventsTable() {
+  const tb = $('eventsTbody');
+  if (!tb) return;
+  const df = $('evDateFilter')?.value || '';
+  const q = ($('evSearch')?.value || '').trim().toLowerCase();
+  const rows = EVENTS_CACHE.filter(r => {
+    if (df && parseDayKey(r.thoi_gian) !== df) return false;
+    if (q) {
+      const hay = [r.nguoi_thao_tac, r.tram, r.loai_doi_tuong, r.ma_doi_tuong, r.hanh_dong, r.ma_lo, r.ghi_chu].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  tb.innerHTML = rows.map(r => `<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có nhật ký khớp bộ lọc.</td></tr>';
+}
 
 const GATE_APPROVERS = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
 function canApproveGate() {
@@ -644,12 +768,21 @@ function renderGateTable() {
   const canApp = canApproveGate();
   const stations = getAllStations().filter(s => s !== 'QC');
   const workers = getWorkers();
+  const gSearch = ($('gateSearch')?.value || '').trim().toLowerCase();
+  const gDate = $('gateDate')?.value || '';
   const rows = state.items.filter(b => {
     const ready = isGateReady(b);
-    if (scope === 'PENDING_GATE') return !ready;
-    if (scope === 'APPROVED') return ready;
+    if (scope === 'PENDING_GATE') { if (ready) return false; }
+    else if (scope === 'APPROVED') { if (!ready) return false; }
+    if (!matchPresetTimeline(b, TL_STATE.gate)) return false;
+    if (gDate && parseDayKey(b.updated_at || b.created_at) !== gDate && parseDayKey(b.deadline_at) !== gDate) return false;
+    if (gSearch) {
+      const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.assigned_worker].join(' ').toLowerCase();
+      if (!hay.includes(gSearch)) return false;
+    }
     return true;
   });
+  if ($('gateTimelineMeta')) $('gateTimelineMeta').textContent = `Hiển thị: ${rows.length}`;
   tb.innerHTML = rows.map(b => {
     const ready = isGateReady(b);
     const mode = b.assign_mode || 'DEFAULT';
@@ -791,6 +924,52 @@ async function initCatalogBootstrap() {
 
 
 
+
+document.querySelectorAll('.tl-strip[data-tl-scope]').forEach(strip => {
+  const scope = strip.dataset.tlScope;
+  strip.querySelectorAll('.tl-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      strip.querySelectorAll('.tl-chip').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      TL_STATE[scope] = btn.dataset.tl;
+      if (scope === 'dieudo') { state.page = 1; renderBoard(); }
+      if (scope === 'gate') renderGateTable();
+      if (scope === 'tomay') renderTomayBoard();
+    });
+  });
+});
+$('ddFromDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('ddToDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('ddStationSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('btnDdClearDate')?.addEventListener('click', () => {
+  if ($('ddFromDate')) $('ddFromDate').value = '';
+  if ($('ddToDate')) $('ddToDate').value = '';
+  if ($('ddStationSel')) $('ddStationSel').value = 'TAT_CA';
+  TL_STATE.dieudo = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="dieudo"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  state.page = 1; renderBoard();
+});
+$('gateSearch')?.addEventListener('input', renderGateTable);
+$('gateDate')?.addEventListener('change', renderGateTable);
+$('btnGateClearTl')?.addEventListener('click', () => {
+  if ($('gateSearch')) $('gateSearch').value = '';
+  if ($('gateDate')) $('gateDate').value = '';
+  TL_STATE.gate = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="gate"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderGateTable();
+});
+$('tomaySearch')?.addEventListener('input', renderTomayBoard);
+$('tomayDate')?.addEventListener('change', renderTomayBoard);
+$('btnTomayClearTl')?.addEventListener('click', () => {
+  if ($('tomaySearch')) $('tomaySearch').value = '';
+  if ($('tomayDate')) $('tomayDate').value = '';
+  TL_STATE.tomay = 'ALL';
+  document.querySelector('.tl-strip[data-tl-scope="tomay"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
+  renderTomayBoard();
+});
+$('evDateFilter')?.addEventListener('change', renderEventsTable);
+$('evSearch')?.addEventListener('input', renderEventsTable);
+
 updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
@@ -854,6 +1033,14 @@ function filteredItems() {
   const me = String(AUTH?.staff || '').trim();
   if (scopeV === 'COMMON') list = list.filter(b => !(b.assigned_worker || as[b.batch_id]?.worker));
   if (scopeV === 'MINE' && me) list = list.filter(b => (b.assigned_worker || as[b.batch_id]?.worker || '') === me);
+  const ddSt = $('ddStationSel')?.value || 'TAT_CA';
+  if (ddSt !== 'TAT_CA') {
+    list = list.filter(b => String(b.print_station||'').toUpperCase() === ddSt || String(b.cut_station||'').toUpperCase() === ddSt);
+  }
+  const fromD = $('ddFromDate')?.value || '';
+  const toD = $('ddToDate')?.value || '';
+  list = list.filter(b => matchPresetTimeline(b, TL_STATE.dieudo) && matchDateRange(b, fromD, toD));
+  if ($('ddTimelineMeta')) $('ddTimelineMeta').textContent = `Khớp: ${list.length}/${state.items.length}`;
   if (state.q) { const q = state.q.toLowerCase(); list = list.filter(b => [b.batch_id,b.design_tag,b.material,b.customer,b.cut_station,b.note].some(v=>String(v||'').toLowerCase().includes(q))); }
   const sort = $('sortSel').value, r = s => s==='LỖI_TÁI_NESTING'?0:s==='CHỜ_IN_UV'?1:s==='CHỜ_CẮT'?2:3;
   list.sort((a,b)=>sort==='area_desc'?b.area_num-a.area_num:sort==='customer'?a.customer.localeCompare(b.customer):(r(a.status)-r(b.status))||(b.aging_h-a.aging_h)||(b.area_num-a.area_num));
@@ -899,16 +1086,24 @@ function renderTomayBoard() {
   const me = String(AUTH?.staff || '').trim();
   const as = getAssign();
 
+  const tSearch = ($('tomaySearch')?.value || '').trim().toLowerCase();
+  const tDate = $('tomayDate')?.value || '';
   const filtered = released.filter(b => {
-    const pSt = String(b.print_station || '').toUpperCase();
     const cSt = String(b.cut_station || '').toUpperCase();
     const who = b.assigned_worker || as[b.batch_id]?.worker || '';
     if (grp === 'PRINT' && !(b.need_print && b.status === 'CHỜ_IN_UV')) return false;
     if (grp === 'CUT' && !(cSt.startsWith('CẮT_') && cSt !== 'CẮT_TAY')) return false;
     if (grp === 'HAND' && cSt !== 'CẮT_TAY') return false;
     if (grp === 'UNASSIGNED' && who) return false;
+    if (!matchPresetTimeline(b, TL_STATE.tomay)) return false;
+    if (tDate && parseDayKey(b.updated_at || b.created_at) !== tDate && parseDayKey(b.deadline_at) !== tDate) return false;
+    if (tSearch) {
+      const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.print_station, b.cut_station, who].join(' ').toLowerCase();
+      if (!hay.includes(tSearch)) return false;
+    }
     return true;
   });
+  if ($('tomayTimelineMeta')) $('tomayTimelineMeta').textContent = `Đã qua cửa: ${released.length} · Khớp: ${filtered.length}`;
 
   const mine = filtered.filter(b => {
     const who = b.assigned_worker || as[b.batch_id]?.worker || '';
@@ -1454,7 +1649,7 @@ function addDesignRow(p={}){
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
   ['dieudo','dieuphoi','tomay','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ $('eventsTbody').innerHTML=(d.nhat_ky||[]).map(r=>`<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join(''); });
+  if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ EVENTS_CACHE = d.nhat_ky || []; renderEventsTable(); });
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
@@ -1531,6 +1726,7 @@ function applyCatalogToUI() {
   if ($('quickPrinterSel')) $('quickPrinterSel').innerHTML = printers.map(s => `<option value="${s}">${s}</option>`).join('');
   if ($('quickCutterSel')) $('quickCutterSel').innerHTML = cutters.map(s => `<option value="${s}">${s}</option>`).join('');
   if ($('machineSel')) $('machineSel').innerHTML = stations.map(s => `<option value="${s}">${s}</option>`).join('');
+  if ($('ddStationSel')) $('ddStationSel').innerHTML = '<option value="TAT_CA">Mọi máy In/Cắt</option>' + stations.filter(s=>s!=='QC').map(s => `<option value="${s}">${s}</option>`).join('');
   if ($('lStage')) $('lStage').innerHTML = stages.map(s => `<option>${s}</option>`).join('');
 
   if ($('stationChips')) {
