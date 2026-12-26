@@ -737,7 +737,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.1-MES</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.2-MES</span></div>
       </div>
     </div>
 
@@ -3657,14 +3657,19 @@ $('loginForm').addEventListener('submit',async e=>{
     let d = null;
     try { d = JSON.parse(text); } catch (_) {}
     if (d && d.ok === false) {
-      $('lErr').textContent = d.loi || 'Sai thông tin đăng nhập';
-      $('lErr').classList.remove('hide');
-      return;
+      const code = String(d.loi || d.error || '').toUpperCase();
+      if (code === 'KHONG_HO_TRO_TAC_VU') {
+        showToast('Backend chưa hỗ trợ xác thực tài khoản — đăng nhập cục bộ theo ca.', 'warn');
+      } else {
+        $('lErr').textContent = d.loi || 'Sai thông tin đăng nhập';
+        $('lErr').classList.remove('hide');
+        return;
+      }
     }
   } catch (_) {}
   AUTH = { staff, stage, at: Date.now() };
   localStorage.setItem(LS.auth, JSON.stringify(AUTH));
-  updateAuthUI(); updateGateBadge();
+  applyRoleNavigation(); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
   $('loginModal').classList.add('hide');
 });
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
