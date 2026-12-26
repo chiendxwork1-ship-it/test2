@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Nền Tảng Quét Công Đoạn, Điều Độ & Đẩy Lô (v4.25-tem-nth)</title>
+  <title>NTH - Nền Tảng Quét Công Đoạn, Điều Độ & Đẩy Lô</title>
   <style>
     :root {
       --bg:#eef2f7; --panel:#ffffff; --panel2:#f8fafc; --line:#cbd5e1;
@@ -180,7 +180,6 @@
       .tem-lo { border:0.25mm solid #0f172a; border-radius:0; }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -192,7 +191,7 @@
       </div>
       <div>
         <h1>NTH - ĐIỀU ĐỘ</h1>
-        <div class="sub">1:5 · v4.25-tem-nth · Tiếng Việt</div>
+        <div class="sub">1:5 · Tiếng Việt</div>
       </div>
     </div>
 
@@ -263,7 +262,7 @@
 
       <div class="card">
         <div class="card-hdr">
-          <h2>Kết quả tra cứu đơn <span class="ver-pill">v4.25-tem-nth</span></h2>
+          <h2>Kết quả tra cứu đơn</h2>
           <div class="chips">
             <span class="chip" data-sample="68115037PM-1">68115037PM-1</span>
             <span class="chip" data-sample="4179606668">4179606668</span>
@@ -317,7 +316,7 @@
 
     <section id="view-daylo" class="view-panel hide">
       <div class="card">
-        <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN) <span class="ver-pill">v4.25-tem-nth</span></h2></div>
+        <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN)</h2></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
           <input id="dCustomer" value="GEN" placeholder="Khách hàng" style="width:110px" />
           <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
@@ -328,9 +327,9 @@
           <table>
             <thead>
               <tr>
-                <th>Vật liệu</th><th style="width:75px">Rộng</th><th style="width:75px">Dài</th>
-                <th style="width:65px">Số tấm</th><th style="width:80px">m²</th><th style="width:110px">Trạm cắt</th>
-                <th style="width:68px">Cắt tay</th><th style="width:60px">Lỗi</th><th>Ghi chú</th><th style="width:48px">Xóa</th>
+                <th>Vật liệu</th><th style="width:70px">Rộng</th><th style="width:70px">Dài</th>
+                <th style="width:62px">Số tấm</th><th style="width:76px">m²</th><th style="width:105px">Trạm cắt</th>
+                <th style="width:62px">Cắt tay</th><th style="width:56px">Lỗi</th><th>Ưu tiên &amp; lưu ý tổ máy</th><th style="width:46px">Xóa</th>
               </tr>
             </thead>
             <tbody id="designRows"></tbody>
@@ -367,7 +366,7 @@
     <section id="view-quetpass" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
-          <h2>Quét QR ghi PASS công đoạn (chống trùng 8s · gắn tài khoản) <span class="ver-pill">v4.25-tem-nth</span></h2>
+          <h2>Quét QR ghi PASS công đoạn (chống trùng 8s · gắn tài khoản)</h2>
           <span id="passStatusText" style="font-size:12px;color:var(--muted)">Chờ quét mã</span>
         </div>
         <div class="pass-hero">
@@ -414,7 +413,7 @@
     <section id="view-nhatky" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
-          <h2>Nhật ký quét trực tiếp (NHẬT_KÝ_QUÉT) <span class="ver-pill">v4.25-tem-nth</span></h2>
+          <h2>Nhật ký quét trực tiếp (NHẬT_KÝ_QUÉT)</h2>
           <button class="sec" id="btnLoadEvents">Tải nhật ký mới</button>
         </div>
         <div class="table-wrap">
@@ -458,7 +457,6 @@
 </div>
 
 <script>
-const APP_VERSION = 'v4.25-tem-nth';
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
 const LS_KEY = 'nth_vi_board_v4';
 const LS_AUTH_KEY = 'nth_vi_auth_v4';
@@ -643,7 +641,7 @@ function getFilteredItems(){
 function renderBatchItem(b, orderNorm=''){
   const st = normStatus(b.status), hot = b.aging_h>=24 && st!=='ĐÃ_CẮT_XONG', own = getAssignments()[b.batch_id];
   const link = b.drive_folder_url ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive</a>` : `<span style="font-size:11.5px;color:var(--muted)">Chưa có link</span>`;
-  return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · In: ${b.need_print?'CÓ':'KHÔNG'}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
+  return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · ${b.need_print?'In xong mới cắt':'Chỉ cắt (không in)'}${b.note?' · <b>'+b.note+'</b>':''}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
 }
 
 function setBoardViewMode(mode){
@@ -864,7 +862,7 @@ async function submitQrPass(rawCode, forceErr = false){
     op: 'ghi_quet', request_id: 'PASS_' + now + '_' + Math.random().toString(36).slice(2,5),
     target_type: targetType, target_id: parsed.code, ma_tam: parsed.isSheet ? parsed.code : '',
     batch_id: parsed.batchGuess, order_norm: parsed.code, station, action, actor,
-    note: `Quét QR ${action} @ ${station} [${APP_VERSION}]`
+    note: `Quét QR ${action} @ ${station}`
   });
 
   const banner = $('passBanner');
@@ -925,34 +923,17 @@ function downloadQr(code){
 }
 let QR_SAMPLE_DATA_URL = '';
 function makeBarcodeSvgDataUrl(text) {
-  const clean = String(text || '').trim().toUpperCase().replace(/[^A-Z0-9\-]/g, '');
-  const codeVal = clean || 'NTH00001';
-  try {
-    if (typeof JsBarcode === 'function') {
-      const svgEl = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      JsBarcode(svgEl, codeVal, {
-        format: 'CODE128',
-        displayValue: false,
-        margin: 4,
-        width: 1.6,
-        height: 44,
-        lineColor: '#0f172a'
-      });
-      const ser = new XMLSerializer().serializeToString(svgEl);
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ser);
-    }
-  } catch (_) {}
   let seed = 0;
-  for (let i = 0; i < codeVal.length; i++) seed = (seed * 31 + codeVal.charCodeAt(i)) % 100000;
-  let x = 6, rects = '<rect x="0" y="0" width="212" height="48" fill="#ffffff"/>';
-  for (let i = 0; i < 44 && x < 204; i++) {
+  for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 100000;
+  let x = 2, rects = '';
+  for (let i = 0; i < 42 && x < 166; i++) {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
     const w = (seed % 2) + 1;
     const gap = ((seed >>> 8) % 2) + 1;
-    if (i % 2 === 0) rects += `<rect x="${x}" y="2" width="${w}" height="44" fill="#0f172a"/>`;
+    if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="48" fill="#0f172a"/>`;
     x += w + gap;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 48">${rects}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 48" preserveAspectRatio="none">${rects}</svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 function loadImageEl(src) {
@@ -994,7 +975,7 @@ async function exportLabelWithSample(code, ngay, statusText, downloadOnly = true
   // QR vuông
   if (qrImg) ctx.drawImage(qrImg, lx + lw - 186, ly + 14, 172, 172);
   ctx.fillStyle = '#64748b'; ctx.font = '16px Arial, sans-serif';
-  ctx.fillText(`${APP_VERSION} · ${statusText || 'CHƯA QUÉT'}`, lx + 784, ly + 180);
+  ctx.fillText(`${statusText || 'CHƯA QUÉT'}`, lx + 784, ly + 180);
 
   // Phần ảnh mẫu / ảnh chưa tem đính kèm khi tải hoặc in
   if (sampleImg) {
@@ -1049,7 +1030,7 @@ function renderSheetQrList(){
             <div class="tem-ky-box"><span>CẮT</span><span></span></div>
           </div>
           <img class="tem-qr" src="${qrUrl}" alt="${code}" />
-          <span class="tem-ver">${APP_VERSION}</span>
+          
         </div>
         ${sampleHtml}
         <div class="tem-tools no-print">
@@ -1084,9 +1065,28 @@ async function loadEventsLog(){
   }catch(e){ log('LỖI NHẬT KÝ: '+e.message); }
 }
 
+const FACTORY_NOTES = [
+  'Cắt sạch', 'Hút mạnh', 'Dán băng dính', 'Cắt đúng bàn',
+  'Chỉ cắt không in (cắt tay)', 'In xong mới cắt', 'Giữ lề/tránh xô', 'Kiểm tra độ dày/phôi'
+];
 function addDesignRow(preset={}){
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input class="m-mat" value="${preset.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${preset.w||910}" /></td><td><input class="m-h" type="number" value="${preset.h||730}" /></td><td><input class="m-q" type="number" value="${preset.q||1}" /></td><td><input class="m-area" type="number" step="0.0001" value="${preset.area||'0.6643'}" /></td><td><select class="m-st"><option value="CẮT_1">CẮT_1</option><option value="CẮT_2">CẮT_2</option><option value="CẮT_TAY">CẮT_TAY</option></select></td><td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand?'checked':''} /></td><td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err?'checked':''} /></td><td><input class="m-note" value="${preset.note||''}" /></td><td><button class="err m-del" style="padding:3px 6px">X</button></td>`;
+  const noteVal = preset.note || 'In xong mới cắt; Cắt sạch; Hút mạnh';
+  const chipsHtml = FACTORY_NOTES.map(n => `<span class="chip" style="padding:2px 6px;font-size:10.5px" data-note="${n}">${n}</span>`).join('');
+  tr.innerHTML = `<td><input class="m-mat" value="${preset.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${preset.w||910}" /></td><td><input class="m-h" type="number" value="${preset.h||730}" /></td><td><input class="m-q" type="number" value="${preset.q||1}" /></td><td><input class="m-area" type="number" step="0.0001" value="${preset.area||'0.6643'}" /></td><td><select class="m-st"><option value="CẮT_1">CẮT_1</option><option value="CẮT_2">CẮT_2</option><option value="CẮT_TAY">CẮT_TAY</option></select></td><td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand?'checked':''} /></td><td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err?'checked':''} /></td><td><input class="m-note" value="${noteVal}" /><div class="chips" style="margin-top:3px">${chipsHtml}</div></td><td><button class="err m-del" style="padding:3px 6px">X</button></td>`;
+  tr.querySelectorAll('.chip[data-note]').forEach(ch => ch.addEventListener('click', () => {
+    const inp = tr.querySelector('.m-note');
+    const parts = inp.value.split(';').map(s => s.trim()).filter(Boolean);
+    const tag = ch.dataset.note;
+    const idx = parts.indexOf(tag);
+    if (idx >= 0) parts.splice(idx, 1); else parts.push(tag);
+    inp.value = parts.join('; ');
+    ch.classList.toggle('active', idx < 0);
+    if (tag === 'Chỉ cắt không in (cắt tay)') {
+      tr.querySelector('.m-hand').checked = idx < 0;
+      if (idx < 0) tr.querySelector('.m-st').value = 'CẮT_TAY';
+    }
+  }));
   const recalc = () => { tr.querySelector('.m-area').value = ((Number(tr.querySelector('.m-w').value||0)*Number(tr.querySelector('.m-h').value||0)*Number(tr.querySelector('.m-q').value||1))/1e6).toFixed(4); };
   tr.querySelector('.m-w').addEventListener('input',recalc); tr.querySelector('.m-h').addEventListener('input',recalc); tr.querySelector('.m-q').addEventListener('input',recalc);
   tr.querySelector('.m-hand').addEventListener('change',e=>{ if(e.target.checked) tr.querySelector('.m-st').value='CẮT_TAY'; });
