@@ -3,87 +3,201 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>NTH Điều Độ & Tra Cứu (Backend Mới)</title>
+  <title>NTH Điều Độ — Thiết Kế / Queue / QC</title>
   <style>
-    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#f8fafc; --muted:#94a3b8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --acc:#38bdf8; }
+    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#f8fafc; --muted:#94a3b8; --ok:#22c55e; --err:#ef4444; --acc:#38bdf8; }
     * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--txt); padding:16px; }
-    .wrap { max-width:1100px; margin:0 auto; display:grid; gap:14px; }
-    .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); padding:12px; border-radius:10px; border:1px solid var(--line); }
-    input, select, button { padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#0f172a; color:var(--txt); font-size:14px; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:14px; }
+    .wrap { max-width:1240px; margin:0 auto; display:grid; gap:12px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
+    .tab { padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--txt); cursor:pointer; font-weight:600; }
+    .tab.active { background:#0284c7; border-color:#0369a1; }
+    .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); padding:10px; border-radius:10px; border:1px solid var(--line); }
+    input, select, textarea, button { padding:7px 10px; border-radius:8px; border:1px solid var(--line); background:#0f172a; color:var(--txt); font-size:13px; }
+    textarea { width:100%; min-height:76px; resize:vertical; }
     button { cursor:pointer; background:#0284c7; border-color:#0369a1; font-weight:600; }
     button.sec { background:#334155; border-color:#475569; }
     button.ok { background:#15803d; border-color:#166534; }
     button.err { background:#b91c1c; border-color:#991b1b; }
-    .grid { display:grid; grid-template-columns:1.1fr 1.4fr; gap:14px; }
-    @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-    h3 { margin:0 0 10px; font-size:15px; color:var(--acc); }
-    .meta { color:var(--muted); font-size:12px; margin-bottom:8px; }
-    .item { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px; background:#0f172a; }
+    .grid { display:grid; grid-template-columns:1.1fr 1.4fr; gap:12px; }
+    @media (max-width:860px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+    h3 { margin:0 0 8px; font-size:15px; color:var(--acc); }
+    .meta { color:var(--muted); font-size:12px; margin-bottom:6px; }
+    .item { border:1px solid var(--line); border-radius:8px; padding:9px; margin-bottom:8px; background:#0f172a; }
     .row { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-    .badge { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#334155; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#334155; }
     .b-WAIT_PRINT { background:#854d0e; color:#fef08a; }
     .b-WAIT_CUT { background:#1e40af; color:#bfdbfe; }
     .b-CUT_DONE { background:#166534; color:#bbf7d0; }
     .b-ERROR { background:#991b1b; color:#fecaca; }
-    .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { border:1px solid var(--line); padding:5px; text-align:left; }
+    th { background:#0f172a; color:var(--muted); }
+    td input, td select { width:100%; padding:4px 6px; font-size:12px; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+    .kpi { background:#0f172a; border:1px solid var(--line); border-radius:8px; padding:8px; }
+    .kpi b { font-size:18px; display:block; }
     a { color:#7dd3fc; text-decoration:none; }
-    pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:12px; color:#cbd5e1; max-height:240px; overflow:auto; }
+    pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:12px; color:#cbd5e1; max-height:190px; overflow:auto; }
+    .hide { display:none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="bar">
-      <input id="orderInput" placeholder="Quét / nhập mã đơn (vd: 68115037PM-1)" style="min-width:240px" />
-      <button id="btnLookup">Tra đơn</button>
-      <select id="stationSelect">
-        <option value="ALL">Queue: ALL</option>
-        <option value="PRINT">WAIT_PRINT (In UV)</option>
-        <option value="CUT_1">CUT_1</option>
-        <option value="CUT_2">CUT_2</option>
-        <option value="HAND_CUT">HAND_CUT</option>
-      </select>
-      <button class="sec" id="btnQueue">Tải Queue</button>
-      <input id="actorInput" placeholder="Người thao tác (vd: Mạnh / Thợ In)" style="width:170px" />
+      <div class="tabs">
+        <button class="tab active" data-tab="ops">Tra cứu & Queue</button>
+        <button class="tab" data-tab="design">Thiết kế đẩy lô</button>
+      </div>
+      <input id="actorInput" placeholder="Người thao tác (vd: Bình / Mạnh / Thợ In)" style="width:220px" />
+      <button class="sec" id="btnSummary">Cập nhật KPI</button>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3>Tra cứu đơn (lookup)</h3>
-        <div class="meta" id="lookupMeta">Chưa tra mã nào.</div>
-        <div id="lookupList"></div>
-      </div>
-      <div class="card">
-        <h3>Hàng đợi lô (queue)</h3>
-        <div class="meta" id="queueMeta">Đang chờ tải...</div>
-        <div id="queueList"></div>
-      </div>
+    <div class="kpis">
+      <div class="kpi"><span class="meta">WAIT_PRINT</span><b id="kPrint">-</b></div>
+      <div class="kpi"><span class="meta">WAIT_CUT</span><b id="kCut">-</b></div>
+      <div class="kpi"><span class="meta">CUT_DONE</span><b id="kDone">-</b></div>
+      <div class="kpi"><span class="meta">ERROR / m² chờ cắt</span><b id="kErr">-</b></div>
     </div>
+
+    <!-- TAB 1: TRA CỨU & QUEUE -->
+    <section id="tab-ops">
+      <div class="bar" style="margin-bottom:12px">
+        <input id="orderInput" placeholder="Quét / nhập mã đơn (vd: 68115037PM-1)" style="min-width:240px" />
+        <button id="btnLookup">Tra đơn</button>
+        <select id="stationSelect">
+          <option value="ALL">Queue: ALL</option>
+          <option value="PRINT">WAIT_PRINT (In UV)</option>
+          <option value="CUT_1">CUT_1</option>
+          <option value="CUT_2">CUT_2</option>
+          <option value="HAND_CUT">HAND_CUT</option>
+        </select>
+        <button class="sec" id="btnQueue">Tải Queue</button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Tra cứu đơn (lookup)</h3>
+          <div class="meta" id="lookupMeta">Chưa tra mã nào.</div>
+          <div id="lookupList"></div>
+        </div>
+        <div class="card">
+          <h3>Hàng đợi lô (queue)</h3>
+          <div class="meta" id="queueMeta">Đang chờ tải...</div>
+          <div id="queueList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: THIẾT KẾ ĐẨY LÔ -->
+    <section id="tab-design" class="hide">
+      <div class="card">
+        <h3>Thiết kế đẩy lô nesting (ghi thẳng BATCHES + BATCH_ORDER_MAP)</h3>
+        <div class="bar" style="margin-bottom:10px;padding:0;border:0;background:none">
+          <input id="dCustomer" value="GEN" placeholder="Khách (GEN, TDA, UPE...)" style="width:110px" />
+          <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
+          <input id="dTag" placeholder="Tên lô / Design tag (vd: GEN 26-12 B2)" style="min-width:220px" />
+          <input id="dDrive" placeholder="Link folder Drive file nesting" style="min-width:300px;flex:1" />
+        </div>
+
+        <div style="overflow:auto;margin-bottom:10px">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:160px">Vật liệu</th>
+                <th style="width:85px">Rộng (mm)</th>
+                <th style="width:85px">Dài (mm)</th>
+                <th style="width:70px">Số tấm</th>
+                <th style="width:80px">m²</th>
+                <th style="width:105px">Trạm cắt</th>
+                <th style="width:70px">Cắt tay</th>
+                <th style="width:70px">Đơn lỗi</th>
+                <th>Ghi chú</th>
+                <th style="width:52px">Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="designRows"></tbody>
+          </table>
+        </div>
+
+        <div class="bar" style="margin-bottom:10px;padding:0;border:0;background:none">
+          <button class="sec" id="btnAddRow">+ Thêm dòng vật liệu</button>
+          <label style="font-size:12px;color:var(--muted)">Danh sách mã đơn (mỗi dòng hoặc phẩy 1 mã, giữ hậu tố -1/2):</label>
+        </div>
+        <textarea id="dOrders" placeholder="#68115037PM-1
+#68115037PM-2
+4179606668"></textarea>
+
+        <div class="actions" style="margin-top:10px">
+          <button class="ok" id="btnPushBatch">Đẩy lô lên Backend</button>
+        </div>
+      </div>
+    </section>
 
     <div class="card">
-      <h3>Log phản hồi / Retry</h3>
+      <h3>Log phản hồi</h3>
       <pre id="logBox"></pre>
     </div>
   </div>
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
-const LS_QUEUE_KEY = 'nth_q_cache_v1';
-
+const LS_QUEUE_KEY = 'nth_q_cache_v2';
+const inflight = new Set();
 const $ = id => document.getElementById(id);
+
 const log = msg => {
   const t = new Date().toLocaleTimeString('vi-VN');
   $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent;
 };
+const normOrder = raw => String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
+const badgeClass = st => ['WAIT_PRINT','WAIT_CUT','CUT_DONE','ERROR'].includes(st) ? 'b-' + st : '';
 
-function normOrder(raw) {
-  return String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
-}
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-ops').classList.toggle('hide', btn.dataset.tab !== 'ops');
+    $('tab-design').classList.toggle('hide', btn.dataset.tab !== 'design');
+  });
+});
 
-function badgeClass(st) {
-  const u = String(st || '').toUpperCase();
-  return ['WAIT_PRINT','WAIT_CUT','CUT_DONE','ERROR'].includes(u) ? 'b-' + u : '';
+function addDesignRow(preset = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input class="m-mat" value="${preset.mat || 'M2'}" /></td>
+    <td><input class="m-w" type="number" value="${preset.w || 910}" /></td>
+    <td><input class="m-h" type="number" value="${preset.h || 730}" /></td>
+    <td><input class="m-q" type="number" value="${preset.q || 1}" /></td>
+    <td><input class="m-area" type="number" step="0.0001" value="${preset.area || '0.6643'}" /></td>
+    <td>
+      <select class="m-st">
+        <option value="CUT_1">CUT_1</option>
+        <option value="CUT_2">CUT_2</option>
+        <option value="HAND_CUT">HAND_CUT</option>
+      </select>
+    </td>
+    <td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand ? 'checked' : ''} /></td>
+    <td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err ? 'checked' : ''} /></td>
+    <td><input class="m-note" value="${preset.note || ''}" placeholder="HÚT / Gấp..." /></td>
+    <td><button class="err m-del" style="padding:3px 7px">X</button></td>
+  `;
+  const recalc = () => {
+    const w = Number(tr.querySelector('.m-w').value || 0);
+    const h = Number(tr.querySelector('.m-h').value || 0);
+    const q = Number(tr.querySelector('.m-q').value || 1);
+    tr.querySelector('.m-area').value = ((w * h * q) / 1e6).toFixed(4);
+  };
+  tr.querySelector('.m-w').addEventListener('input', recalc);
+  tr.querySelector('.m-h').addEventListener('input', recalc);
+  tr.querySelector('.m-q').addEventListener('input', recalc);
+  tr.querySelector('.m-hand').addEventListener('change', e => {
+    if (e.target.checked) tr.querySelector('.m-st').value = 'HAND_CUT';
+  });
+  tr.querySelector('.m-del').addEventListener('click', () => tr.remove());
+  $('designRows').appendChild(tr);
 }
 
 function renderBatchCard(b, orderNorm = '') {
@@ -97,7 +211,7 @@ function renderBatchCard(b, orderNorm = '') {
         <strong>${bId}</strong>
         <span class="badge ${badgeClass(b.status)}">${b.status || ''}</span>
       </div>
-      <div class="meta">Tag: ${b.design_tag || '-'} | Vật liệu: ${b.material || '-'} | Trạm cắt: ${b.cut_station || '-'} | In: ${b.need_print ? 'CÓ' : 'KHÔNG'}</div>
+      <div class="meta">Tag: ${b.design_tag || '-'} | VL: ${b.material || '-'} | m²: ${b.area_m2 || 0} | Trạm: ${b.cut_station || '-'} | In: ${b.need_print ? 'CÓ' : 'KHÔNG'}</div>
       <div>${driveLink}</div>
       <div class="actions">
         <button class="sec" onclick="sendEvent('${bId}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button>
@@ -107,88 +221,133 @@ function renderBatchCard(b, orderNorm = '') {
     </div>`;
 }
 
+async function postJson(payload) {
+  await fetch(API_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+}
+
+async function pushDesignBatch() {
+  const rows = Array.from($('designRows').querySelectorAll('tr')).map(tr => {
+    const handCut = tr.querySelector('.m-hand').checked;
+    return {
+      material: tr.querySelector('.m-mat').value.trim(),
+      qty_sheets: Number(tr.querySelector('.m-q').value || 1),
+      area_m2: Number(tr.querySelector('.m-area').value || 0),
+      cut_station: tr.querySelector('.m-st').value,
+      need_print: !handCut,
+      hand_cut: handCut,
+      is_rework: tr.querySelector('.m-err').checked,
+      note: tr.querySelector('.m-note').value.trim()
+    };
+  }).filter(r => r.material);
+
+  const orders = $('dOrders').value
+    .split(/[\n,;]+/)
+    .map(normOrder)
+    .filter(Boolean);
+
+  if (!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
+  const payload = {
+    op: 'create_batch',
+    request_id: 'BATCH_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    customer: $('dCustomer').value.trim() || 'GEN',
+    source_tab: $('dTab').value.trim() || 'DATA TỔNG',
+    design_tag: $('dTag').value.trim(),
+    drive_folder_url: $('dDrive').value.trim(),
+    designer: ($('actorInput').value || '').trim() || 'DESIGN',
+    batches: rows,
+    orders
+  };
+
+  await postJson(payload);
+  log(`PUSH BATCH (${rows.length} lô, ${orders.length} mã) -> chờ 1.8s sync...`);
+  localStorage.removeItem(LS_QUEUE_KEY);
+  setTimeout(() => { doQueue(); doSummary(); }, 1800);
+}
+
+async function sendEvent(batchId, orderNorm, station, action) {
+  const key = `${batchId}|${action}`;
+  if (inflight.has(key)) return;
+  inflight.add(key);
+  const actor = ($('actorInput').value || '').trim() || 'WEB';
+  try {
+    await postJson({
+      op: 'scan_event',
+      request_id: 'REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      target_type: 'BATCH',
+      target_id: batchId,
+      batch_id: batchId,
+      order_norm: orderNorm,
+      station,
+      action,
+      actor
+    });
+    log(`SENT ${action} -> ${batchId} (${actor})`);
+    localStorage.removeItem(LS_QUEUE_KEY);
+    setTimeout(() => { doQueue(); doSummary(); if (normOrder($('orderInput').value)) doLookup(); }, 1500);
+  } finally {
+    setTimeout(() => inflight.delete(key), 1500);
+  }
+}
+
 async function doLookup() {
   const ord = normOrder($('orderInput').value);
   if (!ord) return;
   $('lookupMeta').textContent = `Đang tra ${ord}...`;
-  try {
-    const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`, { cache: 'no-store' });
-    const data = await res.json();
-    const batches = Array.isArray(data.batches) ? data.batches : [];
-    $('lookupMeta').textContent = `Mã chuẩn: ${ord} — ${batches.length} lô`;
-    $('lookupList').innerHTML = batches.length
-      ? batches.map(b => renderBatchCard(b, ord)).join('')
-      : '<div class="meta">Không tìm thấy lô khớp mã này.</div>';
-    log(`LOOKUP ${ord}: ${batches.length} lô`);
-  } catch (err) {
-    $('lookupMeta').textContent = 'Lỗi tra cứu';
-    log(`LOOKUP ERR ${ord}: ${err.message}`);
-  }
+  const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`, { cache: 'no-store' });
+  const data = await res.json();
+  const batches = data.batches || [];
+  $('lookupMeta').textContent = `Mã chuẩn: ${ord} — ${batches.length} lô`;
+  $('lookupList').innerHTML = batches.length ? batches.map(b => renderBatchCard(b, ord)).join('') : '<div class="meta">Không tìm thấy lô.</div>';
 }
 
 function renderQueue(data) {
-  const items = Array.isArray(data.items) ? data.items : [];
+  const items = data.items || [];
   $('queueMeta').textContent = `Trạm: ${data.station || 'ALL'} — ${items.length} lô`;
-  $('queueList').innerHTML = items.length
-    ? items.map(b => renderBatchCard(b, '')).join('')
-    : '<div class="meta">Trạm hiện không có lô chờ.</div>';
+  $('queueList').innerHTML = items.length ? items.map(b => renderBatchCard(b, '')).join('') : '<div class="meta">Không có lô chờ.</div>';
 }
 
 async function doQueue() {
   const st = $('stationSelect').value;
   try {
     const cached = JSON.parse(localStorage.getItem(LS_QUEUE_KEY) || '{}');
-    if (cached[st]) { renderQueue(cached[st]); $('queueMeta').textContent += ' (cache)'; }
+    if (cached[st]) renderQueue(cached[st]);
   } catch (_) {}
-
+  const res = await fetch(`${API_URL}?op=queue&station=${encodeURIComponent(st)}`, { cache: 'no-store' });
+  const data = await res.json();
+  renderQueue(data);
   try {
-    const res = await fetch(`${API_URL}?op=queue&station=${encodeURIComponent(st)}`, { cache: 'no-store' });
-    const data = await res.json();
-    renderQueue(data);
-    try {
-      const cached = JSON.parse(localStorage.getItem(LS_QUEUE_KEY) || '{}');
-      cached[st] = data;
-      localStorage.setItem(LS_QUEUE_KEY, JSON.stringify(cached));
-    } catch (_) {}
-    log(`QUEUE ${st}: ${(data.items || []).length} lô`);
-  } catch (err) {
-    log(`QUEUE ERR ${st}: ${err.message}`);
-  }
+    const cached = JSON.parse(localStorage.getItem(LS_QUEUE_KEY) || '{}');
+    cached[st] = data;
+    localStorage.setItem(LS_QUEUE_KEY, JSON.stringify(cached));
+  } catch (_) {}
 }
 
-async function sendEvent(batchId, orderNorm, station, action) {
-  const actor = $('actorInput').value.trim() || 'WEB';
-  const payload = {
-    op: 'scan_event',
-    request_id: 'REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    target_type: 'BATCH',
-    target_id: batchId,
-    batch_id: batchId,
-    order_norm: orderNorm,
-    station,
-    action,
-    actor
-  };
-  try {
-    await fetch(API_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
-    });
-    log(`POST ${action} -> ${batchId} (${actor})`);
-    setTimeout(() => { doQueue(); if (normOrder($('orderInput').value)) doLookup(); }, 900);
-  } catch (err) {
-    log(`POST ERR ${batchId}: ${err.message}`);
-  }
+async function doSummary() {
+  const res = await fetch(`${API_URL}?op=summary`, { cache: 'no-store' });
+  const data = await res.json();
+  if (!data.ok) return;
+  $('kPrint').textContent = data.counts.WAIT_PRINT ?? 0;
+  $('kCut').textContent = data.counts.WAIT_CUT ?? 0;
+  $('kDone').textContent = data.counts.CUT_DONE ?? 0;
+  $('kErr').textContent = `${data.counts.ERROR ?? 0} / ${data.area_wait_cut ?? 0}`;
 }
 
 $('btnLookup').addEventListener('click', doLookup);
 $('btnQueue').addEventListener('click', doQueue);
+$('btnSummary').addEventListener('click', doSummary);
 $('stationSelect').addEventListener('change', doQueue);
 $('orderInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
+$('btnAddRow').addEventListener('click', () => addDesignRow());
+$('btnPushBatch').addEventListener('click', pushDesignBatch);
 
+addDesignRow({ mat: 'M2', w: 910, h: 730, q: 1, area: '0.6643' });
 doQueue();
+doSummary();
 </script>
 </body>
 </html>
