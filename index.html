@@ -466,7 +466,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v36</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v37</span></div>
       </div>
     </div>
 
@@ -610,7 +610,7 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
             <span id="workerFilterLabel" style="font-weight:700;font-size:12px">Người: Tất cả</span>
             <select id="workerSel"></select>
-            <select id="machineSel">
+            <select id="machineSel" title="Chỉ giao máy thuộc Tổ máy">
               <option value="IN_1">IN_1</option>
               <option value="IN_2">IN_2</option>
               <option value="CẮT_1">CẮT_1</option>
@@ -621,7 +621,6 @@
               <option value="CẮT_6">CẮT_6</option>
               <option value="CẮT_7">CẮT_7</option>
               <option value="CẮT_TAY">CẮT_TAY</option>
-              <option value="QC">QC</option>
             </select>
             <input id="newWorkerInp" placeholder="Thêm thợ..." style="width:130px" />
             <button class="ghost sm" id="btnAddWorker">+ Lưu</button>
@@ -1348,22 +1347,32 @@ function renderQcBoard() {
     const isErr = st === 'LỖI_TÁI_NESTING';
     const route = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
     return `<div class="tm-card ${isErr ? 'urgent' : 'common'}">
-      <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
-        <b style="font-size:13px">${b.batch_id}</b>
-        <span class="pill ${isErr ? 'err' : 'ok'}">${st}</span>
+      <div class="vt-anchor-hdr">
+        <span class="vt-anchor-code">${b.batch_id}</span>
+        <div class="vt-anchor-right">
+          <span class="vt-anchor-stage">${st}</span>
+          <span class="vt-anchor-scope">${b.customer}</span>
+        </div>
       </div>
-      <div style="font-size:11.5px;color:var(--muted)">
-        ${b.customer} · <b>${b.material || '-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${route}
-        ${b.note ? `<div style="color:var(--txt);margin-top:2px">📝 ${b.note}</div>` : ''}
+      <div class="vt-specs-grid">
+        <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
+        <div class="vt-spec"><span class="k">Diện tích</span><span class="v">${b.area_num.toFixed(2)} m²</span></div>
+        <div class="vt-spec"><span class="k">Luồng</span><span class="v accent">${route}</span></div>
+        <div class="vt-spec"><span class="k">Nhãn</span><span class="v">${b.design_tag || '-'}</span></div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-        <button type="button" class="btn-update sm" style="flex:1" onclick="sendEv('${b.batch_id}','','QC','PASS_QC');showToast('Đã PASS QC · ${b.batch_id}','ok')">PASS QC</button>
-        <button type="button" class="err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Báo lỗi / Bù</button>
-        ${quickScanBtnHtml(b)}
-        ${b.drive_folder_url ? `<button type="button" class="ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
+      ${b.note ? `<div class="vt-note-line"><b>Ghi chú:</b> ${b.note}</div>` : ''}
+      <div class="vt-act-row">
+        <div class="vt-act-left">
+          <button type="button" class="btn-update sm" onclick="sendEv('${b.batch_id}','','QC','PASS_QC');showToast('Đã PASS QC · ${b.batch_id}','ok')">✓ PASS QC</button>
+          <button type="button" class="btn-compact-err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Lỗi / Bù</button>
+        </div>
+        <div class="vt-act-right">
+          ${quickScanBtnHtml(b)}
+          ${b.drive_folder_url ? `<button type="button" class="btn-compact-ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
+        </div>
       </div>
     </div>`;
-  }).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chờ QC.</div>';
+  }).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chờ QC.</div>';  }).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chờ QC.</div>';
 }
 
 function renderViecToiBoard() {
@@ -1932,19 +1941,23 @@ function renderTomayCard(b, isMine) {
   const sQc = st === 'ĐÃ_CẮT_XONG' ? 'cur' : '';
 
   return `<div class="tm-card ${cardCls}">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap">
-      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
-        <b style="font-size:13px">${b.batch_id}</b>
-        <span class="pill ${isErr?'err':(isMine?'warn':'info')}">${isErr?'LỖI / BÙ':(isMine?'GIAO RIÊNG':'CHUNG')}</span>
-        <span class="pill ${pillClass(st)}">${st}</span>
+    <div class="vt-anchor-hdr">
+      <span class="vt-anchor-code">${b.batch_id}</span>
+      <div class="vt-anchor-right">
+        <span class="vt-anchor-stage">${st}</span>
+        <span class="vt-anchor-scope">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
+        <span class="vt-anchor-dl">${dlTxt}</span>
       </div>
-      <span style="font-size:11px;color:${dlTxt==='Chưa đặt hạn'?'var(--muted)':'#b45309'};font-weight:600">Hạn: ${dlTxt}</span>
     </div>
 
-    <div style="font-size:11.5px;color:var(--muted)">
-      ${b.customer} · <b>${b.material || '-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${route}
-      ${b.note ? `<div style="color:#0f172a;margin-top:2px">📝 ${b.note}</div>` : ''}
+    <div class="vt-specs-grid">
+      <div class="vt-spec"><span class="k">Khách / Lô</span><span class="v">${b.customer} · ${b.design_tag || '-'}</span></div>
+      <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
+      <div class="vt-spec"><span class="k">m² / Tấm</span><span class="v">${b.area_num.toFixed(2)} m² · ${Number(b.qty_sheets||1)}f</span></div>
+      <div class="vt-spec"><span class="k">Luồng</span><span class="v accent">${route}</span></div>
     </div>
+
+    ${b.note ? `<div class="vt-note-line"><b>Ghi chú:</b> ${b.note}</div>` : ''}
 
     <div class="tm-flow">
       <span class="tm-step done">TK</span><span>→</span>
@@ -1953,24 +1966,26 @@ function renderTomayCard(b, isMine) {
       <span class="tm-step ${sQc}">QC</span>
     </div>
 
-    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
-      <select style="font-size:11px;padding:3px 5px" onchange="assignBatch('${b.batch_id}','',this.value)">
-        ${stations.map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('')}
-      </select>
-      <select style="font-size:11px;padding:3px 5px" onchange="assignBatch('${b.batch_id}','','',this.value)">
-        <option value="">-- Mặc định tổ --</option>
-        ${workers.map(w => `<option value="${w}" ${who===w?'selected':''}>${w}</option>`).join('')}
-      </select>
-      <button type="button" class="${dept.cls} sm" style="flex:1" title="${dept.hint}" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">${dept.label}</button>
-      <button type="button" class="err sm" title="Báo lỗi QC / bù phôi" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi lô ${b.batch_id}','err')">Lỗi</button>
+    <div class="vt-act-row">
+      <div class="vt-act-left">
+        <select style="font-size:11px;padding:3px 5px" onchange="assignBatch('${b.batch_id}','',this.value)">
+          ${stations.map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('')}
+        </select>
+        <select style="font-size:11px;padding:3px 5px" onchange="assignBatch('${b.batch_id}','','',this.value)">
+          <option value="">-- Tổ máy --</option>
+          ${workers.map(w => `<option value="${w}" ${who===w?'selected':''}>${w}</option>`).join('')}
+        </select>
+        <button type="button" class="${dept.cls === 'btn-update' ? 'btn-update sm' : 'btn-compact-ok sm'}" title="${dept.hint}" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">✓ ${dept.label}</button>
+        <button type="button" class="btn-compact-err sm" title="Báo lỗi QC / bù phôi" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi lô ${b.batch_id}','err')">Lỗi</button>
+      </div>
+      <div class="vt-act-right">
+        ${linkActionsHtml(b)}
+        ${quickScanBtnHtml(b)}
+      </div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)">
       <span>Phụ trách: <b style="color:var(--txt)">${who || 'Chưa gán'}</b></span>
-      <div style="display:flex;gap:8px;align-items:center">
-        ${linkActionsHtml(b)}
-        ${quickScanBtnHtml(b)}
-      </div>
     </div>
   </div>`;
 }
@@ -3072,7 +3087,7 @@ function applyCatalogToUI() {
 
   if ($('quickPrinterSel')) $('quickPrinterSel').innerHTML = printers.map(s => `<option value="${s}">${s}</option>`).join('');
   if ($('quickCutterSel')) $('quickCutterSel').innerHTML = cutters.map(s => `<option value="${s}">${s}</option>`).join('');
-  if ($('machineSel')) $('machineSel').innerHTML = stations.map(s => `<option value="${s}">${s}</option>`).join('');
+  if ($('machineSel')) $('machineSel').innerHTML = stations.filter(s => s !== 'QC').map(s => `<option value="${s}">${s}</option>`).join('');
   if ($('ddStationSel')) $('ddStationSel').innerHTML = '<option value="TAT_CA">Mọi máy In/Cắt</option>' + stations.filter(s=>s!=='QC').map(s => `<option value="${s}">${s}</option>`).join('');
   if ($('lStage')) $('lStage').innerHTML = stages.map(s => `<option>${s}</option>`).join('');
 
