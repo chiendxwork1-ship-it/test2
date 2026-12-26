@@ -6,10 +6,10 @@
   <title>NTH - Điều Độ & Tra Cứu</title>
   <style>
     :root {
-      --bg:#f6f7f9; --panel:#ffffff; --panel2:#f8fafc; --line:#e5e7eb; --line2:#d1d5db;
-      --txt:#1e293b; --muted:#64748b; --accent:#3b6ea5; --accent-soft:rgba(59,110,165,.09);
-      --ok:#2e7d5b; --ok-soft:rgba(46,125,91,.10); --warn:#b7791f; --warn-soft:rgba(183,121,31,.11);
-      --err:#b44c4c; --err-soft:rgba(180,76,76,.10);
+      --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
+      --txt:#0f172a; --muted:#475569; --accent:#1d4ed8; --accent-soft:rgba(29,78,216,.10);
+      --ok:#15803d; --ok-soft:rgba(21,128,61,.11); --warn:#d97706; --warn-soft:rgba(217,119,6,.13);
+      --err:#dc2626; --err-soft:rgba(220,38,38,.11);
     }
     *, *::before, *::after { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
     html, body { margin:0; background:var(--bg); color:var(--txt); min-height:100%; font-size:13px; }
@@ -42,11 +42,11 @@
     .bar { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:9px 12px; box-shadow:0 1px 2px rgba(15,23,42,.03); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
     input, select, textarea, button { font-size:12.5px; border-radius:7px; border:1px solid var(--line2); background:var(--panel); color:var(--txt); padding:6px 9px; }
     input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); }
-    button { background:var(--accent); border-color:var(--accent); color:#ffffff; font-weight:700; cursor:pointer; }
+    button { background:var(--accent); border-color:var(--accent); color:#0b0f17; font-weight:700; cursor:pointer; }
     button.ghost { background:var(--panel); border-color:var(--line); color:#334155; }
     button.ghost:hover { background:#eff6ff; border-color:var(--accent); color:#1d4ed8; }
     button.ghost.active { border-color:var(--accent); background:var(--accent); color:#ffffff; font-weight:800; }
-    button.ok { background:var(--ok); border-color:var(--ok); color:#ffffff; }
+    button.ok { background:var(--ok); border-color:var(--ok); color:#052e16; }
     button.err { background:var(--err); border-color:var(--err); color:#fff; }
     button.sm { padding:4px 8px; font-size:11.5px; }
     button:disabled { opacity:.5; cursor:not-allowed; }
@@ -433,10 +433,10 @@
     .vt-anchor-hdr {
       display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
       margin:-8px -10px 4px -10px; padding:8px 11px;
-      background:#f1f5f9; color:#1e293b; border-bottom:1px solid var(--line); border-radius:9px 9px 0 0;
+      background:#0f172a; color:#ffffff; border-radius:9px 9px 0 0;
     }
-    .tm-card.urgent .vt-anchor-hdr { background:#fef2f2; color:#991b1b; border-bottom:1px solid #fecaca; }
-    .tm-card.assigned .vt-anchor-hdr { background:#eff6ff; color:#1e40af; border-bottom:1px solid #bfdbfe; }
+    .tm-card.urgent .vt-anchor-hdr { background:#7f1d1d; }
+    .tm-card.assigned .vt-anchor-hdr { background:#1e3a8a; }
     .vt-anchor-code {
       font-size:15.5px; font-weight:900; letter-spacing:.35px;
       font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,sans-serif;
@@ -482,11 +482,11 @@
     .tree-root-card.ok { border-left-color:#16a34a; }
     .tree-root-hdr {
       display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
-      padding:8px 12px; background:#f1f5f9; color:#1e293b; border-bottom:1px solid var(--line);
+      padding:8px 12px; background:#0f172a; color:#ffffff;
     }
     .tree-root-title { display:flex; align-items:center; gap:8px; font-weight:900; font-size:13.5px; }
     .tree-btn-exp {
-      background:#ffffff !important; color:#334155 !important; border:1px solid var(--line2) !important;
+      background:#1e293b !important; color:#ffffff !important; border:1px solid #475569 !important;
       border-radius:6px !important; padding:2px 8px !important; font-size:11.5px !important; font-weight:800 !important;
     }
     .tree-root-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; }
@@ -535,13 +535,28 @@
     }
 
   
-    .main { padding:16px 18px; gap:12px; }
+    .app { grid-template-columns:232px minmax(0,1fr); }
+    .sidebar { padding:14px 12px; gap:12px; }
+    .main { padding:16px 20px; gap:12px; }
     .card { padding:14px 16px; border-radius:12px; }
     .bar { padding:10px 14px; gap:8px; border-radius:12px; }
-    .vt-anchor-code { color:inherit; }
-    .vt-anchor-stage { background:#ffffff; color:#334155; border:1px solid var(--line2); }
-    .vt-anchor-scope { background:#ffffff; color:#475569; border:1px solid var(--line); }
-    .vt-anchor-dl { color:var(--muted); }
+    button { color:#ffffff; }
+    button.ok { color:#ffffff; }
+    button.ghost { background:#ffffff; border-color:var(--line); color:#0f172a; }
+    button.ghost.active { background:var(--accent); border-color:var(--accent); color:#ffffff; }
+
+    /* Bigger hover zoom on file tiles + large live zoom stage */
+    .nest-tile { position:relative; transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+    .nest-tile:hover { z-index:40; transform:scale(1.34); box-shadow:0 24px 54px rgba(15,23,42,.32); border-color:var(--accent); }
+    .file-zoom-pop {
+      position:fixed; right:18px; bottom:18px; width:min(760px, 60vw); max-height:84vh;
+      background:#0f172a; color:#ffffff; border:2px solid var(--accent); border-radius:14px;
+      box-shadow:0 28px 72px rgba(2,6,23,.65); z-index:420; padding:12px 14px;
+      display:flex; flex-direction:column; gap:8px; pointer-events:none;
+    }
+    .file-zoom-pop img, .file-zoom-pop canvas {
+      width:100%; max-height:73vh; object-fit:contain; background:#ffffff; border-radius:10px;
+    }
 
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -555,7 +570,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49-ui</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.6</span></div>
       </div>
     </div>
 
@@ -596,42 +611,38 @@
 
   <main class="main">
     <section id="view-dieudo" class="view hide">
-      <div class="bar">
-        <input id="orderInput" placeholder="Mã đơn (vd: 68115037PM-1, 11)..." style="min-width:220px;flex:1.3" />
-        <button id="btnLookup">Tra cứu</button>
-        <button class="ok" id="btnQueue">Hàng đợi</button>
-        <button type="button" class="ghost sm" onclick="switchView('nhatky')">Nhật ký</button>
-        <input id="quickSearch" placeholder="Lọc lô / VL / nhãn..." style="width:170px" />
-        <select id="sortSel">
-          <option value="priority">Ưu tiên: Lỗi → Tồn lâu</option>
-          <option value="area_desc">m² giảm dần</option>
-          <option value="customer">Khách A-Z</option>
-        </select>
-        <select id="liveSel">
-          <option value="0">Live: Tắt</option>
-          <option value="15">Live: 15s</option>
-          <option value="30" selected>Live: 30s</option>
-          <option value="60">Live: 60s</option>
-        </select>
-        <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải 2 máy in & 7 máy cắt theo m²">Tự chia tải</button>
-        <select id="scopeViewSel" title="Lọc lô chung / lô được giao">
-          <option value="ALL">Mọi lô (Chung + Giao)</option>
-          <option value="COMMON">Lô chung (chưa giao riêng)</option>
-          <option value="MINE">Lô được giao cho tôi</option>
-        </select>
-        <span id="filterSummary" style="font-size:11.5px;color:var(--muted);margin-left:auto"></span>
-      </div>
-
       <div class="bar" style="justify-content:space-between">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="pill info" id="topAuthPill">Tài khoản: Chưa đăng nhập</span>
-          <button type="button" class="ghost sm" id="btnTopLogin">Đổi người / Ca</button>
-          <span style="font-size:11.5px;color:var(--muted)">Máy in: <b>IN_1, IN_2</b> · Máy cắt: <b>CẮT_1..CẮT_7, CẮT_TAY</b></span>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1;min-width:280px">
+          <input id="orderInput" placeholder="Mã đơn (vd: 68115037PM-1)..." style="min-width:170px;flex:1.1" />
+          <button class="sm" id="btnLookup">Tra cứu</button>
+          <input id="quickSearch" placeholder="Lọc lô / VL..." style="width:140px" />
+          <select id="scopeViewSel" title="Phạm vi lô">
+            <option value="ALL">Mọi lô</option>
+            <option value="COMMON">Lô chung</option>
+            <option value="MINE">Lô của tôi</option>
+          </select>
+          <select id="sortSel">
+            <option value="priority">Ưu tiên</option>
+            <option value="area_desc">m² ↓</option>
+            <option value="customer">Khách A-Z</option>
+          </select>
+          <select id="liveSel">
+            <option value="0">Live: Tắt</option>
+            <option value="15">15s</option>
+            <option value="30" selected>30s</option>
+            <option value="60">60s</option>
+          </select>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <select id="quickPrinterSel" title="Máy in mặc định"><option value="IN_1">IN_1</option><option value="IN_2">IN_2</option></select>
           <select id="quickCutterSel" title="Máy cắt mặc định"><option>CẮT_1</option><option>CẮT_2</option><option>CẮT_3</option><option>CẮT_4</option><option>CẮT_5</option><option>CẮT_6</option><option>CẮT_7</option><option>CẮT_TAY</option></select>
           <select id="quickWorkerSel"></select>
+          <span class="pill info" id="topAuthPill">Chưa đăng nhập</span>
+          <button type="button" class="ghost sm" id="btnTopLogin">Đổi ca</button>
+          <button class="ok sm" id="btnQueue">Hàng đợi</button>
+          <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải">Chia tải</button>
+          <button type="button" class="ghost sm" onclick="switchView('nhatky')">Nhật ký</button>
+          <span id="filterSummary" style="font-size:11.5px;color:var(--muted)"></span>
         </div>
       </div>
       <div class="kpi-row">
@@ -663,7 +674,7 @@
         <span id="ddTimelineMeta" class="tl-meta"></span>
       </div>
 
-      <div class="card">
+      <div class="card hide" id="lookupCard">
         <div class="card-top">
           <div class="card-title">Tra cứu đơn <span id="lookupMeta" style="font-weight:400;color:var(--muted)">Chưa tra mã</span></div>
           <div style="display:flex;gap:5px;flex-wrap:wrap">
@@ -2103,7 +2114,8 @@ function buildBatchTreeHtml(items, renderLeafFn, opts = {}) {
     const hasErr = grp.some(x => normStatus(x.status) === 'LỖI_TÁI_NESTING');
     const allDone = grp.every(x => normStatus(x.status) === 'ĐÃ_CẮT_XONG');
     const rootCls = hasErr ? 'err' : (allDone ? 'ok' : '');
-    const isCollapsed = COLLAPSED_BATCH_GROUPS.has(key);
+    const isDefaultCollapsed = (allDone || (!hasErr && Number(first.aging_h||0) < 6 && grp.length > 1));
+    const isCollapsed = COLLAPSED_BATCH_GROUPS.has(key) ? !isDefaultCollapsed : isDefaultCollapsed;
     const safeKey = key.replace(/'/g, "\\'");
     const mats = Array.from(new Set(grp.map(x => x.material).filter(Boolean))).join(', ');
     const firstPrint = first.print_station || 'IN_1';
@@ -2433,6 +2445,7 @@ async function doLookup() {
   state.page = 1;
   renderBoard();
   if (!raw) {
+    $('lookupCard')?.classList.add('hide');
     $('lookupMeta').textContent = 'Chưa tra mã';
     $('lookupResult').innerHTML = 'Nhập mã đơn, mã lô, vật liệu hoặc khách để tra cứu.';
     return;
@@ -2440,7 +2453,7 @@ async function doLookup() {
   const seq = ++SCAN_SEQ, ord = normOrder(raw);
   const localHits = renderLocalLookupMatches(raw);
   $('lookupMeta').textContent = `${raw} · ${localHits.length} lô khớp (đang kiểm tra Sheet...)`;
-  $('lookupResult').innerHTML = localHits.length
+  $('lookupCard')?.classList.remove('hide'); $('lookupResult').innerHTML = localHits.length
     ? localHits.map(b => renderLookupCard(b, ord)).join('')
     : `<div style="color:var(--muted)">Đang tra mã <b>${ord}</b> trên Sheet...</div>`;
 
@@ -2565,7 +2578,40 @@ async function undoLast() {
 }
 
 /* DXF + PNG PREVIEW */
-function closeNest(){ $('nestModal').classList.add('hide'); }
+
+(function initFileHoverZoom(){
+  const grid = $('nestGrid');
+  const pop = $('fileZoomPop');
+  const title = $('fileZoomTitle');
+  const body = $('fileZoomBody');
+  if (!grid || !pop || !title || !body) return;
+  let timer = null;
+  grid.addEventListener('mouseover', e => {
+    const tile = e.target.closest('.nest-tile');
+    if (!tile) return;
+    clearTimeout(timer);
+    const name = tile.querySelector('div:nth-child(2)')?.textContent || 'File';
+    const img = tile.querySelector('.nest-thumb img');
+    const cv = tile.querySelector('.nest-thumb canvas');
+    if (!img && !cv) return;
+    title.textContent = `🔍 ${name}`;
+    if (img) {
+      body.innerHTML = `<img src="${img.currentSrc || img.src}" alt="${name}" />`;
+    } else if (cv) {
+      const out = document.createElement('canvas');
+      out.width = 1400; out.height = 900;
+      out.getContext('2d').drawImage(cv, 0, 0, out.width, out.height);
+      body.innerHTML = '';
+      body.appendChild(out);
+    }
+    pop.classList.remove('hide');
+  });
+  grid.addEventListener('mouseleave', () => {
+    timer = setTimeout(() => pop.classList.add('hide'), 140);
+  });
+})();
+
+function closeNest(){ $('nestModal').classList.add('hide'); $('fileZoomPop')?.classList.add('hide'); }
 function folderIdFromUrl(u){ const m = String(u||'').match(/\/folders\/([a-zA-Z0-9-_]+)/)||String(u||'').match(/[?&]id=([a-zA-Z0-9-_]+)/); return m?m[1]:''; }
 function fmtSize(n){ n=Number(n||0); if(!n) return '—'; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'; }
 
@@ -3434,5 +3480,11 @@ liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') l
 </div>
 
 <div id="toastBox" class="toast-box"></div>
+
+<div id="fileZoomPop" class="file-zoom-pop hide">
+  <div id="fileZoomTitle" style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+  <div id="fileZoomBody"></div>
+</div>
+
 </body>
 </html>
