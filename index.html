@@ -284,8 +284,29 @@
     }
     .step-inp { width:62px; padding:2px 6px; font-size:11px; text-align:center; }
 
+  
+    .cam-wrap { position:relative; width:100%; border-radius:10px; overflow:hidden; background:#0f172a; min-height:220px; border:1px solid var(--line2); }
+    .cam-wrap video { width:100%; max-height:280px; object-fit:cover; display:block; }
+    .cam-guide {
+      position:absolute; inset:0; pointer-events:none;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .cam-box {
+      width:62%; max-width:240px; aspect-ratio:1/1;
+      border:2px solid #22c55e; border-radius:12px;
+      box-shadow:0 0 0 9999px rgba(15,23,42,.38);
+      position:relative;
+    }
+    .cam-laser {
+      position:absolute; left:6%; right:6%; height:2px; background:#ef4444;
+      box-shadow:0 0 8px #ef4444; top:50%; animation:camScanLine 1.8s ease-in-out infinite;
+    }
+    @keyframes camScanLine { 0%,100%{top:14%} 50%{top:86%} }
+    .cam-controls { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:6px; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 </head>
 <body>
 <div class="app">
@@ -295,7 +316,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v25</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v26</span></div>
       </div>
     </div>
 
@@ -734,7 +755,22 @@
             </div>
             <div id="passBanner" class="pill ok" style="padding:8px 10px;border-radius:7px">Sẵn sàng ghi PASS.</div>
           </div>
-          <video id="passVideo" playsinline muted style="width:100%;max-height:240px;border-radius:8px;background:#e2e8f0"></video>
+          <div>
+            <div class="cam-wrap">
+              <video id="passVideo" playsinline muted autoplay></video>
+              <div class="cam-guide"><div class="cam-box"><div class="cam-laser"></div></div></div>
+            </div>
+            <div class="cam-controls">
+              <select id="camFacingSel" style="font-size:11.5px;padding:4px 7px">
+                <option value="environment">Cam sau (mặc định)</option>
+                <option value="user">Cam trước</option>
+              </select>
+              <button type="button" class="ghost sm" id="btnCamTorch" disabled>🔦 Đèn: Tắt</button>
+              <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;margin-left:auto">
+                <input type="checkbox" id="chkCamBeep" checked /> Bíp khi quét
+              </label>
+            </div>
+          </div>
         </div>
       </div>
       <div class="card">
@@ -2337,6 +2373,181 @@ function printSingleLabel(code, ngay){
   setTimeout(()=>{ document.body.classList.remove('print-single'); portal.classList.add('hide'); portal.innerHTML=''; },350);
 }
 
+
+let camDetector = null, camTorchOn = false, camBusy = false;
+const camCanvas = document.createElement('canvas');
+const camCtx = camCanvas.getContext('2d', { willReadFrequently: true });
+
+function playScanBeep(isErr = false) {
+  if (!$('chkCamBeep')?.checked) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = isErr ? 'sawtooth' : 'sine';
+    osc.frequency.value = isErr ? 260 : 980;
+    gain.gain.value = 0.08;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close().catch(()=>{}); }, isErr ? 220 : 110);
+  } catch (_) {}
+  try { if (navigator.vibrate) navigator.vibrate(isErr ? [80, 40, 80] : 60); } catch (_) {}
+}
+
+function parseScannedCode(rawText) {
+  const clean = String(rawText || '').trim();
+  const norm = normOrder(clean);
+  const mBatch = norm.match(/^NTH-([A-Z0-9]+)-T\d+/);
+  return { raw: clean, norm, batchHint: mBatch ? mBatch[1] : '' };
+}
+
+async function handleDecodedCode(rawText, sourceLabel = 'CAM') {
+  const parsed = parseScannedCode(rawText);
+  if (!parsed.norm) return;
+  const now = Date.now();
+  const dupMs = Number(CATALOG.config.duplicate_scan_ms || 8000);
+  if (LAST_SCAN.has(parsed.norm) && now - LAST_SCAN.get(parsed.norm) < dupMs) {
+    if ($('passStatus')) $('passStatus').textContent = `Bỏ qua trùng (${sourceLabel}): ${parsed.norm}`;
+    return;
+  }
+  $('passCode').value = parsed.norm;
+  if ($('passStatus')) $('passStatus').textContent = `${sourceLabel}: ${parsed.norm}`;
+  const isErrMode = $('passStage')?.value === 'ERR';
+  playScanBeep(isErrMode);
+  await submitPass(parsed.norm, isErrMode);
+}
+
+async function initBarcodeDetector() {
+  if ('BarcodeDetector' in window) {
+    try {
+      camDetector = new window.BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'data_matrix'] });
+    } catch (_) { camDetector = null; }
+  }
+}
+
+async function startCam() {
+  await initBarcodeDetector();
+  stopCam();
+  const facing = $('camFacingSel')?.value || 'environment';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('passBanner').className = 'pill err';
+    $('passBanner').textContent = 'Trình duyệt không hỗ trợ Camera (cần HTTPS hoặc dùng Quét ảnh).';
+    return;
+  }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    const vid = $('passVideo');
+    vid.srcObject = camStream;
+    await vid.play();
+    $('btnCamStart').disabled = true;
+    $('btnCamStop').disabled = false;
+
+    const track = camStream.getVideoTracks()[0];
+    const caps = track?.getCapabilities ? track.getCapabilities() : {};
+    $('btnCamTorch').disabled = !caps.torch;
+    camTorchOn = false;
+    $('btnCamTorch').textContent = '🔦 Đèn: Tắt';
+
+    $('passBanner').className = 'pill ok';
+    $('passBanner').textContent = 'Camera đang quét QR / Barcode...';
+    tickCamLoop();
+  } catch (err) {
+    $('passBanner').className = 'pill err';
+    $('passBanner').textContent = `Không mở được cam: ${err?.message || 'Kiểm tra quyền HTTPS'}`;
+  }
+}
+
+function stopCam() {
+  if (camRaf) { cancelAnimationFrame(camRaf); camRaf = null; }
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  const vid = $('passVideo');
+  if (vid) vid.srcObject = null;
+  if ($('btnCamStart')) $('btnCamStart').disabled = false;
+  if ($('btnCamStop')) $('btnCamStop').disabled = true;
+  if ($('btnCamTorch')) { $('btnCamTorch').disabled = true; $('btnCamTorch').textContent = '🔦 Đèn: Tắt'; }
+  camTorchOn = false;
+}
+
+async function toggleCamTorch() {
+  if (!camStream) return;
+  const track = camStream.getVideoTracks()[0];
+  if (!track?.applyConstraints) return;
+  camTorchOn = !camTorchOn;
+  try {
+    await track.applyConstraints({ advanced: [{ torch: camTorchOn }] });
+    $('btnCamTorch').textContent = camTorchOn ? '🔦 Đèn: Bật' : '🔦 Đèn: Tắt';
+  } catch (_) {
+    camTorchOn = false;
+    $('btnCamTorch').textContent = '🔦 Đèn: Lỗi';
+  }
+}
+
+async function tickCamLoop() {
+  if (!camStream) return;
+  const vid = $('passVideo');
+  if (vid && vid.readyState >= 2 && !camBusy) {
+    camBusy = true;
+    try {
+      let decoded = '';
+      if (camDetector) {
+        const codes = await camDetector.detect(vid);
+        if (codes && codes.length) decoded = codes[0].rawValue || '';
+      }
+      if (!decoded && typeof window.jsQR === 'function') {
+        const w = vid.videoWidth || 640, h = vid.videoHeight || 480;
+        camCanvas.width = Math.min(640, w);
+        camCanvas.height = Math.round(camCanvas.width * (h / w));
+        camCtx.drawImage(vid, 0, 0, camCanvas.width, camCanvas.height);
+        const img = camCtx.getImageData(0, 0, camCanvas.width, camCanvas.height);
+        const qr = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+        if (qr && qr.data) decoded = qr.data;
+      }
+      if (decoded) await handleDecodedCode(decoded, 'CAM');
+    } catch (_) {}
+    camBusy = false;
+  }
+  camRaf = requestAnimationFrame(tickCamLoop);
+}
+
+async function scanImageFile(file) {
+  if (!file) return;
+  await initBarcodeDetector();
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await loadImgSafe(url);
+    if (!im) return;
+    let decoded = '';
+    if (camDetector) {
+      const codes = await camDetector.detect(im);
+      if (codes && codes.length) decoded = codes[0].rawValue || '';
+    }
+    if (!decoded && typeof window.jsQR === 'function') {
+      camCanvas.width = Math.min(1024, im.width);
+      camCanvas.height = Math.round(camCanvas.width * (im.height / im.width));
+      camCtx.drawImage(im, 0, 0, camCanvas.width, camCanvas.height);
+      const img = camCtx.getImageData(0, 0, camCanvas.width, camCanvas.height);
+      const qr = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+      if (qr && qr.data) decoded = qr.data;
+    }
+    if (decoded) {
+      await handleDecodedCode(decoded, 'ẢNH');
+    } else {
+      $('passBanner').className = 'pill warn';
+      $('passBanner').textContent = 'Không đọc được mã QR trong ảnh.';
+    }
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 async function submitPass(raw, forceErr=false){
   const code = normOrder(raw); if(!code) return;
   const now = Date.now(), key = code.toLowerCase();
@@ -2367,7 +2578,7 @@ function addDesignRow(p={}){
 
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  ['dieudo','dieuphoi','tomay','viectoi','qc','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
+  if(v!=='quetpass') stopCam(); ['dieudo','dieuphoi','tomay','viectoi','qc','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
   if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ EVENTS_CACHE = d.nhat_ky || []; renderEventsTable(); });
 }
 
@@ -2434,6 +2645,13 @@ $('nestFilter').addEventListener('input',renderNestGrid);
 $('nestExt').addEventListener('change',renderNestGrid);
 $('nestGuard').addEventListener('change',renderNestGrid);
 $('nestLocalFiles').addEventListener('change',async e=>{ const fs=Array.from(e.target.files||[]); if(!fs.length)return; const add=[]; for(const f of fs){ if(f.name.toLowerCase().endsWith('.dxf')) add.push({name:f.name,size:f.size,localText:await (f.size>25*1024*1024?f.slice(0,2*1024*1024).text():f.text())}); else add.push({name:f.name,size:f.size,localDataUrl:await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);})}); } NEST_FILES=[...add,...NEST_FILES]; renderNestGrid(); });
+$('btnCamStart')?.addEventListener('click', startCam);
+$('btnCamStop')?.addEventListener('click', stopCam);
+$('btnCamTorch')?.addEventListener('click', toggleCamTorch);
+$('camFacingSel')?.addEventListener('change', () => { if (camStream) startCam(); });
+$('passImgFile')?.addEventListener('change', e => { const f = e.target.files?.[0]; if (f) scanImageFile(f); e.target.value = ''; });
+$('tmQuickCode')?.addEventListener('keydown', e => { if (e.key === 'Enter') tomayQuickScan('CẮT_1', 'XONG_CẮT'); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); });
 $('btnPassOk').addEventListener('click',()=>submitPass($('passCode').value,false));
 $('btnPassErr').addEventListener('click',()=>submitPass($('passCode').value,true));
 $('passCode').addEventListener('keydown',e=>{ if(e.key==='Enter') submitPass($('passCode').value,false); });
