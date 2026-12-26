@@ -87,7 +87,7 @@
     a.link-btn:hover { text-decoration:underline; }
 
     .kpi-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
-    .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:11px 13px; box-shadow:0 1px 3px rgba(15,23,42,.04); transition:border-color .15s, transform .15s; } cursor:pointer; text-align:left; }
+    .kpi { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:11px 13px; box-shadow:0 1px 3px rgba(15,23,42,.04); transition:border-color .15s, transform .15s; cursor:pointer; text-align:left; }
     .kpi.active { border-color:var(--accent); background:var(--accent); color:#ffffff; }
     .kpi.active .lbl, .kpi.active .sub { color:#dbeafe; font-weight:700; }
     .kpi .lbl { font-size:11px; color:var(--muted); font-weight:600; }
@@ -466,7 +466,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v37</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v38</span></div>
       </div>
     </div>
 
@@ -1620,111 +1620,32 @@ function updateAuthUI() {
   if (AUTH && AUTH.staff) {
     $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage}`;
     $('btnAuth').textContent = 'Thoát';
-    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); 
-$('btnAutoAssignAll').addEventListener('click', autoBalanceAll);
-$('btnTopLogin').addEventListener('click', () => $('btnAuth').click());
-
-async function initCatalogBootstrap() {
-  try {
-    await fetch(API_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ op: 'khoi_tao_danh_muc', request_id: 'DM_INIT_V7' })
-    });
-  } catch (_) {}
+    $('btnAuth').onclick = () => {
+      AUTH = null;
+      localStorage.removeItem(LS.auth);
+      updateAuthUI();
+      updateGateBadge();
+      applyRoleNavigation();
+      syncQuickDispatchControls(getWorkers());
+      renderActiveViewsFast();
+    };
+  } else {
+    $('authLabel').textContent = 'Chưa đăng nhập';
+    $('btnAuth').textContent = 'Đăng nhập';
+    $('btnAuth').onclick = () => {
+      $('lStaff').innerHTML = getWorkers().map(w => `<option>${w}</option>`).join('');
+      $('lErr').classList.add('hide');
+      $('loginModal').classList.remove('hide');
+    };
+  }
+  if ($('topAuthPill')) {
+    $('topAuthPill').textContent = AUTH && AUTH.staff
+      ? `Tài khoản: ${AUTH.staff} · ${AUTH.stage}`
+      : 'Tài khoản: Chưa đăng nhập';
+  }
 }
 
 
-
-
-
-document.querySelectorAll('.tl-strip[data-tl-scope]').forEach(strip => {
-  const scope = strip.dataset.tlScope;
-  strip.querySelectorAll('.tl-chip').forEach(btn => {
-    btn.addEventListener('click', () => {
-      strip.querySelectorAll('.tl-chip').forEach(x => x.classList.remove('active'));
-      btn.classList.add('active');
-      TL_STATE[scope] = btn.dataset.tl;
-      if (scope === 'dieudo') { state.page = 1; renderBoard(); }
-      if (scope === 'gate') renderGateTable();
-      if (scope === 'tomay') renderTomayBoard();
-    });
-  });
-});
-$('ddFromDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
-$('ddToDate')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
-$('ddStationSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
-$('btnDdClearDate')?.addEventListener('click', () => {
-  if ($('ddFromDate')) $('ddFromDate').value = '';
-  if ($('ddToDate')) $('ddToDate').value = '';
-  if ($('ddStationSel')) $('ddStationSel').value = 'TAT_CA';
-  TL_STATE.dieudo = 'ALL';
-  document.querySelector('.tl-strip[data-tl-scope="dieudo"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
-  state.page = 1; renderBoard();
-});
-$('gateSearch')?.addEventListener('input', renderGateTable);
-$('gateDate')?.addEventListener('change', renderGateTable);
-$('btnGateClearTl')?.addEventListener('click', () => {
-  if ($('gateSearch')) $('gateSearch').value = '';
-  if ($('gateDate')) $('gateDate').value = '';
-  TL_STATE.gate = 'ALL';
-  document.querySelector('.tl-strip[data-tl-scope="gate"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
-  renderGateTable();
-});
-$('tomaySearch')?.addEventListener('input', renderTomayBoard);
-$('tomayDate')?.addEventListener('change', renderTomayBoard);
-$('btnTomayClearTl')?.addEventListener('click', () => {
-  if ($('tomaySearch')) $('tomaySearch').value = '';
-  if ($('tomayDate')) $('tomayDate').value = '';
-  TL_STATE.tomay = 'ALL';
-  document.querySelector('.tl-strip[data-tl-scope="tomay"]')?.querySelectorAll('.tl-chip').forEach((b,i)=>b.classList.toggle('active',i===0));
-  renderTomayBoard();
-});
-$('evDateFilter')?.addEventListener('change', renderEventsTable);
-$('evSearch')?.addEventListener('input', renderEventsTable);
-
-applyRoleNavigation(); 
-$('btnVtRefresh')?.addEventListener('click', () => loadBoard(true));
-$('vtMachineSel')?.addEventListener('change', renderViecToiBoard);
-$('vtSearch')?.addEventListener('input', renderViecToiBoard);
-
-
-$('qcScopeSel')?.addEventListener('change', renderQcBoard);
-$('qcSearch')?.addEventListener('input', renderQcBoard);
-$('btnQcRefresh')?.addEventListener('click', () => loadBoard(true));
-
-
-$('btnQscanCopy')?.addEventListener('click', async () => {
-  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
-  if (!txt) return;
-  try { await navigator.clipboard.writeText(txt); } catch (_) {}
-  showToast(`Đã copy mã ${txt}`, 'ok');
-});
-$('btnQscanToPass')?.addEventListener('click', () => {
-  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
-  closeQuickScanModal();
-  switchView('quetpass');
-  if ($('passCode')) { $('passCode').value = txt; $('passCode').focus(); }
-});
-$('btnQscanConfirm')?.addEventListener('click', async () => {
-  const sel = $('qscanActionSel')?.value || 'AUTO';
-  const qty = Math.max(1, Number($('qscanQtyInp')?.value || 1));
-  if ($('passRepeatQty')) $('passRepeatQty').value = String(qty);
-  if ($('passStage')) $('passStage').value = sel;
-  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
-  await submitPass(code, false);
-  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã ghi nhận ${code} (x${qty}).`;
-  setTimeout(closeQuickScanModal, 500);
-});
-$('btnQscanErr')?.addEventListener('click', async () => {
-  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
-  await submitPass(code, true);
-  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã báo lỗi ${code}.`;
-  setTimeout(closeQuickScanModal, 500);
-});
-
-updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuth').textContent = 'Đăng nhập';
@@ -3004,7 +2925,7 @@ $('quickSearch').addEventListener('input',e=>{ state.q=e.target.value.trim(); st
 $('sortSel').addEventListener('change',renderBoard);
 $('chkAging').addEventListener('change',e=>{ state.aging=e.target.checked; state.page=1; renderBoard(); });
 $('btnToggleAssign').addEventListener('click',()=>$('assignDrawer').classList.toggle('hide'));
-$('btnAddWorker').addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const e=getWorkers().filter(x=>!DEFAULT_WORKERS.includes(x)); if(!DEFAULT_WORKERS.includes(n)&&!e.includes(n)){e.push(n);localStorage.setItem(LS.workers,JSON.stringify(e));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
+$('btnAddWorker').addEventListener('click',()=>{ const n=($('newWorkerInp').value||'').trim(); if(!n) return; const baseW = FALLBACK_CATALOG.workers; const e=getWorkers().filter(x=>!baseW.includes(x)); if(!baseW.includes(n)&&!e.includes(n)){e.push(n);localStorage.setItem(LS.workers,JSON.stringify(e));} $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); $('newWorkerInp').value=''; renderWorkload(); });
 $('btnClearWorker').addEventListener('click',()=>{ state.worker='TAT_CA'; $('workerFilterLabel').textContent='Người: Tất cả'; renderBoard(); renderWorkload(); });
 $('btnClearHist').addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS.hist); renderHist(); });
 $('btnLoginClose').addEventListener('click',()=>$('loginModal').classList.add('hide'));
@@ -3155,6 +3076,12 @@ $('lStaff')?.addEventListener('change', () => {
     const opts = Array.from($('lStage').options).map(o => o.value);
     if (opts.includes(meta.cong_doan)) $('lStage').value = meta.cong_doan;
   }
+});
+
+
+window.addEventListener('error', (ev) => {
+  if ($('syncStatus')) $('syncStatus').textContent = 'Lỗi JS';
+  if (typeof showToast === 'function') showToast('Lỗi script: ' + (ev?.message || 'kiểm tra console'), 'err');
 });
 
 updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); renderHist(); addDesignRow(); loadBoard(false); setTimeout(syncCatalogFromBackend, 120);
