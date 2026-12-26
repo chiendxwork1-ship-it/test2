@@ -610,6 +610,40 @@ function drawDxfToCanvas(canvas, dxfText) {
     ctx.stroke();
   }
 }
+function fetchDxfPreviewAsync(f, idx) {
+  if (!f || !f.id || f._loadingDxf || f.localText || f.previewDataUrl) return;
+  const size = Number(f.size || 0);
+  if (size > 25 * 1024 * 1024) {
+    f._dxfMsg = 'DXF > 25MB (chặn tải)';
+    return;
+  }
+  f._loadingDxf = true;
+  const url = `${API_URL}?op=dxf_preview&file_id=${encodeURIComponent(f.id)}&max_bytes=1200000`;
+  fetch(url, { cache: 'no-store' })
+    .then(r => r.json())
+    .then(data => {
+      f._loadingDxf = false;
+      if (data && data.ok && data.dxf_text) {
+        f.localText = data.dxf_text;
+        const cv = document.getElementById('dxfCanvas_' + idx);
+        if (cv) drawDxfToCanvas(cv, f.localText);
+      } else {
+        f._dxfMsg = (data && data.loi) || 'Không đọc được DXF từ Drive';
+        const cv = document.getElementById('dxfCanvas_' + idx);
+        if (cv) {
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+          ctx.fillText(f._dxfMsg, 10, 95);
+        }
+      }
+    })
+    .catch(() => {
+      f._loadingDxf = false;
+      f._dxfMsg = 'Lỗi tải DXF';
+    });
+}
+
 function renderNestGrid() {
   const q = ($('nestFilterInput').value || '').trim().toLowerCase();
   const ext = $('nestExtFilter').value;
@@ -642,17 +676,25 @@ function renderNestGrid() {
         <div class="nest-thumb">${thumbHtml}</div>
         <div class="nest-name">${name}</div>
         <div class="nest-meta"><span>${isDxf?'DXF':'PNG'}</span><span>${fmtBytes(size)}</span></div>
-        <div style="display:flex;gap:4px">
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
           ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener" class="chip" style="padding:2px 7px">Mở</a>` : ''}
-          ${isDxf && f.localText ? `<span class="chip" style="padding:2px 7px" onclick="drawDxfToCanvas(document.getElementById('dxfCanvas_${idx}'),NEST_FILES[${idx}].localText)">Vẽ lại</span>` : ''}
+          ${isDxf ? `<span class="chip" style="padding:2px 7px" onclick="fetchDxfPreviewAsync(NEST_FILES[${idx}],${idx})">Soi DXF</span>` : ''}
         </div>
       </div>`;
   }).join('') || '<div style="font-size:12px;color:var(--muted)">Chưa có file PNG/DXF trong danh sách. Dùng nút "Soi DXF/PNG cục bộ" hoặc cấu hình endpoint folder_files trên Apps Script.</div>';
 
   filtered.forEach((f, idx) => {
-    if (String(f.name||'').toLowerCase().endsWith('.dxf') && f.localText) {
+    if (String(f.name||'').toLowerCase().endsWith('.dxf')) {
       const cv = document.getElementById('dxfCanvas_' + idx);
-      if (cv) drawDxfToCanvas(cv, f.localText);
+      if (f.localText && cv) {
+        drawDxfToCanvas(cv, f.localText);
+      } else if (cv) {
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.fillStyle = '#475569'; ctx.font = '11px sans-serif';
+        ctx.fillText(f._dxfMsg || 'Đang soi DXF...', 12, 100);
+        fetchDxfPreviewAsync(f, idx);
+      }
     }
   });
 }
