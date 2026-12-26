@@ -139,6 +139,7 @@
 
     <nav class="nav">
       <button class="nav-btn active" data-view="dieudo"><span>Điều độ &amp; Tra cứu</span><span>›</span></button>
+      <button class="nav-btn" data-view="dieuphoi"><span>Kế hoạch &amp; Điều phối</span><span>›</span></button>
       <button class="nav-btn" data-view="daylo"><span>Đẩy lô &amp; Tem</span><span>›</span></button>
       <button class="nav-btn" data-view="quetpass"><span>Quét PASS</span><span>›</span></button>
       <button class="nav-btn" data-view="nhatky"><span>Nhật ký</span><span>›</span></button>
@@ -187,6 +188,11 @@
           <option value="60">Live: 60s</option>
         </select>
         <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải 2 máy in & 7 máy cắt theo m²">Tự chia tải</button>
+        <select id="scopeViewSel" title="Lọc lô chung / lô được giao">
+          <option value="ALL">Mọi lô (Chung + Giao)</option>
+          <option value="COMMON">Lô chung (chưa giao riêng)</option>
+          <option value="MINE">Lô được giao cho tôi</option>
+        </select>
         <span id="filterSummary" style="font-size:11.5px;color:var(--muted);margin-left:auto"></span>
       </div>
 
@@ -267,6 +273,33 @@
         <div id="custStrip" class="cust-strip"></div>
         <div id="boardArea"></div>
         <div id="boardPager" class="pager"></div>
+      </div>
+    </section>
+
+    
+    <section id="view-dieuphoi" class="view hide">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Cửa điều tiết Thiết kế → Tổ Máy <span class="pill warn" id="gateRoleBadge">Quyền duyệt: Chờ kiểm tra</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <select id="gateScopeFilter"><option value="ALL">Tất cả lô</option><option value="PENDING_GATE">Chờ duyệt cửa</option><option value="APPROVED">Đã mở xuống máy</option></select>
+            <button type="button" class="ghost sm" id="btnRefreshGate">Tải lại</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
+          Chưa duyệt, chưa phân luồng hoặc chưa đặt <b>Deadline hoàn thành</b> thì lô không xuống Tổ Máy. Tổ trưởng (vd: <b>Vũ Thị Thu</b>) có thể giao riêng hoặc để mặc định theo hệ thống.
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã lô</th><th>Khách / VL</th><th>m²</th><th>Cửa duyệt</th><th>Deadline</th>
+                <th>Chế độ giao</th><th>Máy (In/Cắt)</th><th>Người nhận</th><th>Duyệt &amp; Đẩy</th>
+              </tr>
+            </thead>
+            <tbody id="gateTbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -427,6 +460,113 @@ let SCAN_SEQ = 0, liveTimer = null, camStream = null, camRaf = null, sheetMap = 
 const inflight = new Set(), undoStack = [], LAST_SCAN = new Map(), NEST_CACHE = new Map();
 let NEST_FILES = [];
 
+
+const GATE_APPROVERS = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
+function canApproveGate() {
+  const name = String(AUTH?.staff || '').trim();
+  if (!name) return false;
+  const allowed = (CATALOG.config?.gate_approvers && CATALOG.config.gate_approvers.length)
+    ? CATALOG.config.gate_approvers
+    : GATE_APPROVERS;
+  return allowed.map(x => String(x).toLowerCase()).includes(name.toLowerCase());
+}
+function updateGateBadge() {
+  const el = $('gateRoleBadge');
+  if (!el) return;
+  if (canApproveGate()) {
+    el.className = 'pill ok';
+    el.textContent = `Được duyệt cửa (${AUTH.staff})`;
+  } else {
+    el.className = 'pill warn';
+    el.textContent = 'Chỉ xem (cần quyền duyệt cửa)';
+  }
+}
+function isGateReady(b) {
+  const approved = String(b.gate_status || 'CHỜ_DUYỆT').toUpperCase() === 'ĐÃ_DUYỆT';
+  const hasDeadline = Boolean(String(b.deadline_at || '').trim());
+  const mode = String(b.assign_mode || 'DEFAULT').toUpperCase();
+  const hasTarget = mode === 'MACHINE' ? Boolean(b.cut_station || b.print_station)
+    : mode === 'PERSON' ? Boolean(b.assigned_worker)
+    : mode === 'BOTH' ? Boolean((b.cut_station || b.print_station) && b.assigned_worker)
+    : Boolean(b.cut_station || b.print_station);
+  return approved && hasDeadline && hasTarget;
+}
+function renderGateTable() {
+  const tb = $('gateTbody');
+  if (!tb) return;
+  const scope = $('gateScopeFilter')?.value || 'ALL';
+  const canApp = canApproveGate();
+  const stations = getAllStations().filter(s => s !== 'QC');
+  const workers = getWorkers();
+  const rows = state.items.filter(b => {
+    const ready = isGateReady(b);
+    if (scope === 'PENDING_GATE') return !ready;
+    if (scope === 'APPROVED') return ready;
+    return true;
+  });
+  tb.innerHTML = rows.map(b => {
+    const ready = isGateReady(b);
+    const mode = b.assign_mode || 'DEFAULT';
+    const dl = String(b.deadline_at || '').slice(0, 16);
+    const stOpts = stations.map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('');
+    const wOpts = `<option value="">-- Mặc định tổ --</option>` + workers.map(w => `<option value="${w}" ${b.assigned_worker===w?'selected':''}>${w}</option>`).join('');
+    return `<tr class="${ready?'row-ok':'row-warn'}">
+      <td><b>${b.batch_id}</b><div style="font-size:11px;color:var(--muted)">${b.design_tag||''}</div></td>
+      <td>${b.customer} · <b>${b.material||'-'}</b></td>
+      <td>${b.area_num.toFixed(2)}</td>
+      <td><span class="pill ${ready?'ok':'warn'}">${ready?'ĐÃ MỞ':'CHẶN CỬA'}</span></td>
+      <td><input type="datetime-local" id="dl_${b.batch_id}" value="${dl}" style="font-size:11px;padding:3px" /></td>
+      <td>
+        <select id="mode_${b.batch_id}" style="font-size:11px;padding:3px">
+          <option value="DEFAULT" ${mode==='DEFAULT'?'selected':''}>Mặc định</option>
+          <option value="MACHINE" ${mode==='MACHINE'?'selected':''}>Chỉ máy</option>
+          <option value="PERSON" ${mode==='PERSON'?'selected':''}>Chỉ người</option>
+          <option value="BOTH" ${mode==='BOTH'?'selected':''}>Cả 2</option>
+        </select>
+      </td>
+      <td><select id="st_${b.batch_id}" style="font-size:11px;padding:3px">${stOpts}</select></td>
+      <td><select id="wk_${b.batch_id}" style="font-size:11px;padding:3px">${wOpts}</select></td>
+      <td style="white-space:nowrap">
+        <button type="button" class="ok sm" ${canApp?'':'disabled'} onclick="approveAndReleaseBatch('${b.batch_id}')">Duyệt &amp; Đẩy</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="9" style="color:var(--muted)">Không có lô.</td></tr>';
+}
+async function approveAndReleaseBatch(batchId) {
+  if (!canApproveGate()) return alert('Tài khoản hiện tại chưa có quyền duyệt cửa điều tiết.');
+  const deadline = ($('dl_'+batchId)?.value || '').trim();
+  const mode = $('mode_'+batchId)?.value || 'DEFAULT';
+  const station = $('st_'+batchId)?.value || '';
+  const worker = $('wk_'+batchId)?.value || '';
+  if (!deadline) return alert('Bắt buộc đặt deadline hoàn thành trước khi mở xuống Tổ Máy.');
+  const isPrint = station.startsWith('IN_');
+  const cur = state.items.find(x => x.batch_id === batchId);
+  if (cur) {
+    cur.gate_status = 'ĐÃ_DUYỆT';
+    cur.deadline_at = deadline;
+    cur.assign_mode = mode;
+    if (mode === 'MACHINE' || mode === 'BOTH') {
+      if (isPrint) cur.print_station = station; else cur.cut_station = station;
+    }
+    if (mode === 'PERSON' || mode === 'BOTH') cur.assigned_worker = worker;
+  }
+  await postJson({
+    op: 'duyet_dieu_phoi',
+    request_id: 'GATE_' + Date.now() + '_' + batchId,
+    batch_id: batchId,
+    gate_status: 'ĐÃ_DUYỆT',
+    deadline_at: deadline,
+    assign_mode: mode,
+    print_station: isPrint ? station : (cur?.print_station || ''),
+    cut_station: !isPrint ? station : (cur?.cut_station || ''),
+    assigned_worker: (mode === 'PERSON' || mode === 'BOTH') ? worker : '',
+    actor: actor(),
+    leader_override: Boolean(worker)
+  });
+  pushHist(batchId, `Duyệt cửa (${mode})`, 'ok');
+  renderBoard(); renderGateTable(); renderGateTable();
+}
+
 const normOrder = v => String(v||'').trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase();
 const normStatus = s => {
   const u = String(s||'').trim().toUpperCase();
@@ -494,7 +634,12 @@ async function initCatalogBootstrap() {
   } catch (_) {}
 }
 
-updateAuthUI(); syncQuickDispatchControls(getWorkers()); };
+
+$('scopeViewSel')?.addEventListener('change', () => { state.page = 1; renderBoard(); });
+$('gateScopeFilter')?.addEventListener('change', renderGateTable);
+$('btnRefreshGate')?.addEventListener('click', () => loadBoard(true));
+
+updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuth').textContent = 'Đăng nhập';
@@ -545,6 +690,10 @@ function filteredItems() {
   if (state.station!=='TAT_CA') list = list.filter(b => String(b.cut_station).toUpperCase()===state.station);
   if (state.worker!=='TAT_CA') list = list.filter(b => (as[b.batch_id]?.worker||'')===state.worker);
   if (state.aging) list = list.filter(b => b.aging_h>=24);
+  const scopeV = $('scopeViewSel')?.value || 'ALL';
+  const me = String(AUTH?.staff || '').trim();
+  if (scopeV === 'COMMON') list = list.filter(b => !(b.assigned_worker || as[b.batch_id]?.worker));
+  if (scopeV === 'MINE' && me) list = list.filter(b => (b.assigned_worker || as[b.batch_id]?.worker || '') === me);
   if (state.q) { const q = state.q.toLowerCase(); list = list.filter(b => [b.batch_id,b.design_tag,b.material,b.customer,b.cut_station,b.note].some(v=>String(v||'').toLowerCase().includes(q))); }
   const sort = $('sortSel').value, r = s => s==='LỖI_TÁI_NESTING'?0:s==='CHỜ_IN_UV'?1:s==='CHỜ_CẮT'?2:3;
   list.sort((a,b)=>sort==='area_desc'?b.area_num-a.area_num:sort==='customer'?a.customer.localeCompare(b.customer):(r(a.status)-r(b.status))||(b.aging_h-a.aging_h)||(b.area_num-a.area_num));
@@ -1030,8 +1179,8 @@ function addDesignRow(p={}){
 
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  ['dieudo','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ $('eventsTbody').innerHTML=(d.nhat_ky||[]).map(r=>`<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join(''); });
+  ['dieudo','dieuphoi','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
+  if(v==='dieuphoi') renderGateTable(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>r.json()).then(d=>{ $('eventsTbody').innerHTML=(d.nhat_ky||[]).map(r=>`<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join(''); });
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
@@ -1075,7 +1224,7 @@ $('loginForm').addEventListener('submit',async e=>{
   } catch (_) {}
   AUTH = { staff, stage, at: Date.now() };
   localStorage.setItem(LS.auth, JSON.stringify(AUTH));
-  updateAuthUI();
+  updateAuthUI(); updateGateBadge();
   $('loginModal').classList.add('hide');
 });
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
@@ -1156,7 +1305,7 @@ async function syncCatalogFromBackend() {
   } catch (_) {}
   applyCatalogToUI();
 }
-updateAuthUI(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); syncCatalogFromBackend(); renderHist(); addDesignRow(); loadBoard(false);
+updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); syncCatalogFromBackend(); renderHist(); addDesignRow(); loadBoard(false);
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 15000);
 </script>
 </body>
