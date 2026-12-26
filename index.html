@@ -249,6 +249,15 @@
     .tm-sub-sec { margin-top:10px; padding-top:9px; border-top:1px dashed var(--line2); }
     .tm-sub-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:11.5px; font-weight:700; color:var(--muted); }
 
+  
+    .skel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; }
+    .skel-card {
+      height:112px; border-radius:11px; border:1px solid var(--line);
+      background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);
+      background-size:200% 100%; animation:skelPulse 1.15s infinite;
+    }
+    @keyframes skelPulse { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -260,7 +269,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v22</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v23</span></div>
       </div>
     </div>
 
@@ -314,8 +323,8 @@
         </select>
         <select id="liveSel">
           <option value="0">Live: Tắt</option>
-          <option value="15" selected>Live: 15s</option>
-          <option value="30">Live: 30s</option>
+          <option value="15">Live: 15s</option>
+          <option value="30" selected>Live: 30s</option>
           <option value="60">Live: 60s</option>
         </select>
         <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải 2 máy in & 7 máy cắt theo m²">Tự chia tải</button>
@@ -1662,57 +1671,98 @@ async function retryOutbox() {
   localStorage.setItem(LS.outbox,JSON.stringify(keep)); updateOutboxBtn(keep);
 }
 
+let LOAD_INFLIGHT = null;
+function showBoardSkeleton() {
+  const sk = '<div class="skel-grid"><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div>';
+  if ($('vtMineList') && !$('vtMineList').innerHTML.trim()) $('vtMineList').innerHTML = sk;
+  if ($('vtCommonList') && !$('vtCommonList').innerHTML.trim()) $('vtCommonList').innerHTML = sk;
+}
+function renderActiveViewsFast() {
+  const activeNav = document.querySelector('.nav-btn.active')?.dataset.view || 'viectoi';
+  if (activeNav === 'viectoi') renderViecToiBoard();
+  else if (activeNav === 'tomay') renderTomayBoard();
+  else if (activeNav === 'qc') renderQcBoard();
+  else if (activeNav === 'dieuphoi') renderGateTable();
+  else if (activeNav === 'dieudo') { renderKPIs(); renderCustStrip(); renderWorkload(); renderBoard(); }
+  setTimeout(() => {
+    if (activeNav !== 'viectoi') renderViecToiBoard();
+    if (activeNav !== 'tomay') renderTomayBoard();
+    if (activeNav !== 'qc') renderQcBoard();
+    if (activeNav !== 'dieuphoi') renderGateTable();
+  }, 60);
+}
 async function loadBoard(force=false) {
-  if (!force) { try{ const s = JSON.parse(localStorage.getItem(LS.board)||'null'); if(s?.items){ state.items=enrich(s.items); renderKPIs(); renderCustStrip(); renderWorkload(); renderBoard(); $('syncStatus').textContent='Cache'; } }catch(_){} }
+  let hadCache = false;
   try {
-    const r = await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA`,{cache:'no-store'});
-    const d = await r.json();
-    state.items = enrich(d.items||[]);
-    (function autoAssignMissingStations() {
+    const s = JSON.parse(localStorage.getItem(LS.board)||'null');
+    if (s?.items?.length) {
+      state.items = enrich(s.items);
+      hadCache = true;
+      renderActiveViewsFast();
+      $('syncStatus').textContent = 'Cache';
+    }
+  } catch(_) {}
+  if (!hadCache) showBoardSkeleton();
+  if (LOAD_INFLIGHT && !force) return LOAD_INFLIGHT;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const killer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+  LOAD_INFLIGHT = (async () => {
+    try {
+      const r = await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA`, { cache: 'no-store', signal: ctrl?.signal });
+      const d = await r.json();
+      state.items = enrich(d.items||[]);
+
+      // Tự gán trạm còn thiếu ở client trước, chỉ đẩy những lô THỰC SỰ đổi sau 2.5s
       const as = getAssign();
       const printers = getPrinters();
       const cutters = getCutters().filter(s => s !== 'CẮT_TAY');
-      let changed = false;
+      const dirtyUpdates = [];
       const sorted = state.items.filter(b => b.status !== 'ĐÃ_CẮT_XONG').slice()
         .sort((a,b) => (a.status==='LỖI_TÁI_NESTING'?0:1)-(b.status==='LỖI_TÁI_NESTING'?0:1) || b.area_num - a.area_num);
       for (const b of sorted) {
+        let did = false;
         if (b.need_print && !b.print_station && printers.length) {
           b.print_station = pickLeastLoaded(printers, 'print_station', state.items);
-          changed = true;
+          did = true;
         }
         if (!b.cut_station && cutters.length) {
           b.cut_station = pickLeastLoaded(cutters, 'cut_station', state.items);
-          changed = true;
+          did = true;
         }
-        if (changed) {
+        if (did) {
           const prev = as[b.batch_id] || {};
           as[b.batch_id] = { ...prev, print_station: b.print_station || prev.print_station || '', cut_station: b.cut_station || prev.cut_station || '', at: prev.at || Date.now() };
-        }
-      }
-      if (changed) {
-        saveAssign(as);
-        const updates = sorted
-          .filter(b => (b.need_print && b.print_station) || b.cut_station)
-          .map(b => ({
+          dirtyUpdates.push({
             batch_id: b.batch_id,
             print_station: b.print_station || '',
             cut_station: b.cut_station || '',
             worker: b.assigned_worker || as[b.batch_id]?.worker || ''
-          }));
-        if (updates.length) {
+          });
+        }
+      }
+      if (dirtyUpdates.length) {
+        saveAssign(as);
+        setTimeout(() => {
           postJson({
             op: 'giao_viec_hang_loat',
             request_id: 'AUTO_LOAD_' + Date.now(),
             actor: actor(),
-            updates
+            updates: dirtyUpdates.slice(0, 25)
           });
-        }
+        }, 2500);
       }
-    })();
-    localStorage.setItem(LS.board,JSON.stringify({ts:Date.now(),items:state.items}));
-    renderKPIs(); renderCustStrip(); renderWorkload(); renderBoard();
-    $('syncStatus').textContent = new Date().toLocaleTimeString('vi-VN');
-  } catch(_){ $('syncStatus').textContent = 'Lỗi tải'; }
+
+      try { localStorage.setItem(LS.board, JSON.stringify({ ts: Date.now(), items: state.items })); } catch(_) {}
+      renderActiveViewsFast();
+      $('syncStatus').textContent = new Date().toLocaleTimeString('vi-VN');
+    } catch(err) {
+      $('syncStatus').textContent = (err && err.name === 'AbortError') ? 'Hết giờ tải' : 'Lỗi tải';
+    } finally {
+      if (killer) clearTimeout(killer);
+      LOAD_INFLIGHT = null;
+    }
+  })();
+  return LOAD_INFLIGHT;
 }
 
 async function doLookup() {
@@ -2239,8 +2289,8 @@ $('lStaff')?.addEventListener('change', () => {
   }
 });
 
-updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); syncCatalogFromBackend(); renderHist(); addDesignRow(); loadBoard(false);
-liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 15000);
+updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); renderHist(); addDesignRow(); loadBoard(false); setTimeout(syncCatalogFromBackend, 120);
+liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
 <div id="toastBox" class="toast-box"></div>
 </body>
