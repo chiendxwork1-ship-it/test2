@@ -201,6 +201,50 @@
     .tl-date { font-size:11.5px; padding:4px 7px; border-radius:7px; border:1px solid var(--line2); background:#ffffff; color:#0f172a; }
     .tl-meta { font-size:11.5px; color:var(--muted); margin-left:auto; }
 
+  
+    .tm-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 310px; gap:12px; align-items:start; }
+    .tm-stations { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:7px; margin-bottom:10px; }
+    .tm-st-card {
+      border:1px solid var(--line); background:#ffffff; border-radius:10px; padding:7px 9px;
+      cursor:pointer; transition:all .15s; text-align:left;
+    }
+    .tm-st-card:hover { border-color:var(--accent); background:#eff6ff; }
+    .tm-st-card.active { border-color:var(--accent); background:#eff6ff; box-shadow:0 0 0 2px rgba(37,99,235,.15); }
+    .tm-st-card.overload { border-color:#fca5a5; background:#fef2f2; }
+    .tm-st-bar { height:5px; border-radius:999px; background:#e2e8f0; margin-top:5px; overflow:hidden; }
+    .tm-st-bar > span { display:block; height:100%; border-radius:999px; background:#16a34a; }
+    .tm-st-card.overload .tm-st-bar > span { background:#dc2626; }
+    .tm-st-card.warn .tm-st-bar > span { background:#d97706; }
+
+    .tm-card {
+      background:#ffffff; border:1px solid var(--line); border-radius:11px; padding:10px 12px;
+      display:flex; flex-direction:column; gap:7px; box-shadow:0 1px 2px rgba(15,23,42,.04);
+    }
+    .tm-card.urgent { border-left:4px solid #dc2626; }
+    .tm-card.assigned { border-left:4px solid #d97706; }
+    .tm-card.common { border-left:4px solid #2563eb; }
+    .tm-flow { display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--muted); margin:2px 0; }
+    .tm-step { padding:2px 6px; border-radius:999px; background:#f1f5f9; color:#64748b; font-weight:600; }
+    .tm-step.done { background:#dcfce7; color:#15803d; }
+    .tm-step.cur { background:#fef3c7; color:#b45309; }
+    .tm-step.err { background:#fee2e2; color:#b91c1c; }
+
+    .tm-side { display:flex; flex-direction:column; gap:10px; position:sticky; top:12px; }
+    .tm-side-card { background:#f8fafc; border:1px solid var(--line); border-radius:11px; padding:11px 12px; }
+    .tm-ring {
+      width:54px; height:54px; border-radius:50%;
+      background:conic-gradient(#16a34a var(--pct, 0%), #e2e8f0 0);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .tm-ring-inner {
+      width:40px; height:40px; border-radius:50%; background:#ffffff;
+      display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:#0f172a;
+    }
+    @media (max-width:1180px) {
+      .tm-layout { grid-template-columns:1fr; }
+      .tm-side { position:static; }
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 </head>
@@ -212,7 +256,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v16</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v17</span></div>
       </div>
     </div>
 
@@ -427,10 +471,10 @@
     <section id="view-tomay" class="view hide">
       <div class="card">
         <div class="card-top">
-          <div class="card-title">Bàn Tổ máy (Tổ trưởng &amp; Máy) <span class="pill info" id="tomayRoleBadge">Chỉ lô đã qua cửa</span></div>
+          <div class="card-title">BÀN TỔ MÁY (TỔ TRƯỞNG &amp; THỢ VẬN HÀNH) <span class="pill ok" id="tomayRoleBadge">● LIVE · Chỉ lô đã qua cửa</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <select id="tomayGroupFilter">
-              <option value="ALL">Tất cả cụm</option>
+              <option value="ALL">Tất cả cụm máy</option>
               <option value="PRINT">Cụm In (IN_1, IN_2)</option>
               <option value="CUT">Cụm Cắt (CẮT_1..7)</option>
               <option value="HAND">Cắt tay</option>
@@ -441,12 +485,13 @@
               <option value="MINE">Chỉ lô được giao cho tôi</option>
               <option value="COMMON">Chỉ lô chung (mặc định)</option>
             </select>
-            <button type="button" class="ghost sm" id="btnTomayRefresh">Tải lại</button>
+            <button type="button" class="ghost sm" id="btnTomayRefresh">↻ Tải lại</button>
           </div>
         </div>
-        
-        <div class="bar" style="margin-bottom:8px;background:#f8fafc">
-          <span style="font-weight:700;font-size:12px">Timeline ngày:</span>
+
+        <div id="tomayLoadSummary" class="tm-stations"></div>
+
+        <div class="bar" style="margin-bottom:10px;background:#f8fafc">
           <div class="tl-strip" style="margin:0" data-tl-scope="tomay">
             <button type="button" class="tl-chip active" data-tl="ALL">Tất cả</button>
             <button type="button" class="tl-chip" data-tl="TODAY">Hôm nay</button>
@@ -454,21 +499,61 @@
             <button type="button" class="tl-chip" data-tl="7D">7 ngày</button>
             <button type="button" class="tl-chip" data-tl="NO_DL">Chưa đặt hạn</button>
           </div>
-          <input id="tomaySearch" placeholder="Lọc lô / máy / người..." style="width:170px;padding:4px 8px;font-size:11.5px" />
+          <input id="tomaySearch" placeholder="Tìm mã lô, vật liệu, thợ..." style="width:190px;padding:4px 8px;font-size:11.5px" />
           <input type="date" id="tomayDate" class="tl-date" title="Lọc theo ngày" />
           <button type="button" class="ghost sm" id="btnTomayClearTl">Xóa lọc</button>
           <span id="tomayTimelineMeta" class="tl-meta"></span>
         </div>
 
-        <div id="tomayLoadSummary" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px">
-          <div class="card" style="background:var(--panel2)">
-            <div class="card-top"><div class="card-title">1. Lô được giao riêng (ưu tiên)</div><span class="pill warn" id="cntMineGate">0</span></div>
-            <div id="tomayMineList" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="tm-layout">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+              <span style="font-weight:800;font-size:12.5px">1. LÔ ĐƯỢC GIAO RIÊNG &amp; ƯU TIÊN</span>
+              <span class="pill warn" id="cntMineGate">0</span>
+            </div>
+            <div id="tomayMineList" style="display:flex;flex-direction:column;gap:8px"></div>
           </div>
-          <div class="card" style="background:var(--panel2)">
-            <div class="card-top"><div class="card-title">2. Lô chung của tổ / máy (mặc định)</div><span class="pill info" id="cntCommonGate">0</span></div>
-            <div id="tomayCommonList" style="display:flex;flex-direction:column;gap:6px"></div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">
+              <span style="font-weight:800;font-size:12.5px">2. LÔ CHUNG TỔ MÁY / CHỜ NHẬN</span>
+              <span class="pill info" id="cntCommonGate">0</span>
+            </div>
+            <div id="tomayCommonList" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+
+          <div class="tm-side">
+            <div class="tm-side-card">
+              <div style="font-weight:800;font-size:12px;margin-bottom:6px">BẢNG QUÉT NHANH (THEO BỘ PHẬN)</div>
+              <input id="tmQuickCode" placeholder="Nhập / bắn mã lô hoặc tem..." style="width:100%;font-weight:700;margin-bottom:6px" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+                <button type="button" class="ghost sm" onclick="tomayQuickScan('IN_UV','XONG_IN')">IN XONG</button>
+                <button type="button" class="ok sm" onclick="tomayQuickScan('CẮT_1','XONG_CẮT')">CẮT XONG</button>
+                <button type="button" class="ghost sm" onclick="tomayQuickScan('QC','PASS_QC')">PASS QC</button>
+                <button type="button" class="err sm" onclick="tomayQuickScan('QC','LỖI_QC')">BÁO LỖI</button>
+              </div>
+              <div id="tmQuickMsg" style="font-size:11px;color:var(--muted);margin-top:5px">Tự ghi nhận đúng trạng thái theo bộ phận.</div>
+            </div>
+
+            <div class="tm-side-card">
+              <div style="font-weight:800;font-size:12px;margin-bottom:8px">TIẾN ĐỘ LÔ ĐÃ QUA CỬA</div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="tm-ring" id="tmProgRing" style="--pct:0%"><div class="tm-ring-inner" id="tmProgPct">0%</div></div>
+                <div>
+                  <div style="font-weight:800;font-size:15px" id="tmProgCount">0 / 0 lô</div>
+                  <div style="font-size:11.5px;color:var(--muted)" id="tmProgArea">0.0 m² đã hoàn thành</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tm-side-card">
+              <div style="font-weight:800;font-size:12px;margin-bottom:6px">TIỆN ÍCH TỔ MÁY</div>
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <button type="button" class="ghost sm" style="text-align:left" onclick="switchView('quetpass')">📷 Mở màn Quét QR Camera</button>
+                <button type="button" class="ghost sm" style="text-align:left" onclick="switchView('daylo')">🏷 In / Copy tem lô</button>
+                <button type="button" class="ghost sm" style="text-align:left" onclick="switchView('nhatky')">📋 Xem nhật ký quét</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1055,29 +1140,93 @@ function isReleasedToShop(b) {
   const dl = String(b.deadline_at || '').trim();
   return (gs === 'ĐÃ_DUYỆT' || gs === 'APPROVED' || gs === 'OPEN');
 }
+function getDeptAction(b) {
+  const st = normStatus(b.status);
+  if (st === 'CHỜ_IN_UV') {
+    return { station: b.print_station || 'IN_1', action: 'XONG_IN', label: 'IN XONG', cls: 'ok', hint: 'Chuyển sang Chờ Cắt' };
+  }
+  if (st === 'CHỜ_CẮT') {
+    const cutSt = b.cut_station || 'CẮT_1';
+    const isHand = cutSt === 'CẮT_TAY';
+    return { station: cutSt, action: 'XONG_CẮT', label: isHand ? 'CẮT TAY XONG' : 'CẮT XONG', cls: 'ok', hint: 'Chuyển sang Đã Cắt / Chờ QC' };
+  }
+  if (st === 'ĐÃ_CẮT_XONG') {
+    return { station: 'QC', action: 'PASS_QC', label: 'PASS QC', cls: 'btn-update', hint: 'Hoàn tất kiểm tra' };
+  }
+  if (st === 'LỖI_TÁI_NESTING') {
+    return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'CẮT LẠI XONG', cls: 'ok', hint: 'Xử lý xong lô lỗi' };
+  }
+  return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'HOÀN THÀNH', cls: 'ok', hint: '' };
+}
+
+function tomayQuickScan(station, action) {
+  const code = normOrder($('tmQuickCode')?.value || '');
+  if (!code) return showToast('Nhập hoặc bắn mã lô trước khi bấm', 'warn');
+  sendEv(code, code, station, action);
+  if ($('tmQuickMsg')) $('tmQuickMsg').textContent = `Đã ghi ${action} cho ${code} @ ${station}`;
+  if ($('tmQuickCode')) $('tmQuickCode').value = '';
+  showToast(`Ghi nhận ${action} · ${code}`, action === 'LỖI_QC' ? 'err' : 'ok');
+}
+
 function renderTomayCard(b, isMine) {
-  const mode = String(b.assign_mode || 'DEFAULT').toUpperCase();
-  const who = b.assigned_worker || getAssign()[b.batch_id]?.worker || 'Mặc định tổ';
-  const st = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
+  const st = normStatus(b.status);
+  const dept = getDeptAction(b);
+  const who = b.assigned_worker || getAssign()[b.batch_id]?.worker || '';
+  const route = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
   const stations = getAllStations().filter(s => s !== 'QC');
   const workers = getWorkers();
-  return `<div class="lookup-item">
-    <div style="min-width:220px;flex:1">
+  const isErr = st === 'LỖI_TÁI_NESTING';
+  const cardCls = isErr ? 'urgent' : (isMine ? 'assigned' : 'common');
+  const dlTxt = String(b.deadline_at || '').trim() ? String(b.deadline_at).replace('T', ' ').slice(0, 16) : 'Chưa đặt hạn';
+
+  const sIn = !b.need_print ? 'done' : (st === 'CHỜ_IN_UV' ? 'cur' : 'done');
+  const sCut = st === 'CHỜ_CẮT' ? 'cur' : (st === 'ĐÃ_CẮT_XONG' ? 'done' : (isErr ? 'err' : ''));
+  const sQc = st === 'ĐÃ_CẮT_XONG' ? 'cur' : '';
+
+  return `<div class="tm-card ${cardCls}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap">
       <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
-        <b>${b.batch_id}</b>
-        <span class="pill ${isMine?'warn':'info'}">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
-        <span class="pill">${mode}</span>
-        <span style="font-size:11px;color:var(--muted)">Hạn: ${String(b.deadline_at||'').trim() ? String(b.deadline_at||'').replace('T',' ').slice(0,16) : 'Chưa đặt hạn'}</span>
+        <b style="font-size:13px">${b.batch_id}</b>
+        <span class="pill ${isErr?'err':(isMine?'warn':'info')}">${isErr?'LỖI / BÙ':(isMine?'GIAO RIÊNG':'CHUNG')}</span>
+        <span class="pill ${pillClass(st)}">${st}</span>
       </div>
-      <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${b.customer} · <b>${b.material||'-'}</b> · ${b.area_num.toFixed(2)} m² · <b>${st}</b> · Người: <b>${who}</b></div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
-        <select style="font-size:11px;padding:3px" onchange="assignBatch('${b.batch_id}','',this.value)">${stations.map(s=>`<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('')}</select>
-        <select style="font-size:11px;padding:3px" onchange="assignBatch('${b.batch_id}','','',this.value)"><option value="">-- Mặc định --</option>${workers.map(w=>`<option value="${w}" ${who===w?'selected':''}>${w}</option>`).join('')}</select>
-        <button class="ok sm" onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Xong cắt</button>
+      <span style="font-size:11px;color:${dlTxt==='Chưa đặt hạn'?'var(--muted)':'#b45309'};font-weight:600">Hạn: ${dlTxt}</span>
+    </div>
+
+    <div style="font-size:11.5px;color:var(--muted)">
+      ${b.customer} · <b>${b.material || '-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${route}
+      ${b.note ? `<div style="color:#0f172a;margin-top:2px">📝 ${b.note}</div>` : ''}
+    </div>
+
+    <div class="tm-flow">
+      <span class="tm-step done">TK</span><span>→</span>
+      <span class="tm-step ${sIn}">${b.need_print ? 'In UV' : 'Không in'}</span><span>→</span>
+      <span class="tm-step ${sCut}">Cắt</span><span>→</span>
+      <span class="tm-step ${sQc}">QC</span>
+    </div>
+
+    <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+      <select style="font-size:11px;padding:3px 5px" onchange="assignBatch('${b.batch_id}','',this.value)">
+        ${stations.map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <select style="font-size:11px;padding:3px 5px" onchange="assignBatch('${b.batch_id}','','',this.value)">
+        <option value="">-- Mặc định tổ --</option>
+        ${workers.map(w => `<option value="${w}" ${who===w?'selected':''}>${w}</option>`).join('')}
+      </select>
+      <button type="button" class="${dept.cls} sm" style="flex:1" title="${dept.hint}" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">${dept.label}</button>
+      <button type="button" class="err sm" title="Báo lỗi QC / bù phôi" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi lô ${b.batch_id}','err')">Lỗi</button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)">
+      <span>Phụ trách: <b style="color:var(--txt)">${who || 'Chưa gán'}</b></span>
+      <div style="display:flex;gap:8px;align-items:center">
+        ${linkActionsHtml(b)}
+        <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>
       </div>
     </div>
   </div>`;
 }
+
 function renderTomayBoard() {
   if (!$('tomayMineList')) return;
   const released = state.items.filter(isReleasedToShop);
@@ -1114,19 +1263,48 @@ function renderTomayBoard() {
     return !who || (me && who !== me && scp === 'COMMON');
   });
 
-  const loadMap = new Map();
-  getAllStations().filter(s => s !== 'QC').forEach(s => loadMap.set(s, 0));
+  // Machine load cards (IN_1, IN_2, CẮT_1..7, CẮT_TAY)
+  const allSt = getAllStations().filter(s => s !== 'QC');
+  const loadMap = new Map(allSt.map(s => [s, { area: 0, cnt: 0 }]));
   released.forEach(b => {
     if (b.status === 'ĐÃ_CẮT_XONG') return;
     const key = (b.need_print && b.status === 'CHỜ_IN_UV') ? (b.print_station || 'IN_1') : (b.cut_station || 'CẮT_1');
-    if (loadMap.has(key)) loadMap.set(key, loadMap.get(key) + b.area_num);
+    if (loadMap.has(key)) {
+      const cur = loadMap.get(key);
+      cur.area += b.area_num;
+      cur.cnt += 1;
+    }
   });
-  $('tomayLoadSummary').innerHTML = Array.from(loadMap.entries()).map(([k, v]) => `<span class="pill">${k}: <b>${v.toFixed(1)} m²</b></span>`).join('');
+  $('tomayLoadSummary').innerHTML = Array.from(loadMap.entries()).map(([k, v]) => {
+    const pct = Math.min(100, Math.round((v.area / 5) * 100));
+    const cls = pct >= 80 ? 'overload' : (pct >= 50 ? 'warn' : '');
+    const lbl = v.cnt === 0 ? 'Sẵn sàng' : (pct >= 80 ? `Tải cao ${pct}%` : `${v.cnt} lô · ${pct}%`);
+    return `<button type="button" class="tm-st-card ${cls}" onclick="$('tomaySearch').value='${k}';renderTomayBoard()">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800"><span>${k}</span><span>${v.area.toFixed(1)} m²</span></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${lbl}</div>
+      <div class="tm-st-bar"><span style="width:${pct}%"></span></div>
+    </button>`;
+  }).join('');
+
+  // Shift progress ring
+  const doneItems = released.filter(b => b.status === 'ĐÃ_CẮT_XONG');
+  const doneCnt = doneItems.length;
+  const totalCnt = released.length;
+  const doneArea = doneItems.reduce((s, x) => s + x.area_num, 0);
+  const pctDone = totalCnt ? Math.round((doneCnt / totalCnt) * 100) : 0;
+  if ($('tmProgRing')) $('tmProgRing').style.setProperty('--pct', pctDone + '%');
+  if ($('tmProgPct')) $('tmProgPct').textContent = pctDone + '%';
+  if ($('tmProgCount')) $('tmProgCount').textContent = `${doneCnt} / ${totalCnt} lô`;
+  if ($('tmProgArea')) $('tmProgArea').textContent = `${doneArea.toFixed(1)} m² đã cắt xong`;
 
   $('cntMineGate').textContent = mine.length;
   $('cntCommonGate').textContent = common.length;
-  $('tomayMineList').innerHTML = scp === 'COMMON' ? '<div style="color:var(--muted)">Đang ẩn theo bộ lọc Lô chung.</div>' : (mine.map(b => renderTomayCard(b, true)).join('') || '<div style="color:var(--muted)">Chưa có lô giao riêng.</div>');
-  $('tomayCommonList').innerHTML = scp === 'MINE' ? '<div style="color:var(--muted)">Đang ẩn theo bộ lọc Lô được giao.</div>' : (common.map(b => renderTomayCard(b, false)).join('') || '<div style="color:var(--muted)">Không có lô chung.</div>');
+  $('tomayMineList').innerHTML = scp === 'COMMON'
+    ? '<div style="color:var(--muted);font-size:12px">Đang ẩn theo bộ lọc Lô chung.</div>'
+    : (mine.map(b => renderTomayCard(b, true)).join('') || '<div style="color:var(--muted);font-size:12px">Chưa có lô giao riêng.</div>');
+  $('tomayCommonList').innerHTML = scp === 'MINE'
+    ? '<div style="color:var(--muted);font-size:12px">Đang ẩn theo bộ lọc Lô được giao.</div>'
+    : (common.map(b => renderTomayCard(b, false)).join('') || '<div style="color:var(--muted);font-size:12px">Không có lô chung.</div>');
 }
 
 function renderBoard() {
