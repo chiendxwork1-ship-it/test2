@@ -499,6 +499,41 @@
     .tree-node-main { display:flex; flex-direction:column; gap:2px; min-width:220px; flex:1; }
     .tree-node-acts { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
 
+  
+    .tree-root-card {
+      border:1px solid #e2e8f0; border-left:3px solid #0f172a; border-radius:10px;
+      background:#ffffff; margin-bottom:8px; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.03);
+    }
+    .tree-root-card.err { border-left-color:#dc2626; }
+    .tree-root-card.ok { border-left-color:#16a34a; }
+    .tree-root-hdr {
+      display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+      padding:7px 12px; background:#f8fafc; color:#0f172a; border-bottom:1px solid #e2e8f0;
+    }
+    .tree-root-title { display:flex; align-items:center; gap:7px; font-weight:800; font-size:13px; letter-spacing:.1px; }
+    .tree-btn-exp {
+      background:#ffffff !important; color:#0f172a !important; border:1px solid #cbd5e1 !important;
+      border-radius:5px !important; padding:1px 7px !important; font-size:11px !important; font-weight:700 !important;
+    }
+    .tree-pill {
+      background:#e2e8f0 !important; color:#334155 !important; font-size:10.5px !important;
+      padding:1px 7px !important; border-radius:999px !important; font-weight:700 !important;
+    }
+    .tree-root-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; color:#64748b; }
+    .tree-root-acts {
+      display:flex; align-items:center; gap:5px; flex-wrap:wrap;
+      padding:5px 12px; background:#ffffff; border-bottom:1px solid #f1f5f9;
+    }
+    .tree-children { padding:6px 10px; background:#f8fafc; display:flex; flex-direction:column; gap:5px; }
+    .tree-node {
+      background:#ffffff; border:1px solid #e2e8f0; border-radius:7px;
+      padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+    }
+    .tree-node-acts .btn-compact-ghost,
+    .tree-node-acts .ghost.sm {
+      padding:3px 7px !important; font-size:11px !important; border-radius:6px !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -511,7 +546,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v45</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v46</span></div>
       </div>
     </div>
 
@@ -1819,10 +1854,11 @@ function quickScanBtnHtml(b) {
 }
 
 function linkActionsHtml(b) {
-  if (!b.drive_folder_url) return '<span style="color:var(--muted);font-size:11.5px">—</span>';
-  const enc = encodeURIComponent(b.drive_folder_url);
+  const driveUrl = String(b.drive_folder_url || '').trim();
+  const enc = encodeURIComponent(driveUrl);
   const batch = String(b.batch_id||'').replace(/"/g,'&quot;');
-  return `<span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap"><a class="link-btn" href="${b.drive_folder_url}" target="_blank" rel="noopener">Drive</a><button type="button" class="ghost sm" data-drive="${enc}" data-batch="${batch}" onclick="openNestPreview(decodeURIComponent(this.dataset.drive),this.dataset.batch)">Xem nhanh</button></span>`;
+  const driveLink = driveUrl ? `<a class="link-btn" href="${driveUrl}" target="_blank" rel="noopener">Drive</a>` : '';
+  return `<span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap">${driveLink}<button type="button" class="ghost sm" data-drive="${enc}" data-batch="${batch}" onclick="openNestPreview(decodeURIComponent(this.dataset.drive),this.dataset.batch)">Soi file</button></span>`;
 }
 
 function renderKPIs() {
