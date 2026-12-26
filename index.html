@@ -379,6 +379,56 @@
     .tm-card .repeat-bar { font-size:10.5px; opacity:.92; }
     @media (max-width:640px) { .vt-specs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
+  
+    .vt-info-head {
+      display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+      padding-bottom:6px; border-bottom:1px solid var(--line);
+    }
+    .vt-batch-id {
+      font-size:15.5px; font-weight:900; color:#0f172a; letter-spacing:.2px;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,sans-serif;
+    }
+    .vt-status-badge {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:3px 9px; border-radius:6px; font-size:11px; font-weight:800; letter-spacing:.2px;
+    }
+    .vt-status-badge.warn { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+    .vt-status-badge.err { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+    .vt-status-badge.ok { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+    .vt-status-badge.info { background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
+
+    .vt-specs-grid {
+      display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px;
+      background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:6px 8px;
+    }
+    .vt-spec .k { font-size:9.5px; font-weight:700; color:#64748b; text-transform:uppercase; }
+    .vt-spec .v { font-size:12px; font-weight:700; color:#0f172a; }
+    .vt-spec .v.accent { color:#1d4ed8; font-weight:800; }
+
+    .vt-act-row {
+      display:flex; gap:5px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      padding-top:4px;
+    }
+    .vt-act-left { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+    .vt-act-right { display:flex; gap:4px; flex-wrap:wrap; align-items:center; }
+    .btn-compact-ok {
+      background:#16a34a !important; border-color:#15803d !important; color:#ffffff !important;
+      padding:4px 10px !important; font-size:11.5px !important; border-radius:6px !important; font-weight:800 !important;
+    }
+    .btn-compact-ok:hover { background:#15803d !important; }
+    .btn-compact-err {
+      background:#fff1f2 !important; border-color:#fecdd3 !important; color:#be123c !important;
+      padding:4px 8px !important; font-size:11px !important; border-radius:6px !important; font-weight:700 !important;
+    }
+    .btn-compact-ghost {
+      background:#ffffff !important; border-color:#cbd5e1 !important; color:#334155 !important;
+      padding:4px 8px !important; font-size:11px !important; border-radius:6px !important; font-weight:700 !important;
+    }
+    .tm-card .repeat-bar {
+      padding-top:4px; border-top:1px dashed var(--line);
+      font-size:10.5px; gap:5px;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -391,7 +441,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v34</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v35</span></div>
       </div>
     </div>
 
@@ -1214,30 +1264,38 @@ function renderViecToiCard(b, isMine) {
   const dlTxt = String(b.deadline_at || '').trim() ? String(b.deadline_at).replace('T', ' ').slice(0, 16) : 'Chưa đặt hạn';
   const totalFiles = Math.max(1, Number(b.qty_sheets || 1));
   const stepStage = getCurrentFlowStage(b);
+  const stTone = pillClass(st);
+  const mainBtnCls = dept.cls === 'btn-update' ? 'btn-update sm' : 'btn-compact-ok sm';
   return `<div class="tm-card ${isMine?'assigned':'common'}">
     <div class="vt-info-head">
-      <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <span class="vt-batch-id">${b.batch_id}</span>
-        <span class="pill ${pillClass(st)}">${st}</span>
-        <span class="pill ${isMine?'warn':'info'}">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
+        <span class="vt-status-badge ${stTone}">${st}</span>
       </div>
-      <span style="font-size:11px;font-weight:700;color:${dlTxt==='Chưa đặt hạn'?'var(--muted)':'#b45309'}">Hạn: ${dlTxt}</span>
+      <div style="display:flex;gap:5px;align-items:center;font-size:11px">
+        <span class="pill ${isMine?'warn':'info'}">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
+        <span style="font-weight:700;color:${dlTxt==='Chưa đặt hạn'?'var(--muted)':'#b45309'}">${dlTxt}</span>
+      </div>
     </div>
 
     <div class="vt-specs-grid">
       <div class="vt-spec"><span class="k">Khách / Lô</span><span class="v">${b.customer} · ${b.design_tag || '-'}</span></div>
       <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
-      <div class="vt-spec"><span class="k">Diện tích / File</span><span class="v">${b.area_num.toFixed(2)} m² · ${totalFiles}f</span></div>
+      <div class="vt-spec"><span class="k">m² / File</span><span class="v">${b.area_num.toFixed(2)} m² · ${totalFiles}f</span></div>
       <div class="vt-spec"><span class="k">Luồng / Bước</span><span class="v accent">${route} · ${stepStage}</span></div>
     </div>
 
     ${b.note ? `<div class="vt-note-line"><b>Ghi chú:</b> ${b.note}</div>` : ''}
 
     <div class="vt-act-row">
-      <button type="button" class="${dept.cls} sm btn-main-act" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">${dept.label}</button>
-      <button type="button" class="err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Lỗi</button>
-      ${quickScanBtnHtml(b)}
-      ${b.drive_folder_url ? `<button type="button" class="ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
+      <div class="vt-act-left">
+        <button type="button" class="${mainBtnCls}" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">✓ ${dept.label}</button>
+        <button type="button" class="btn-compact-err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Lỗi</button>
+      </div>
+      <div class="vt-act-right">
+        ${quickScanBtnHtml(b)}
+        ${b.drive_folder_url ? `<button type="button" class="btn-compact-ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
+      </div>
     </div>
     ${renderBulkPanelHtml(b, dept)}
   </div>`;
