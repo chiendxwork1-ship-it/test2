@@ -3,72 +3,66 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ, QR Tấm & Tra Cứu (Responsive)</title>
+  <title>NTH - Điều Độ, QR Tấm & Tra Cứu (1:5)</title>
   <style>
     :root {
       --bg:#eef2f7; --panel:#ffffff; --panel2:#f8fafc; --line:#cbd5e1;
       --txt:#0f172a; --muted:#64748b; --brand:#0b5ed7; --brand2:#0284c7;
       --ok:#16a34a; --warn:#d97706; --err:#dc2626;
-      --sidebar-w:340px;
     }
     *, *::before, *::after { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
     html, body { margin:0; background:var(--bg); color:var(--txt); min-height:100%; }
 
+    /* BỐ CỤC 1/5 TRÁI - 5/5 PHẢI (TỶ LỆ 1 : 5) */
     .app {
       display:grid;
-      grid-template-columns:var(--sidebar-w) minmax(0, 1fr);
+      grid-template-columns:minmax(220px, 1fr) minmax(0, 5fr);
       min-height:100dvh;
       width:100%;
     }
 
-    /* CỘT TRÁI */
+    /* CỘT TRÁI (1/6 ~ 1/5 so với phải) */
     .sidebar {
       background:var(--panel);
       border-right:1px solid var(--line);
-      padding:clamp(10px, 1.2vw, 14px);
+      padding:10px;
       display:flex;
       flex-direction:column;
-      gap:10px;
+      gap:8px;
       min-width:0;
     }
     @media (min-width:961px) {
-      .sidebar {
-        position:sticky;
-        top:0;
-        height:100dvh;
-        overflow:hidden;
-      }
+      .sidebar { position:sticky; top:0; height:100dvh; overflow:hidden; }
     }
 
     .brand-box {
-      border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--panel2);
-      display:flex; gap:10px; align-items:center;
+      border:1px solid var(--line); border-radius:9px; padding:8px; background:var(--panel2);
+      display:flex; gap:8px; align-items:center;
     }
     .brand-logo {
-      background:#0f172a; color:#facc15; font-weight:900; font-size:13px;
-      padding:8px 10px; border-radius:8px; letter-spacing:.5px; flex-shrink:0;
+      background:#0f172a; color:#facc15; font-weight:900; font-size:12px;
+      padding:6px 8px; border-radius:7px; flex-shrink:0;
     }
-    .brand-box h1 { margin:0; font-size:clamp(12.5px, 1vw, 14px); line-height:1.25; }
-    .brand-box .sub { font-size:11px; color:var(--muted); margin-top:2px; }
+    .brand-box h1 { margin:0; font-size:12.5px; line-height:1.2; }
+    .brand-box .sub { font-size:10.5px; color:var(--muted); margin-top:2px; }
 
-    .mode-switch { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:5px; }
+    .mode-switch { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px; }
     .mode-btn {
-      padding:8px 6px; border-radius:8px; border:1px solid var(--brand); background:#fff;
-      color:var(--brand); font-weight:700; font-size:11.5px; cursor:pointer; white-space:nowrap;
+      padding:6px 4px; border-radius:7px; border:1px solid var(--brand); background:#fff;
+      color:var(--brand); font-weight:700; font-size:11px; cursor:pointer;
     }
     .mode-btn.active { background:var(--brand); color:#fff; }
 
     .actor-box {
-      border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; padding:8px;
-      display:flex; flex-direction:column; gap:6px;
+      border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; padding:7px;
+      display:flex; flex-direction:column; gap:5px;
     }
-    .actor-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-    .actor-row input { flex:1 1 130px; min-width:0; }
+    .actor-row { display:flex; gap:4px; flex-wrap:wrap; }
+    .actor-row input { flex:1 1 90px; min-width:0; }
 
     input, select, textarea, button {
-      padding:7px 9px; border-radius:7px; border:1px solid var(--line);
-      background:#fff; color:var(--txt); font-size:clamp(12px, 0.9vw, 13px);
-      max-width:100%;
+      padding:6px 8px; border-radius:7px; border:1px solid var(--line);
+      background:#fff; color:var(--txt); font-size:12px; max-width:100%;
     }
     textarea { width:100%; min-height:78px; resize:vertical; }
     button { cursor:pointer; background:var(--brand); border-color:var(--brand); color:#fff; font-weight:600; white-space:nowrap; }
@@ -78,30 +72,29 @@
     button.err { background:var(--err); border-color:var(--err); }
     button:disabled { opacity:.5; cursor:not-allowed; }
 
-    .scan-box { display:flex; flex-direction:column; gap:6px; }
-    .scan-input { font-size:14px; padding:9px 10px; border:2px solid var(--brand2); font-weight:600; width:100%; }
-    .scan-actions { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; }
-    .status-line { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); }
+    .scan-box { display:flex; flex-direction:column; gap:5px; }
+    .scan-input { font-size:13px; padding:8px; border:2px solid var(--brand2); font-weight:600; width:100%; }
+    .scan-actions { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px; }
+    .status-line { display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap; font-size:11px; color:var(--muted); }
 
     .history-box {
       border:1px solid var(--line); border-radius:8px; background:var(--panel2);
-      padding:8px; flex:1 1 auto; min-height:120px; max-height:360px;
-      display:flex; flex-direction:column; overflow:hidden;
+      padding:7px; flex:1 1 auto; min-height:110px; display:flex; flex-direction:column; overflow:hidden;
     }
-    .history-hdr { display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:6px; }
+    .history-hdr { display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:5px; }
     .history-list { overflow:auto; flex:1; display:flex; flex-direction:column; gap:4px; }
     .h-item {
-      display:flex; justify-content:space-between; align-items:center; gap:6px;
-      padding:5px 7px; border-radius:6px; background:#fff; border:1px solid #e2e8f0;
-      font-size:12px; cursor:pointer; min-width:0;
+      display:flex; justify-content:space-between; align-items:center; gap:4px;
+      padding:4px 6px; border-radius:6px; background:#fff; border:1px solid #e2e8f0;
+      font-size:11.5px; cursor:pointer; min-width:0;
     }
     .h-item > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; flex-shrink:0; }
+    .dot { width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:5px; flex-shrink:0; }
     .dot-ok { background:var(--ok); } .dot-err { background:var(--err); } .dot-warn { background:var(--warn); }
 
-    /* CỘT PHẢI */
+    /* CỘT PHẢI (5 phần) */
     .workspace {
-      padding:clamp(10px, 1.2vw, 14px);
+      padding:12px 14px;
       display:flex; flex-direction:column; gap:10px;
       min-width:0;
     }
@@ -111,26 +104,19 @@
     }
     .top-toolbar .summary { font-size:12px; color:var(--muted); margin-left:auto; }
 
-    .kpi-strip {
-      display:grid;
-      grid-template-columns:repeat(5, minmax(0, 1fr));
-      gap:8px;
-    }
-    .workspace.w-compact .kpi-strip { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-    .workspace.w-narrow .kpi-strip { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .kpi-strip { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
+    .workspace.w-compact .kpi-strip { grid-template-columns:repeat(3, minmax(0,1fr)); }
+    .workspace.w-narrow .kpi-strip { grid-template-columns:repeat(2, minmax(0,1fr)); }
 
-    .kpi {
-      background:var(--panel); border:1px solid var(--line); border-radius:9px;
-      padding:8px 10px; cursor:pointer; min-width:0;
-    }
+    .kpi { background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:8px 10px; cursor:pointer; min-width:0; }
     .kpi.active { border-color:var(--brand); box-shadow:inset 0 0 0 1px var(--brand); background:#eff6ff; }
     .kpi .t { font-size:11px; color:var(--muted); font-weight:700; }
-    .kpi .v { font-size:clamp(16px, 1.6vw, 20px); font-weight:800; }
+    .kpi .v { font-size:19px; font-weight:800; }
     .kpi .s { font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:clamp(10px, 1.1vw, 13px); min-width:0; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px 13px; min-width:0; }
     .card-hdr { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-    .card-hdr h2 { margin:0; font-size:clamp(13px, 1vw, 14px); color:var(--txt); }
+    .card-hdr h2 { margin:0; font-size:13.5px; color:var(--txt); }
 
     .chips { display:flex; flex-wrap:wrap; gap:5px; }
     .chip {
@@ -139,13 +125,10 @@
     }
     .chip.active { background:var(--brand); color:#fff; border-color:var(--brand); }
 
-    .grid-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:7px; }
-    .workspace.w-narrow .grid-cards { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .grid-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(172px,1fr)); gap:7px; }
+    .workspace.w-narrow .grid-cards { grid-template-columns:repeat(2, minmax(0,1fr)); }
 
-    .mini-box {
-      border:1px solid var(--line); border-radius:8px; padding:7px 9px;
-      background:var(--panel2); cursor:pointer; min-width:0;
-    }
+    .mini-box { border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:var(--panel2); cursor:pointer; min-width:0; }
     .mini-box.active { border-color:var(--brand); background:#eff6ff; }
     .meter { height:5px; border-radius:999px; background:#e2e8f0; overflow:hidden; margin-top:5px; display:flex; }
     .meter > i { display:block; height:100%; }
@@ -163,31 +146,24 @@
 
     .batch-item {
       border:1px solid var(--line); border-radius:8px; padding:9px 10px; margin-bottom:6px;
-      background:#fff; display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:8px;
+      background:#fff; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;
     }
     .batch-item.err { border-color:#fca5a5; background:#fffafa; }
     .batch-item.hot { border-color:#fdba74; }
     .badge { padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; background:#e2e8f0; color:#1e293b; }
-    .b-WAIT_PRINT { background:#fef3c7; color:#92400e; }
-    .b-WAIT_CUT { background:#dbeafe; color:#1e40af; }
-    .b-CUT_DONE { background:#dcfce7; color:#166534; }
-    .b-ERROR { background:#fee2e2; color:#991b1b; }
-    .b-age { background:#ffedd5; color:#9a3412; }
-    .b-owner { background:#e0f2fe; color:#075985; }
+    .b-WAIT_PRINT { background:#fef3c7; color:#92400e; } .b-WAIT_CUT { background:#dbeafe; color:#1e40af; }
+    .b-CUT_DONE { background:#dcfce7; color:#166534; } .b-ERROR { background:#fee2e2; color:#991b1b; }
+    .b-age { background:#ffedd5; color:#9a3412; } .b-owner { background:#e0f2fe; color:#075985; }
     .next-tip { margin-top:5px; padding:5px 8px; border-radius:6px; background:#f8fafc; border:1px dashed #cbd5e1; font-size:11.5px; color:#334155; }
     .actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; align-items:center; }
     .chk-done { display:inline-flex; align-items:center; gap:4px; padding:4px 7px; border:1px solid var(--line); border-radius:7px; font-size:12px; background:#f8fafc; cursor:pointer; }
-    .empty-hero {
-      min-height:180px; display:flex; flex-direction:column;
-      align-items:center; justify-content:center; color:var(--muted); text-align:center; gap:6px;
-    }
+    .empty-hero { min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); text-align:center; gap:6px; }
 
-    /* QR TẤM */
-    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(162px, 1fr)); gap:8px; }
+    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(162px,1fr)); gap:8px; }
     .qr-card { border:1px solid var(--line); border-radius:8px; padding:8px; background:#fff; text-align:center; }
     .qr-card.done { border-color:#86efac; background:#f0fdf4; }
     .qr-card.err { border-color:#fca5a5; background:#fef2f2; }
-    .qr-card img { width:116px; height:116px; object-fit:contain; }
+    .qr-card img { width:114px; height:114px; object-fit:contain; }
     .qr-code { font-size:11px; font-weight:700; word-break:break-all; margin-top:4px; }
     .qr-state { font-size:11px; color:var(--muted); margin-top:2px; }
 
@@ -196,46 +172,39 @@
     th, td { border:1px solid var(--line); padding:5px; text-align:left; }
     th { background:#f1f5f9; }
     td input, td select { width:100%; padding:4px 6px; font-size:12px; }
-    pre { margin:0; font-size:11px; white-space:pre-wrap; word-break:break-word; max-height:110px; overflow:auto; color:#334155; }
+    pre { margin:0; font-size:10.5px; white-space:pre-wrap; word-break:break-word; max-height:92px; overflow:auto; color:#334155; }
     a { color:var(--brand); font-weight:600; text-decoration:none; }
     .hide { display:none; }
 
-    /* TABLET & MOBILE */
-    @media (max-width:1199px) and (min-width:961px) {
-      :root { --sidebar-w:290px; }
-      .kpi-strip { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-    }
     @media (max-width:960px) {
       .app { grid-template-columns:1fr; }
       .sidebar { border-right:0; border-bottom:1px solid var(--line); }
-      .history-box { max-height:200px; }
-      .kpi-strip { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .history-box { max-height:190px; }
+      .kpi-strip { grid-template-columns:repeat(2, minmax(0,1fr)); }
       .top-toolbar .summary { margin-left:0; width:100%; }
       .batch-item { grid-template-columns:1fr; }
-      .batch-item > div:last-child { text-align:left !important; }
     }
     @media (max-width:520px) {
       .grid-cards { grid-template-columns:1fr; }
       .scan-actions { grid-template-columns:1fr; }
-      .actions > button, .actions > .chk-done { flex:1 1 calc(50% - 5px); justify-content:center; }
     }
     @media print {
       .sidebar, .top-toolbar, .kpi-strip, .no-print { display:none !important; }
       body { background:#fff; }
       .workspace { padding:0; }
-      .card { border:0; box-shadow:none; }
+      .card { border:0; }
     }
   </style>
 </head>
 <body>
 <div class="app">
-  <!-- CỘT TRÁI -->
+  <!-- CỘT TRÁI (1/5) -->
   <aside class="sidebar">
     <div class="brand-box">
       <div class="brand-logo">NTH</div>
       <div>
-        <h1>NTH - ĐIỀU ĐỘ & TRA CỨU</h1>
-        <div class="sub">Backend 6 tab · Lookup + Queue + QR Tấm</div>
+        <h1>NTH - ĐIỀU ĐỘ</h1>
+        <div class="sub">1:5 Layout · Lookup + QR Tấm</div>
       </div>
     </div>
 
@@ -246,18 +215,18 @@
     </div>
 
     <div class="actor-box">
-      <div style="font-size:11.5px;font-weight:700;color:#166534">Người thao tác / Ca hiện tại</div>
+      <div style="font-size:11px;font-weight:700;color:#166534">Người thao tác / Ca</div>
       <div class="actor-row">
-        <input id="actorInput" placeholder="Tên người thao tác (vd: Bình / QC)" />
+        <input id="actorInput" placeholder="Bình / Mạnh / QC" />
         <button class="sec" id="btnUndoLast" disabled>Undo</button>
       </div>
     </div>
 
     <div class="scan-box">
-      <input id="orderInput" class="scan-input" placeholder="Bắn mã Order hoặc NTHS-...-S01..." />
+      <input id="orderInput" class="scan-input" placeholder="Bắn mã / NTHS-...-S01" />
       <div class="scan-actions">
         <button id="btnLookup">Tra cứu</button>
-        <button class="ok" id="btnQueue">Tải Queue</button>
+        <button class="ok" id="btnQueue">Queue</button>
       </div>
       <div class="chips">
         <span class="chip" data-sample="68115037PM-1">68115037PM-1</span>
@@ -266,24 +235,22 @@
       </div>
       <div class="status-line">
         <span id="syncStatus">Sẵn sàng</span>
-        <button class="sec" id="btnRefreshNow" style="padding:2px 7px;font-size:11px">Làm mới</button>
+        <button class="sec" id="btnRefreshNow" style="padding:2px 6px;font-size:10.5px">Làm mới</button>
       </div>
     </div>
 
     <div class="history-box">
       <div class="history-hdr">
-        <span>NHẬT KÝ THAO TÁC (<span id="histCount">0</span>)</span>
+        <span>NHẬT KÝ (<span id="histCount">0</span>)</span>
         <a href="#" id="btnClearHist">Xóa</a>
       </div>
       <div class="history-list" id="historyList"></div>
     </div>
 
-    <div class="card" style="padding:7px 8px">
-      <pre id="logBox"></pre>
-    </div>
+    <div class="card" style="padding:6px 7px"><pre id="logBox"></pre></div>
   </aside>
 
-  <!-- CỘT PHẢI -->
+  <!-- CỘT PHẢI (5/5) -->
   <main class="workspace" id="workspace">
     <div class="top-toolbar">
       <label style="font-size:12px;color:var(--muted)">Live:</label>
@@ -309,7 +276,6 @@
       <div class="kpi" data-stage="CUT_DONE"><div class="t">XONG CẮT</div><div class="v" id="kDone">-</div><div class="s">Chờ QC/ĐG</div></div>
     </div>
 
-    <!-- VIEW 1: ĐIỀU ĐỘ -->
     <section id="view-ops" style="display:flex;flex-direction:column;gap:10px">
       <div class="card">
         <div class="card-hdr">
@@ -318,7 +284,7 @@
         </div>
         <div id="lookupResult">
           <div class="empty-hero">
-            <div style="font-size:24px">⚡</div>
+            <div style="font-size:22px">⚡</div>
             <div>Bắn mã vạch hoặc nhập mã đơn ở cột trái để xem lô & thao tác nhanh.</div>
           </div>
         </div>
@@ -338,7 +304,7 @@
             <option value="HAND_CUT">Cắt Tay (HAND_CUT)</option>
             <option value="QC">QC</option>
           </select>
-          <input id="newWorkerInput" placeholder="Thêm tên thợ/ca..." style="width:145px;flex:1 1 130px" />
+          <input id="newWorkerInput" placeholder="Thêm tên thợ/ca..." style="width:150px;flex:1 1 130px" />
           <button class="sec" id="btnAddWorker">+ Lưu người</button>
           <button class="sec" id="btnClearWorker">Bỏ lọc người</button>
         </div>
@@ -365,7 +331,6 @@
       </div>
     </section>
 
-    <!-- VIEW 2: QR TẤM & QUÉT ĐIỆN THOẠI -->
     <section id="view-qr" class="hide">
       <div class="card">
         <div class="card-hdr">
@@ -394,7 +359,6 @@
       </div>
     </section>
 
-    <!-- VIEW 3: THIẾT KẾ ĐẨY LÔ -->
     <section id="view-design" class="hide">
       <div class="card">
         <div class="card-hdr"><h2>Thiết kế đẩy lô nesting (BATCHES + BATCH_ORDER_MAP)</h2></div>
@@ -430,25 +394,18 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
-const LS_KEY = 'nth_v49_board_v1';
-const LS_ASSIGN_KEY = 'nth_v49_assign_v1';
-const LS_WORKERS_KEY = 'nth_v49_workers_v1';
-const LS_HIST_KEY = 'nth_v49_hist_v1';
-const LS_SHEET_KEY = 'nth_v49_sheets_v1';
+const LS_KEY = 'nth_v50_board_v1';
+const LS_ASSIGN_KEY = 'nth_v50_assign_v1';
+const LS_WORKERS_KEY = 'nth_v50_workers_v1';
+const LS_HIST_KEY = 'nth_v50_hist_v1';
+const LS_SHEET_KEY = 'nth_v50_sheets_v1';
 const DEFAULT_WORKERS = ['Mạnh', 'Bình', 'Thu', 'Thợ In 1', 'Thợ Cắt 1', 'QC'];
 const inflight = new Set();
 const undoStack = [];
 let liveTimer = null, camStream = null, camRaf = null, sheetMapState = {};
 const $ = id => document.getElementById(id);
 
-let state = {
-  items: [],
-  stageFilter: 'ALL',
-  customerFilter: 'ALL',
-  stationFilter: 'ALL',
-  workerFilter: 'ALL',
-  agingOnly: false
-};
+let state = { items:[], stageFilter:'ALL', customerFilter:'ALL', stationFilter:'ALL', workerFilter:'ALL', agingOnly:false };
 
 function syncWorkspaceLayout() {
   const ws = $('workspace');
@@ -457,513 +414,330 @@ function syncWorkspaceLayout() {
   ws.classList.toggle('w-compact', w < 1050 && w >= 640);
   ws.classList.toggle('w-narrow', w < 640);
 }
-if (window.ResizeObserver) {
-  new ResizeObserver(syncWorkspaceLayout).observe($('workspace'));
-}
+if (window.ResizeObserver) new ResizeObserver(syncWorkspaceLayout).observe($('workspace'));
 window.addEventListener('resize', syncWorkspaceLayout);
 
-const log = msg => {
-  const t = new Date().toLocaleTimeString('vi-VN');
-  $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent;
-};
-const normOrder = raw => String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
-const getAssignments = () => { try { return JSON.parse(localStorage.getItem(LS_ASSIGN_KEY) || '{}'); } catch (_) { return {}; } };
+const log = msg => { const t = new Date().toLocaleTimeString('vi-VN'); $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent; };
+const normOrder = raw => String(raw||'').trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase();
+const getAssignments = () => { try{ return JSON.parse(localStorage.getItem(LS_ASSIGN_KEY)||'{}'); }catch(_){ return {}; } };
 const saveAssignments = m => localStorage.setItem(LS_ASSIGN_KEY, JSON.stringify(m));
-const getWorkers = () => {
-  try {
-    const extra = JSON.parse(localStorage.getItem(LS_WORKERS_KEY) || '[]');
-    return Array.from(new Set([...DEFAULT_WORKERS, ...(Array.isArray(extra) ? extra : [])]));
-  } catch (_) { return DEFAULT_WORKERS.slice(); }
-};
-const getHistory = () => { try { return JSON.parse(localStorage.getItem(LS_HIST_KEY) || '[]'); } catch (_) { return []; } };
-function pushHistory(code, action, level = 'ok') {
-  const list = getHistory();
-  list.unshift({ code: code || '-', action, level, t: new Date().toLocaleTimeString('vi-VN') });
-  localStorage.setItem(LS_HIST_KEY, JSON.stringify(list.slice(0, 80)));
-  renderHistory();
+const getWorkers = () => { try{ const extra = JSON.parse(localStorage.getItem(LS_WORKERS_KEY)||'[]'); return Array.from(new Set([...DEFAULT_WORKERS,...(Array.isArray(extra)?extra:[])])); }catch(_){ return DEFAULT_WORKERS.slice(); } };
+const getHistory = () => { try{ return JSON.parse(localStorage.getItem(LS_HIST_KEY)||'[]'); }catch(_){ return []; } };
+function pushHistory(code, action, level='ok'){
+  const list = getHistory(); list.unshift({ code:code||'-', action, level, t:new Date().toLocaleTimeString('vi-VN') });
+  localStorage.setItem(LS_HIST_KEY, JSON.stringify(list.slice(0,80))); renderHistory();
 }
-function renderHistory() {
-  const list = getHistory();
-  $('histCount').textContent = list.length;
-  $('historyList').innerHTML = list.map(h => `
-    <div class="h-item" onclick="quickLookup('${(h.code||'').replace(/'/g,"\\'")}')">
-      <span><i class="dot dot-${h.level}"></i><b>${h.code}</b> · ${h.action}</span>
-      <span style="color:var(--muted);font-size:11px">${h.t}</span>
-    </div>`).join('');
+function renderHistory(){
+  const list = getHistory(); $('histCount').textContent = list.length;
+  $('historyList').innerHTML = list.map(h => `<div class="h-item" onclick="quickLookup('${(h.code||'').replace(/'/g,"\\'")}')"><span><i class="dot dot-${h.level}"></i><b>${h.code}</b> · ${h.action}</span><span style="color:var(--muted);font-size:10.5px">${h.t}</span></div>`).join('');
 }
-function switchView(view) {
+function switchView(view){
   document.querySelectorAll('.mode-btn').forEach(x => x.classList.toggle('active', x.dataset.view === view));
   $('view-ops').classList.toggle('hide', view !== 'ops');
   $('view-qr').classList.toggle('hide', view !== 'qr');
   $('view-design').classList.toggle('hide', view !== 'design');
 }
-function quickLookup(code) {
-  if (!code || code === '-') return;
-  if (String(code).toUpperCase().startsWith('NTHS-')) {
+function quickLookup(code){
+  if(!code || code==='-') return;
+  if(String(code).toUpperCase().startsWith('NTHS-')){
     switchView('qr');
     const parts = String(code).toUpperCase().split('-');
-    if (parts.length >= 3) { $('qrBatchId').value = parts.slice(1, -1).join('-'); syncSheetStatus(); }
+    if(parts.length >= 3){ $('qrBatchId').value = parts.slice(1,-1).join('-'); syncSheetStatus(); }
     return;
   }
-  $('orderInput').value = code;
-  doLookup();
+  $('orderInput').value = code; doLookup();
 }
 
-function renderWorkerSelect() {
-  const cur = $('workerSelect').value;
-  const workers = getWorkers();
+function renderWorkerSelect(){
+  const cur = $('workerSelect').value, workers = getWorkers();
   $('workerSelect').innerHTML = workers.map(w => `<option value="${w}">${w}</option>`).join('');
-  if (cur && workers.includes(cur)) $('workerSelect').value = cur;
+  if(cur && workers.includes(cur)) $('workerSelect').value = cur;
 }
-function addCustomWorker() {
-  const name = ($('newWorkerInput').value || '').trim();
-  if (!name) return;
+function addCustomWorker(){
+  const name = ($('newWorkerInput').value||'').trim(); if(!name) return;
   const extra = getWorkers().filter(w => !DEFAULT_WORKERS.includes(w));
-  if (!DEFAULT_WORKERS.includes(name) && !extra.includes(name)) {
-    extra.push(name);
-    localStorage.setItem(LS_WORKERS_KEY, JSON.stringify(extra));
-  }
-  $('newWorkerInput').value = '';
-  renderWorkerSelect(); $('workerSelect').value = name; renderWorkloadBoard();
+  if(!DEFAULT_WORKERS.includes(name) && !extra.includes(name)){ extra.push(name); localStorage.setItem(LS_WORKERS_KEY, JSON.stringify(extra)); }
+  $('newWorkerInput').value = ''; renderWorkerSelect(); $('workerSelect').value = name; renderWorkloadBoard();
 }
-function filterByWorker(name) {
+function filterByWorker(name){
   state.workerFilter = state.workerFilter === name ? 'ALL' : name;
   $('workerFilterLabel').textContent = 'Đang xem: ' + (state.workerFilter === 'ALL' ? 'Tất cả' : state.workerFilter);
   renderWorkloadBoard(); renderBoard();
 }
-function renderWorkloadBoard() {
-  const assign = getAssignments();
-  const workers = getWorkers();
+function renderWorkloadBoard(){
+  const assign = getAssignments(), workers = getWorkers();
   $('workloadBoard').innerHTML = workers.map(name => {
-    const owned = state.items.filter(b => (assign[b.batch_id]?.worker || '') === name && String(b.status).toUpperCase() !== 'CUT_DONE');
-    const area = owned.reduce((s, x) => s + Number(x.area_m2 || 0), 0);
-    return `
-      <div class="mini-box ${state.workerFilter === name ? 'active' : ''}" onclick="filterByWorker('${name.replace(/'/g,"\\'")}')">
-        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>${name}</span><span>${owned.length} lô</span></div>
-        <div style="font-size:11.5px;color:var(--muted)">Đang nhận: <b>${area.toFixed(2)} m²</b></div>
-      </div>`;
+    const owned = state.items.filter(b => (assign[b.batch_id]?.worker||'') === name && String(b.status).toUpperCase() !== 'CUT_DONE');
+    const area = owned.reduce((s,x)=>s+Number(x.area_m2||0),0);
+    return `<div class="mini-box ${state.workerFilter===name?'active':''}" onclick="filterByWorker('${name.replace(/'/g,"\\'")}')"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>${name}</span><span>${owned.length} lô</span></div><div style="font-size:11.5px;color:var(--muted)">Đang nhận: <b>${area.toFixed(2)} m²</b></div></div>`;
   }).join('');
 }
 
 const inferCustomer = b => {
-  const tag = String(b.design_tag || b.batch_id || '').toUpperCase();
-  if (tag.startsWith('GEN')) return 'GEN';
-  if (tag.startsWith('OANH')) return 'Ms Oanh';
-  if (tag.startsWith('TDA')) return 'TDA';
-  if (tag.startsWith('UPE')) return 'UPE';
-  if (tag.startsWith('WS') || tag.startsWith('STOCK')) return 'STOCK/WS';
+  const tag = String(b.design_tag||b.batch_id||'').toUpperCase();
+  if(tag.startsWith('GEN')) return 'GEN'; if(tag.startsWith('OANH')) return 'Ms Oanh';
+  if(tag.startsWith('TDA')) return 'TDA'; if(tag.startsWith('UPE')) return 'UPE';
+  if(tag.startsWith('WS')||tag.startsWith('STOCK')) return 'STOCK/WS';
   return b.customer || 'KHÁC';
 };
-const calcAgingHours = b => {
-  const ref = b.updated_at || b.created_at;
-  if (!ref) return 0;
-  const ms = Date.now() - new Date(ref).getTime();
-  return Number.isFinite(ms) && ms > 0 ? Math.round(ms / 36e5) : 0;
-};
+const calcAgingHours = b => { const ref = b.updated_at||b.created_at; if(!ref) return 0; const ms = Date.now()-new Date(ref).getTime(); return Number.isFinite(ms)&&ms>0?Math.round(ms/36e5):0; };
 const nextActionText = b => {
-  const st = String(b.status || '').toUpperCase();
-  if (st === 'ERROR') return '⚠ Lỗi QC / Tái-nesting — xử lý bù trước.';
-  if (st === 'WAIT_PRINT') return '🖨 Chờ In UV → bấm Xong In để đẩy sang ' + (b.cut_station || 'CUT_1');
-  if (st === 'WAIT_CUT') return (b.need_print ? '✂ Đã in xong, chờ ' : '✂ Chỉ cắt, chờ ') + (b.cut_station || 'CUT_1');
-  if (st === 'CUT_DONE') return '✅ Xong cắt → QC & đóng gói.';
+  const st = String(b.status||'').toUpperCase();
+  if(st==='ERROR') return '⚠ Lỗi QC / Tái-nesting — xử lý bù trước.';
+  if(st==='WAIT_PRINT') return '🖨 Chờ In UV → bấm Xong In để đẩy sang '+(b.cut_station||'CUT_1');
+  if(st==='WAIT_CUT') return (b.need_print?'✂ Đã in xong, chờ ':'✂ Chỉ cắt, chờ ')+(b.cut_station||'CUT_1');
+  if(st==='CUT_DONE') return '✅ Xong cắt → QC & đóng gói.';
   return 'Theo dõi.';
 };
-const enrichItems = raw => (raw || []).map(b => ({ ...b, customer: inferCustomer(b), aging_h: calcAgingHours(b), area_num: Number(b.area_m2 || 0) }));
+const enrichItems = raw => (raw||[]).map(b => ({ ...b, customer:inferCustomer(b), aging_h:calcAgingHours(b), area_num:Number(b.area_m2||0) }));
 
-function renderKPIs() {
-  const all = state.items;
-  const bySt = st => all.filter(x => String(x.status).toUpperCase() === st);
-  const p = bySt('WAIT_PRINT'), c = bySt('WAIT_CUT'), e = bySt('ERROR'), d = bySt('CUT_DONE');
-  $('kAll').textContent = all.length;
-  $('kAllSub').textContent = `${all.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²`;
-  $('kPrint').textContent = p.length;
-  $('kPrintSub').textContent = `${p.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²`;
-  $('kCut').textContent = c.length;
-  $('kCutSub').textContent = `${c.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²`;
-  $('kErr').textContent = e.length;
-  $('kDone').textContent = d.length;
+function renderKPIs(){
+  const all = state.items, bySt = st => all.filter(x => String(x.status).toUpperCase()===st);
+  const p=bySt('WAIT_PRINT'), c=bySt('WAIT_CUT'), e=bySt('ERROR'), d=bySt('CUT_DONE');
+  $('kAll').textContent=all.length; $('kAllSub').textContent=`${all.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²`;
+  $('kPrint').textContent=p.length; $('kPrintSub').textContent=`${p.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²`;
+  $('kCut').textContent=c.length; $('kCutSub').textContent=`${c.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²`;
+  $('kErr').textContent=e.length; $('kDone').textContent=d.length;
 }
 
-function renderCustomerMatrix() {
+function renderCustomerMatrix(){
   const map = new Map();
   state.items.forEach(b => {
-    const k = b.customer;
-    if (!map.has(k)) map.set(k, { c:k, total:0, print:0, cut:0, err:0, done:0, areaWait:0 });
-    const g = map.get(k); g.total++;
-    const st = String(b.status).toUpperCase();
-    if (st === 'WAIT_PRINT') { g.print++; g.areaWait += b.area_num; }
-    else if (st === 'WAIT_CUT') { g.cut++; g.areaWait += b.area_num; }
-    else if (st === 'ERROR') { g.err++; g.areaWait += b.area_num; }
-    else if (st === 'CUT_DONE') g.done++;
+    const k = b.customer; if(!map.has(k)) map.set(k,{c:k,total:0,print:0,cut:0,err:0,done:0,areaWait:0});
+    const g = map.get(k); g.total++; const st = String(b.status).toUpperCase();
+    if(st==='WAIT_PRINT'){g.print++;g.areaWait+=b.area_num;} else if(st==='WAIT_CUT'){g.cut++;g.areaWait+=b.area_num;}
+    else if(st==='ERROR'){g.err++;g.areaWait+=b.area_num;} else if(st==='CUT_DONE') g.done++;
   });
-  const totalBox = { c:'ALL', total:state.items.length, print:0, cut:0, err:0, done:0, areaWait:0 };
+  const totalBox = {c:'ALL',total:state.items.length,print:0,cut:0,err:0,done:0,areaWait:0};
   state.items.forEach(b => {
     const st = String(b.status).toUpperCase();
-    if (st === 'WAIT_PRINT') { totalBox.print++; totalBox.areaWait += b.area_num; }
-    else if (st === 'WAIT_CUT') { totalBox.cut++; totalBox.areaWait += b.area_num; }
-    else if (st === 'ERROR') { totalBox.err++; totalBox.areaWait += b.area_num; }
-    else if (st === 'CUT_DONE') totalBox.done++;
+    if(st==='WAIT_PRINT'){totalBox.print++;totalBox.areaWait+=b.area_num;} else if(st==='WAIT_CUT'){totalBox.cut++;totalBox.areaWait+=b.area_num;}
+    else if(st==='ERROR'){totalBox.err++;totalBox.areaWait+=b.area_num;} else if(st==='CUT_DONE') totalBox.done++;
   });
-  const boxes = [totalBox, ...Array.from(map.values()).sort((a,b) => b.areaWait - a.areaWait)];
+  const boxes = [totalBox,...Array.from(map.values()).sort((a,b)=>b.areaWait-a.areaWait)];
   $('customerCards').innerHTML = boxes.map(g => {
-    const t = Math.max(1, g.total);
-    return `
-      <div class="mini-box ${state.customerFilter === g.c ? 'active' : ''}" onclick="setCustomerFilter('${g.c}')">
-        <div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>${g.c === 'ALL' ? 'Tất cả khách' : g.c}</span><span>${g.total} lô</span></div>
-        <div style="font-size:11px;color:var(--muted)">In:${g.print} · Cắt:${g.cut} · Lỗi:${g.err} · Xong:${g.done}</div>
-        <div style="font-size:11.5px">Tồn: <b>${g.areaWait.toFixed(2)} m²</b></div>
-        <div class="meter"><i class="m-err" style="width:${(g.err/t)*100}%"></i><i class="m-print" style="width:${(g.print/t)*100}%"></i><i class="m-cut" style="width:${(g.cut/t)*100}%"></i><i class="m-done" style="width:${(g.done/t)*100}%"></i></div>
-      </div>`;
+    const t = Math.max(1,g.total);
+    return `<div class="mini-box ${state.customerFilter===g.c?'active':''}" onclick="setCustomerFilter('${g.c}')"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:12.5px"><span>${g.c==='ALL'?'Tất cả khách':g.c}</span><span>${g.total} lô</span></div><div style="font-size:11px;color:var(--muted)">In:${g.print} · Cắt:${g.cut} · Lỗi:${g.err} · Xong:${g.done}</div><div style="font-size:11.5px">Tồn: <b>${g.areaWait.toFixed(2)} m²</b></div><div class="meter"><i class="m-err" style="width:${(g.err/t)*100}%"></i><i class="m-print" style="width:${(g.print/t)*100}%"></i><i class="m-cut" style="width:${(g.cut/t)*100}%"></i><i class="m-done" style="width:${(g.done/t)*100}%"></i></div></div>`;
   }).join('');
 }
 
-function getFilteredItems() {
-  const assign = getAssignments();
-  let list = state.items.slice();
-  if (state.stageFilter !== 'ALL') list = list.filter(b => String(b.status).toUpperCase() === state.stageFilter);
-  if (state.customerFilter !== 'ALL') list = list.filter(b => b.customer === state.customerFilter);
-  if (state.stationFilter !== 'ALL') list = list.filter(b => String(b.cut_station).toUpperCase() === state.stationFilter);
-  if (state.workerFilter !== 'ALL') list = list.filter(b => (assign[b.batch_id]?.worker || '') === state.workerFilter);
-  if (state.agingOnly) list = list.filter(b => b.aging_h >= 24);
-  const mode = $('sortSelect').value;
-  const rank = st => st === 'ERROR' ? 0 : st === 'WAIT_PRINT' ? 1 : st === 'WAIT_CUT' ? 2 : 3;
-  list.sort((a,b) => mode === 'area_desc' ? b.area_num - a.area_num
-    : mode === 'customer' ? a.customer.localeCompare(b.customer) || b.aging_h - a.aging_h
-    : (rank(String(a.status).toUpperCase()) - rank(String(b.status).toUpperCase())) || (b.aging_h - a.aging_h) || (b.area_num - a.area_num));
+function getFilteredItems(){
+  const assign = getAssignments(); let list = state.items.slice();
+  if(state.stageFilter!=='ALL') list = list.filter(b => String(b.status).toUpperCase()===state.stageFilter);
+  if(state.customerFilter!=='ALL') list = list.filter(b => b.customer===state.customerFilter);
+  if(state.stationFilter!=='ALL') list = list.filter(b => String(b.cut_station).toUpperCase()===state.stationFilter);
+  if(state.workerFilter!=='ALL') list = list.filter(b => (assign[b.batch_id]?.worker||'')===state.workerFilter);
+  if(state.agingOnly) list = list.filter(b => b.aging_h>=24);
+  const mode = $('sortSelect').value, rank = st => st==='ERROR'?0:st==='WAIT_PRINT'?1:st==='WAIT_CUT'?2:3;
+  list.sort((a,b)=>mode==='area_desc'?b.area_num-a.area_num:mode==='customer'?a.customer.localeCompare(b.customer)||b.aging_h-a.aging_h:(rank(String(a.status).toUpperCase())-rank(String(b.status).toUpperCase()))||(b.aging_h-a.aging_h)||(b.area_num-a.area_num));
   return list;
 }
 
-function renderBatchItem(b, orderNorm = '') {
-  const st = String(b.status || '').toUpperCase();
-  const hot = b.aging_h >= 24 && st !== 'CUT_DONE';
-  const own = getAssignments()[b.batch_id];
+function renderBatchItem(b, orderNorm=''){
+  const st = String(b.status||'').toUpperCase(), hot = b.aging_h>=24 && st!=='CUT_DONE', own = getAssignments()[b.batch_id];
   const link = b.drive_folder_url ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive</a>` : `<span style="font-size:11.5px;color:var(--muted)">Chưa có link</span>`;
-  return `
-    <div class="batch-item ${st === 'ERROR' ? 'err' : hot ? 'hot' : ''}">
-      <div>
-        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
-          <b>${b.batch_id}</b>
-          <span class="badge b-${st}">${st}</span>
-          <span class="badge">${b.customer}</span>
-          ${own ? `<span class="badge b-owner">${own.worker} @ ${own.machine}</span>` : ''}
-          ${hot ? `<span class="badge b-age">Tồn ${b.aging_h}h</span>` : ''}
-        </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:3px">
-          Tag: ${b.design_tag || '-'} · VL: <b>${b.material || '-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station || '-'}</b> · In: ${b.need_print ? 'CÓ' : 'KHÔNG'}
-        </div>
-        <div class="next-tip">${nextActionText(b)}</div>
-        <div class="actions">
-          <button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button>
-          <button class="sec" onclick="openBatchQr('${b.batch_id}',${Number(b.qty_sheets||1)},'${b.cut_station||'CUT_1'}')">QR Tấm</button>
-          <button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button>
-          <button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CUT_1'}','DONE_CUT')">Xong Cắt</button>
-          <label class="chk-done"><input type="checkbox" ${st==='CUT_DONE'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CUT_1'}','DONE_CUT')" /> Tích xong</label>
-          <button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','QC_ERR')">Lỗi QC</button>
-        </div>
-      </div>
-      <div style="text-align:right;font-size:12px">${link}</div>
-    </div>`;
+  return `<div class="batch-item ${st==='ERROR'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Tag: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · In: ${b.need_print?'CÓ':'KHÔNG'}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQr('${b.batch_id}',${Number(b.qty_sheets||1)},'${b.cut_station||'CUT_1'}')">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CUT_1'}','DONE_CUT')">Xong Cắt</button><label class="chk-done"><input type="checkbox" ${st==='CUT_DONE'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CUT_1'}','DONE_CUT')" /> Tích xong</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','QC_ERR')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
 }
 
-function renderBoard() {
+function renderBoard(){
   const list = getFilteredItems();
   $('filterSummary').textContent = `Khách: ${state.customerFilter} · Người: ${state.workerFilter} · Công đoạn: ${state.stageFilter} · Trạm: ${state.stationFilter} · ${list.length} lô`;
-  const stages = [
-    ['ERROR', '1. Lỗi / Tái-nesting'],
-    ['WAIT_PRINT', '2. Chờ In UV'],
-    ['WAIT_CUT', '3. Chờ Cắt'],
-    ['CUT_DONE', '4. Xong Cắt / Chờ QC']
-  ];
-  const html = stages.map(([st, lbl]) => {
-    const grp = list.filter(x => String(x.status).toUpperCase() === st);
-    if (!grp.length) return '';
-    return `<div class="stage-hdr s-${st}"><span>${lbl}</span><span>${grp.length} lô · ${grp.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²</span></div>` + grp.map(b => renderBatchItem(b, '')).join('');
+  const stages = [['ERROR','1. Lỗi / Tái-nesting'],['WAIT_PRINT','2. Chờ In UV'],['WAIT_CUT','3. Chờ Cắt'],['CUT_DONE','4. Xong Cắt / Chờ QC']];
+  const html = stages.map(([st,lbl])=>{
+    const grp = list.filter(x=>String(x.status).toUpperCase()===st); if(!grp.length) return '';
+    return `<div class="stage-hdr s-${st}"><span>${lbl}</span><span>${grp.length} lô · ${grp.reduce((s,x)=>s+x.area_num,0).toFixed(2)} m²</span></div>`+grp.map(b=>renderBatchItem(b,'')).join('');
   }).join('');
   $('stageBoard').innerHTML = html || '<div style="font-size:12px;color:var(--muted)">Không có lô khớp bộ lọc.</div>';
 }
 
-function setCustomerFilter(c) { state.customerFilter = c; renderCustomerMatrix(); renderBoard(); }
+function setCustomerFilter(c){ state.customerFilter = c; renderCustomerMatrix(); renderBoard(); }
+async function postJson(payload){ await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}); }
 
-async function postJson(payload) {
-  await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
-}
-
-function renderUndoButton() {
+function renderUndoButton(){
   const btn = $('btnUndoLast');
-  if (!undoStack.length) { btn.disabled = true; btn.textContent = 'Undo'; return; }
-  btn.disabled = false;
-  btn.textContent = `Undo ${undoStack[0].batchId.slice(-6)}`;
+  if(!undoStack.length){ btn.disabled=true; btn.textContent='Undo'; return; }
+  btn.disabled=false; btn.textContent=`Undo ${undoStack[0].batchId.slice(-5)}`;
 }
-
-async function undoLastAction() {
-  const top = undoStack.shift(); renderUndoButton();
-  if (!top) return;
-  const actor = ($('actorInput').value || '').trim() || 'UNDO_WEB';
-  await postJson({ op:'undo_event', request_id:'UNDO_'+Date.now(), target_type:'BATCH', target_id:top.batchId, batch_id:top.batchId, order_norm:top.orderNorm, station:top.station, prev_status:top.prevStatus, actor });
-  pushHistory(top.batchId, `UNDO → ${top.prevStatus}`, 'warn');
-  log(`UNDO ${top.batchId} -> ${top.prevStatus}`);
-  localStorage.removeItem(LS_KEY);
-  setTimeout(() => loadBoard(true), 1200);
+async function undoLastAction(){
+  const top = undoStack.shift(); renderUndoButton(); if(!top) return;
+  const actor = ($('actorInput').value||'').trim()||'UNDO_WEB';
+  await postJson({op:'undo_event',request_id:'UNDO_'+Date.now(),target_type:'BATCH',target_id:top.batchId,batch_id:top.batchId,order_norm:top.orderNorm,station:top.station,prev_status:top.prevStatus,actor});
+  pushHistory(top.batchId,`UNDO → ${top.prevStatus}`,'warn'); log(`UNDO ${top.batchId} -> ${top.prevStatus}`);
+  localStorage.removeItem(LS_KEY); setTimeout(()=>loadBoard(true),1200);
 }
-
-async function assignBatch(batchId, orderNorm) {
+async function assignBatch(batchId, orderNorm){
   const worker = $('workerSelect').value, machine = $('machineAssignSelect').value;
-  const map = getAssignments(); map[batchId] = { worker, machine, at:Date.now() }; saveAssignments(map);
+  const map = getAssignments(); map[batchId]={worker,machine,at:Date.now()}; saveAssignments(map);
   renderWorkloadBoard(); renderBoard();
-  await postJson({ op:'scan_event', request_id:'ASG_'+Date.now(), target_type:'BATCH', target_id:batchId, batch_id:batchId, order_norm:orderNorm||'', station:machine, action:'ASSIGN_BATCH', actor:($('actorInput').value||'').trim()||'DIEU_DO', note:`Giao ${worker}@${machine}` });
-  pushHistory(batchId, `Giao ${worker}`, 'ok');
-  log(`ASSIGN ${batchId} -> ${worker}@${machine}`);
+  await postJson({op:'scan_event',request_id:'ASG_'+Date.now(),target_type:'BATCH',target_id:batchId,batch_id:batchId,order_norm:orderNorm||'',station:machine,action:'ASSIGN_BATCH',actor:($('actorInput').value||'').trim()||'DIEU_DO',note:`Giao ${worker}@${machine}`});
+  pushHistory(batchId,`Giao ${worker}`,'ok'); log(`ASSIGN ${batchId} -> ${worker}@${machine}`);
+}
+async function sendEvent(batchId, orderNorm, station, action){
+  const key = `${batchId}|${action}`; if(inflight.has(key)) return; inflight.add(key);
+  const cur = state.items.find(x=>x.batch_id===batchId);
+  undoStack.unshift({batchId,orderNorm,station,action,prevStatus:cur?String(cur.status||'WAIT_CUT').toUpperCase():'WAIT_CUT'});
+  if(undoStack.length>20) undoStack.pop(); renderUndoButton();
+  const actor = ($('actorInput').value||'').trim()||'WEB';
+  try{
+    await postJson({op:'scan_event',request_id:'REQ_'+Date.now(),target_type:'BATCH',target_id:batchId,batch_id:batchId,order_norm:orderNorm,station,action,actor});
+    pushHistory(orderNorm||batchId,action,action==='QC_ERR'?'err':'ok'); log(`SENT ${action} -> ${batchId}`);
+    localStorage.removeItem(LS_KEY); setTimeout(()=>{ loadBoard(true); if(normOrder($('orderInput').value)) doLookup(); },1500);
+  }finally{ setTimeout(()=>inflight.delete(key),1500); }
 }
 
-async function sendEvent(batchId, orderNorm, station, action) {
-  const key = `${batchId}|${action}`;
-  if (inflight.has(key)) return; inflight.add(key);
-  const cur = state.items.find(x => x.batch_id === batchId);
-  undoStack.unshift({ batchId, orderNorm, station, action, prevStatus: cur ? String(cur.status||'WAIT_CUT').toUpperCase() : 'WAIT_CUT' });
-  if (undoStack.length > 20) undoStack.pop();
-  renderUndoButton();
-  const actor = ($('actorInput').value || '').trim() || 'WEB';
-  try {
-    await postJson({ op:'scan_event', request_id:'REQ_'+Date.now(), target_type:'BATCH', target_id:batchId, batch_id:batchId, order_norm:orderNorm, station, action, actor });
-    pushHistory(orderNorm || batchId, action, action === 'QC_ERR' ? 'err' : 'ok');
-    log(`SENT ${action} -> ${batchId}`);
-    localStorage.removeItem(LS_KEY);
-    setTimeout(() => { loadBoard(true); if (normOrder($('orderInput').value)) doLookup(); }, 1500);
-  } finally { setTimeout(() => inflight.delete(key), 1500); }
-}
-
-async function loadBoard(forceLive = false) {
-  if (!forceLive) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (saved?.items) { state.items = enrichItems(saved.items); renderKPIs(); renderWorkloadBoard(); renderCustomerMatrix(); renderBoard(); $('syncStatus').textContent = 'Cache'; }
-    } catch (_) {}
+async function loadBoard(forceLive=false){
+  if(!forceLive){
+    try{ const saved = JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(saved?.items){ state.items=enrichItems(saved.items); renderKPIs();renderWorkloadBoard();renderCustomerMatrix();renderBoard(); $('syncStatus').textContent='Cache'; } }catch(_){}
   }
-  try {
-    const res = await fetch(`${API_URL}?op=queue&station=ALL`, { cache:'no-store' });
+  try{
+    const res = await fetch(`${API_URL}?op=queue&station=ALL`,{cache:'no-store'});
     const data = await res.json();
-    state.items = enrichItems(data.items || []);
-    localStorage.setItem(LS_KEY, JSON.stringify({ ts:Date.now(), items:state.items }));
-    renderKPIs(); renderWorkloadBoard(); renderCustomerMatrix(); renderBoard();
-    $('syncStatus').textContent = 'Live ' + new Date().toLocaleTimeString('vi-VN');
-  } catch (e) { $('syncStatus').textContent = 'Lỗi sync'; log('QUEUE ERR: ' + e.message); }
+    state.items = enrichItems(data.items||[]);
+    localStorage.setItem(LS_KEY,JSON.stringify({ts:Date.now(),items:state.items}));
+    renderKPIs();renderWorkloadBoard();renderCustomerMatrix();renderBoard();
+    $('syncStatus').textContent='Live '+new Date().toLocaleTimeString('vi-VN');
+  }catch(e){ $('syncStatus').textContent='Lỗi sync'; log('QUEUE ERR: '+e.message); }
 }
 
-async function doLookup() {
-  const raw = ($('orderInput').value || '').trim();
-  if (!raw) return;
-  if (raw.toUpperCase().startsWith('NTHS-')) {
-    const code = raw.toUpperCase();
-    const parts = code.split('-');
-    const bGuess = parts.length >= 3 ? parts.slice(1, -1).join('-') : code;
-    await postSheetEvent(bGuess, code, 'DONE_CUT');
-    return;
+async function doLookup(){
+  const raw = ($('orderInput').value||'').trim(); if(!raw) return;
+  if(raw.toUpperCase().startsWith('NTHS-')){
+    const code = raw.toUpperCase(), parts = code.split('-'), bGuess = parts.length>=3?parts.slice(1,-1).join('-'):code;
+    await postSheetEvent(bGuess, code, 'DONE_CUT'); return;
   }
-  const ord = normOrder(raw);
-  $('lookupMeta').textContent = `Đang tra ${ord}...`;
-  const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`, { cache:'no-store' });
-  const data = await res.json();
-  const batches = enrichItems(data.batches || []);
-  $('lookupMeta').textContent = `${ord} — ${batches.length} lô`;
-  $('lookupResult').innerHTML = batches.length ? batches.map(b => renderBatchItem(b, ord)).join('') : '<div style="font-size:12px;color:var(--muted)">Chưa có lô map mã này.</div>';
-  pushHistory(ord, 'LOOKUP', 'ok');
+  const ord = normOrder(raw); $('lookupMeta').textContent=`Đang tra ${ord}...`;
+  const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`,{cache:'no-store'});
+  const data = await res.json(); const batches = enrichItems(data.batches||[]);
+  $('lookupMeta').textContent=`${ord} — ${batches.length} lô`;
+  $('lookupResult').innerHTML = batches.length?batches.map(b=>renderBatchItem(b,ord)).join(''):'<div style="font-size:12px;color:var(--muted)">Chưa có lô map mã này.</div>';
+  pushHistory(ord,'LOOKUP','ok');
 }
 
 /* QR TẤM */
-function makeSheetCode(batchId, idx, rework) {
-  const clean = String(batchId || 'BATCH').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '');
-  const num = String(idx).padStart(2, '0');
-  const rw = String(rework || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '');
-  return `NTHS-${clean}-S${num}${rw ? '-' + rw : ''}`;
+function makeSheetCode(batchId, idx, rework){
+  const clean = String(batchId||'BATCH').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'');
+  const num = String(idx).padStart(2,'0');
+  const rw = String(rework||'').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'');
+  return `NTHS-${clean}-S${num}${rw?'-'+rw:''}`;
 }
-function openBatchQr(batchId, qty, station) {
-  $('qrBatchId').value = batchId;
-  $('qrCount').value = Math.max(1, Number(qty || 1));
-  $('qrStation').value = station || 'CUT_1';
-  switchView('qr');
-  renderSheetQrList();
-  syncSheetStatus();
+function openBatchQr(batchId, qty, station){
+  $('qrBatchId').value = batchId; $('qrCount').value = Math.max(1,Number(qty||1)); $('qrStation').value = station||'CUT_1';
+  switchView('qr'); renderSheetQrList(); syncSheetStatus();
 }
-function renderSheetQrList() {
-  const batchId = ($('qrBatchId').value || '').trim();
-  const count = Math.min(100, Math.max(1, Number($('qrCount').value || 1)));
-  const rework = ($('qrRework').value || '').trim();
-  if (!batchId) return;
-  const cachedMap = (() => { try { return JSON.parse(localStorage.getItem(LS_SHEET_KEY) || '{}'); } catch (_) { return {}; } })();
-  const cards = [];
-  let doneCount = 0;
-  for (let i = 1; i <= count; i++) {
-    const code = makeSheetCode(batchId, i, rework);
+function renderSheetQrList(){
+  const batchId = ($('qrBatchId').value||'').trim(), count = Math.min(100,Math.max(1,Number($('qrCount').value||1)));
+  const rework = ($('qrRework').value||'').trim(); if(!batchId) return;
+  const cachedMap = (()=>{ try{return JSON.parse(localStorage.getItem(LS_SHEET_KEY)||'{}');}catch(_){return {};} })();
+  const cards = []; let doneCount = 0;
+  for(let i=1;i<=count;i++){
+    const code = makeSheetCode(batchId,i,rework);
     const st = sheetMapState[code]?.action || cachedMap[code]?.action || '';
-    if (st === 'DONE_CUT' || st === 'DONE_PRINT') doneCount++;
-    const cls = st === 'QC_ERR' ? 'err' : (st === 'DONE_CUT' || st === 'DONE_PRINT') ? 'done' : '';
+    if(st==='DONE_CUT'||st==='DONE_PRINT') doneCount++;
+    const cls = st==='QC_ERR'?'err':(st==='DONE_CUT'||st==='DONE_PRINT')?'done':'';
     const img = `https://quickchart.io/qr?size=160&margin=2&text=${encodeURIComponent(code)}`;
-    cards.push(`
-      <div class="qr-card ${cls}">
-        <img src="${img}" alt="${code}" />
-        <div class="qr-code">${code}</div>
-        <div class="qr-state">${st || 'CHƯA QUÉT'}</div>
-        <div class="actions no-print" style="justify-content:center">
-          <button class="ok" style="padding:3px 7px;font-size:11px" onclick="postSheetEvent('${batchId}','${code}','DONE_CUT')">Xong</button>
-          <button class="err" style="padding:3px 7px;font-size:11px" onclick="postSheetEvent('${batchId}','${code}','QC_ERR')">Lỗi</button>
-        </div>
-      </div>`);
+    cards.push(`<div class="qr-card ${cls}"><img src="${img}" alt="${code}" /><div class="qr-code">${code}</div><div class="qr-state">${st||'CHƯA QUÉT'}</div><div class="actions no-print" style="justify-content:center"><button class="ok" style="padding:3px 7px;font-size:11px" onclick="postSheetEvent('${batchId}','${code}','DONE_CUT')">Xong</button><button class="err" style="padding:3px 7px;font-size:11px" onclick="postSheetEvent('${batchId}','${code}','QC_ERR')">Lỗi</button></div></div>`);
   }
   $('qrSheetGrid').innerHTML = cards.join('');
   $('sheetProgressBadge').textContent = `${doneCount} / ${count} tấm xong`;
 }
-async function postSheetEvent(batchId, sheetCode, action) {
-  const actor = ($('actorInput').value || '').trim() || 'PHONE_QC';
-  const station = $('qrStation').value || (action === 'QC_ERR' ? 'QC' : 'CUT_1');
-  const cachedMap = (() => { try { return JSON.parse(localStorage.getItem(LS_SHEET_KEY) || '{}'); } catch (_) { return {}; } })();
-  cachedMap[sheetCode] = { action, actor, ts: Date.now() };
-  localStorage.setItem(LS_SHEET_KEY, JSON.stringify(cachedMap));
+async function postSheetEvent(batchId, sheetCode, action){
+  const actor = ($('actorInput').value||'').trim()||'PHONE_QC', station = $('qrStation').value || (action==='QC_ERR'?'QC':'CUT_1');
+  const cachedMap = (()=>{ try{return JSON.parse(localStorage.getItem(LS_SHEET_KEY)||'{}');}catch(_){return {};} })();
+  cachedMap[sheetCode] = {action,actor,ts:Date.now()}; localStorage.setItem(LS_SHEET_KEY,JSON.stringify(cachedMap));
   sheetMapState[sheetCode] = cachedMap[sheetCode];
-  await postJson({
-    op: 'sheet_scan',
-    request_id: 'SHT_' + Date.now(),
-    target_type: 'SHEET',
-    target_id: sheetCode,
-    sheet_code: sheetCode,
-    batch_id: batchId,
-    order_norm: sheetCode,
-    station,
-    action,
-    actor,
-    note: `Sheet ${sheetCode}`
-  });
+  await postJson({op:'sheet_scan',request_id:'SHT_'+Date.now(),target_type:'SHEET',target_id:sheetCode,sheet_code:sheetCode,batch_id:batchId,order_norm:sheetCode,station,action,actor,note:`Sheet ${sheetCode}`});
   $('qrScanState').textContent = `Đã ghi ${action}: ${sheetCode}`;
-  pushHistory(sheetCode, action, action === 'QC_ERR' ? 'err' : 'ok');
-  log(`SHEET ${action} -> ${sheetCode}`);
-  if (!$('view-qr').classList.contains('hide')) renderSheetQrList();
+  pushHistory(sheetCode,action,action==='QC_ERR'?'err':'ok'); log(`SHEET ${action} -> ${sheetCode}`);
+  if(!$('view-qr').classList.contains('hide')) renderSheetQrList();
 }
-async function syncSheetStatus() {
-  const batchId = ($('qrBatchId').value || '').trim().toUpperCase();
-  if (!batchId) return;
-  try {
-    const res = await fetch(`${API_URL}?op=sheet_status&batch_id=${encodeURIComponent(batchId)}`, { cache:'no-store' });
+async function syncSheetStatus(){
+  const batchId = ($('qrBatchId').value||'').trim().toUpperCase(); if(!batchId) return;
+  try{
+    const res = await fetch(`${API_URL}?op=sheet_status&batch_id=${encodeURIComponent(batchId)}`,{cache:'no-store'});
     const data = await res.json();
-    if (data.ok && data.sheets) {
-      sheetMapState = { ...sheetMapState, ...data.sheets };
-      localStorage.setItem(LS_SHEET_KEY, JSON.stringify(sheetMapState));
-      renderSheetQrList();
-    }
-  } catch (_) {}
+    if(data.ok && data.sheets){ sheetMapState={...sheetMapState,...data.sheets}; localStorage.setItem(LS_SHEET_KEY,JSON.stringify(sheetMapState)); renderSheetQrList(); }
+  }catch(_){}
 }
-async function startCam() {
-  if (!('BarcodeDetector' in window)) return alert('Trình duyệt không hỗ trợ BarcodeDetector trực tiếp; dùng ô nhập hoặc súng HID.');
-  const detector = new BarcodeDetector({ formats: ['qr_code'] });
-  camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-  const v = $('qrVideo');
-  v.srcObject = camStream;
-  v.style.display = 'block';
-  await v.play();
-  $('btnCamStop').disabled = false;
-  $('qrScanState').textContent = 'Đang quét QR tấm...';
+async function startCam(){
+  if(!('BarcodeDetector' in window)) return alert('Trình duyệt không hỗ trợ BarcodeDetector trực tiếp; dùng ô nhập hoặc súng HID.');
+  const detector = new BarcodeDetector({formats:['qr_code']});
+  camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const v = $('qrVideo'); v.srcObject=camStream; v.style.display='block'; await v.play(); $('btnCamStop').disabled=false;
+  $('qrScanState').textContent='Đang quét QR tấm...';
   const tick = async () => {
-    if (!camStream) return;
-    try {
+    if(!camStream) return;
+    try{
       const codes = await detector.detect(v);
-      if (codes?.length) {
-        const val = String(codes[0].rawValue || '').trim().toUpperCase();
-        if (val) {
-          const parts = val.split('-');
-          const bGuess = parts.length >= 3 ? parts.slice(1, -1).join('-') : val;
-          await postSheetEvent(bGuess, val, 'DONE_CUT');
-          stopCam();
-          return;
-        }
+      if(codes?.length){
+        const val = String(codes[0].rawValue||'').trim().toUpperCase();
+        if(val){ const parts = val.split('-'); const bGuess = parts.length>=3?parts.slice(1,-1).join('-'):val; await postSheetEvent(bGuess,val,'DONE_CUT'); stopCam(); return; }
       }
-    } catch (_) {}
+    }catch(_){}
     camRaf = requestAnimationFrame(tick);
   };
   camRaf = requestAnimationFrame(tick);
 }
-function stopCam() {
-  if (camRaf) cancelAnimationFrame(camRaf);
-  if (camStream) camStream.getTracks().forEach(t => t.stop());
-  camStream = null;
-  $('qrVideo').style.display = 'none';
-  $('btnCamStop').disabled = true;
-  $('qrScanState').textContent = 'Đã tắt camera';
+function stopCam(){
+  if(camRaf) cancelAnimationFrame(camRaf);
+  if(camStream) camStream.getTracks().forEach(t=>t.stop());
+  camStream=null; $('qrVideo').style.display='none'; $('btnCamStop').disabled=true; $('qrScanState').textContent='Đã tắt camera';
 }
 
-function addDesignRow(preset = {}) {
+function addDesignRow(preset={}){
   const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td><input class="m-mat" value="${preset.mat||'M2'}" /></td>
-    <td><input class="m-w" type="number" value="${preset.w||910}" /></td>
-    <td><input class="m-h" type="number" value="${preset.h||730}" /></td>
-    <td><input class="m-q" type="number" value="${preset.q||1}" /></td>
-    <td><input class="m-area" type="number" step="0.0001" value="${preset.area||'0.6643'}" /></td>
-    <td><select class="m-st"><option value="CUT_1">CUT_1</option><option value="CUT_2">CUT_2</option><option value="HAND_CUT">HAND_CUT</option></select></td>
-    <td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand?'checked':''} /></td>
-    <td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err?'checked':''} /></td>
-    <td><input class="m-note" value="${preset.note||''}" /></td>
-    <td><button class="err m-del" style="padding:3px 6px">X</button></td>`;
+  tr.innerHTML = `<td><input class="m-mat" value="${preset.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${preset.w||910}" /></td><td><input class="m-h" type="number" value="${preset.h||730}" /></td><td><input class="m-q" type="number" value="${preset.q||1}" /></td><td><input class="m-area" type="number" step="0.0001" value="${preset.area||'0.6643'}" /></td><td><select class="m-st"><option value="CUT_1">CUT_1</option><option value="CUT_2">CUT_2</option><option value="HAND_CUT">HAND_CUT</option></select></td><td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand?'checked':''} /></td><td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err?'checked':''} /></td><td><input class="m-note" value="${preset.note||''}" /></td><td><button class="err m-del" style="padding:3px 6px">X</button></td>`;
   const recalc = () => { tr.querySelector('.m-area').value = ((Number(tr.querySelector('.m-w').value||0)*Number(tr.querySelector('.m-h').value||0)*Number(tr.querySelector('.m-q').value||1))/1e6).toFixed(4); };
-  tr.querySelector('.m-w').addEventListener('input', recalc);
-  tr.querySelector('.m-h').addEventListener('input', recalc);
-  tr.querySelector('.m-q').addEventListener('input', recalc);
-  tr.querySelector('.m-hand').addEventListener('change', e => { if (e.target.checked) tr.querySelector('.m-st').value = 'HAND_CUT'; });
-  tr.querySelector('.m-del').addEventListener('click', () => tr.remove());
+  tr.querySelector('.m-w').addEventListener('input',recalc); tr.querySelector('.m-h').addEventListener('input',recalc); tr.querySelector('.m-q').addEventListener('input',recalc);
+  tr.querySelector('.m-hand').addEventListener('change',e=>{ if(e.target.checked) tr.querySelector('.m-st').value='HAND_CUT'; });
+  tr.querySelector('.m-del').addEventListener('click',()=>tr.remove());
   $('designRows').appendChild(tr);
 }
-
-async function pushDesignBatch() {
-  const rows = Array.from($('designRows').querySelectorAll('tr')).map(tr => {
+async function pushDesignBatch(){
+  const rows = Array.from($('designRows').querySelectorAll('tr')).map(tr=>{
     const handCut = tr.querySelector('.m-hand').checked;
-    return { material:tr.querySelector('.m-mat').value.trim(), qty_sheets:Number(tr.querySelector('.m-q').value||1), area_m2:Number(tr.querySelector('.m-area').value||0), cut_station:tr.querySelector('.m-st').value, need_print:!handCut, hand_cut:handCut, is_rework:tr.querySelector('.m-err').checked, note:tr.querySelector('.m-note').value.trim() };
-  }).filter(r => r.material);
+    return {material:tr.querySelector('.m-mat').value.trim(),qty_sheets:Number(tr.querySelector('.m-q').value||1),area_m2:Number(tr.querySelector('.m-area').value||0),cut_station:tr.querySelector('.m-st').value,need_print:!handCut,hand_cut:handCut,is_rework:tr.querySelector('.m-err').checked,note:tr.querySelector('.m-note').value.trim()};
+  }).filter(r=>r.material);
   const orders = $('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean);
-  if (!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
-  await postJson({ op:'create_batch', request_id:'BATCH_'+Date.now(), customer:$('dCustomer').value.trim()||'GEN', source_tab:$('dTab').value.trim()||'DATA TỔNG', design_tag:$('dTag').value.trim(), drive_folder_url:$('dDrive').value.trim(), designer:($('actorInput').value||'').trim()||'DESIGN', batches:rows, orders });
-  pushHistory($('dTag').value.trim()||'BATCH', `PUSH ${rows.length} lô`, 'ok');
-  localStorage.removeItem(LS_KEY);
-  setTimeout(() => loadBoard(true), 1800);
+  if(!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
+  await postJson({op:'create_batch',request_id:'BATCH_'+Date.now(),customer:$('dCustomer').value.trim()||'GEN',source_tab:$('dTab').value.trim()||'DATA TỔNG',design_tag:$('dTag').value.trim(),drive_folder_url:$('dDrive').value.trim(),designer:($('actorInput').value||'').trim()||'DESIGN',batches:rows,orders});
+  pushHistory($('dTag').value.trim()||'BATCH',`PUSH ${rows.length} lô`,'ok');
+  localStorage.removeItem(LS_KEY); setTimeout(()=>loadBoard(true),1800);
 }
 
-function setupLiveSync() {
+function setupLiveSync(){
   const apply = () => {
-    if (liveTimer) clearInterval(liveTimer);
-    const sec = Number($('liveIntervalSelect').value || 0);
-    if (sec > 0) liveTimer = setInterval(() => { if (!document.hidden) loadBoard(true); }, sec * 1000);
+    if(liveTimer) clearInterval(liveTimer);
+    const sec = Number($('liveIntervalSelect').value||0);
+    if(sec>0) liveTimer = setInterval(()=>{ if(!document.hidden) loadBoard(true); }, sec*1000);
   };
-  $('liveIntervalSelect').addEventListener('change', apply);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Number($('liveIntervalSelect').value||0)>0) loadBoard(true); });
+  $('liveIntervalSelect').addEventListener('change',apply);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden && Number($('liveIntervalSelect').value||0)>0) loadBoard(true); });
   apply();
 }
 
-document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
-document.querySelectorAll('.kpi').forEach(k => k.addEventListener('click', () => {
-  document.querySelectorAll('.kpi').forEach(x => x.classList.remove('active'));
-  k.classList.add('active'); state.stageFilter = k.dataset.stage; renderBoard();
-}));
-document.querySelectorAll('#stationChips .chip').forEach(c => c.addEventListener('click', () => {
-  document.querySelectorAll('#stationChips .chip').forEach(x => x.classList.remove('active'));
-  c.classList.add('active'); state.stationFilter = c.dataset.st; renderBoard();
-}));
-document.querySelectorAll('.chip[data-sample]').forEach(c => c.addEventListener('click', () => { $('orderInput').value = c.dataset.sample; doLookup(); }));
-$('btnAddWorker').addEventListener('click', addCustomWorker);
-$('btnClearWorker').addEventListener('click', () => filterByWorker('ALL'));
-$('btnUndoLast').addEventListener('click', undoLastAction);
-$('btnClearHist').addEventListener('click', e => { e.preventDefault(); localStorage.removeItem(LS_HIST_KEY); renderHistory(); });
-$('chkAgingOnly').addEventListener('change', e => { state.agingOnly = e.target.checked; renderBoard(); });
-$('sortSelect').addEventListener('change', renderBoard);
-$('btnQueue').addEventListener('click', () => loadBoard(true));
-$('btnRefreshNow').addEventListener('click', () => loadBoard(true));
-$('btnLookup').addEventListener('click', doLookup);
-$('orderInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
-$('btnGenSheetQr').addEventListener('click', renderSheetQrList);
-$('btnSyncSheetStatus').addEventListener('click', syncSheetStatus);
-$('btnCamScan').addEventListener('click', startCam);
-$('btnCamStop').addEventListener('click', stopCam);
-$('btnAddRow').addEventListener('click', () => addDesignRow());
-$('btnPushBatch').addEventListener('click', pushDesignBatch);
+document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+document.querySelectorAll('.kpi').forEach(k=>k.addEventListener('click',()=>{ document.querySelectorAll('.kpi').forEach(x=>x.classList.remove('active')); k.classList.add('active'); state.stageFilter=k.dataset.stage; renderBoard(); }));
+document.querySelectorAll('#stationChips .chip').forEach(c=>c.addEventListener('click',()=>{ document.querySelectorAll('#stationChips .chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); state.stationFilter=c.dataset.st; renderBoard(); }));
+document.querySelectorAll('.chip[data-sample]').forEach(c=>c.addEventListener('click',()=>{ $('orderInput').value=c.dataset.sample; doLookup(); }));
+$('btnAddWorker').addEventListener('click',addCustomWorker);
+$('btnClearWorker').addEventListener('click',()=>filterByWorker('ALL'));
+$('btnUndoLast').addEventListener('click',undoLastAction);
+$('btnClearHist').addEventListener('click',e=>{ e.preventDefault(); localStorage.removeItem(LS_HIST_KEY); renderHistory(); });
+$('chkAgingOnly').addEventListener('change',e=>{ state.agingOnly=e.target.checked; renderBoard(); });
+$('sortSelect').addEventListener('change',renderBoard);
+$('btnQueue').addEventListener('click',()=>loadBoard(true));
+$('btnRefreshNow').addEventListener('click',()=>loadBoard(true));
+$('btnLookup').addEventListener('click',doLookup);
+$('orderInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLookup(); });
+$('btnGenSheetQr').addEventListener('click',renderSheetQrList);
+$('btnSyncSheetStatus').addEventListener('click',syncSheetStatus);
+$('btnCamScan').addEventListener('click',startCam);
+$('btnCamStop').addEventListener('click',stopCam);
+$('btnAddRow').addEventListener('click',()=>addDesignRow());
+$('btnPushBatch').addEventListener('click',pushDesignBatch);
 
-syncWorkspaceLayout();
-renderWorkerSelect(); renderHistory(); renderUndoButton();
-addDesignRow({ mat:'M2', w:910, h:730, q:1, area:'0.6643' });
+syncWorkspaceLayout(); renderWorkerSelect(); renderHistory(); renderUndoButton();
+addDesignRow({mat:'M2',w:910,h:730,q:1,area:'0.6643'});
 loadBoard(false); setupLiveSync();
 </script>
 </body>
