@@ -578,7 +578,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.2</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v49.3</span></div>
       </div>
     </div>
 
@@ -2158,7 +2158,14 @@ function renderBoard() {
   const as = getAssign();
   $('filterSummary').textContent = `${list.length} lô · Trang ${state.page}/${pages}`;
 
-  if (!slice.length) { $('boardArea').innerHTML = '<div style="color:var(--muted);padding:8px">Không có lô phù hợp.</div>'; $('boardPager').innerHTML=''; return; }
+  if (!slice.length) {
+    const msg = state.items.length
+      ? 'Không có lô phù hợp với bộ lọc hiện tại.'
+      : 'Chưa có dữ liệu hàng đợi (đang chờ API hoặc bấm <b>Làm mới</b> / <b>Hàng đợi</b>).';
+    $('boardArea').innerHTML = `<div style="color:var(--muted);padding:12px">${msg}</div>`;
+    $('boardPager').innerHTML='';
+    return;
+  }
 
   if (state.mode==='table') {
     const stationsNoQc = getAllStations().filter(s => s !== 'QC');
