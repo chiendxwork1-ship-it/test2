@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NTH Điều Độ & Tra Cứu (Backend Mới)</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#f8fafc; --muted:#94a3b8; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --acc:#38bdf8; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:16px; }
+    .wrap { max-width:1100px; margin:0 auto; display:grid; gap:14px; }
+    .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--card); padding:12px; border-radius:10px; border:1px solid var(--line); }
+    input, select, button { padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#0f172a; color:var(--txt); font-size:14px; }
+    button { cursor:pointer; background:#0284c7; border-color:#0369a1; font-weight:600; }
+    button.sec { background:#334155; border-color:#475569; }
+    button.ok { background:#15803d; border-color:#166534; }
+    button.err { background:#b91c1c; border-color:#991b1b; }
+    .grid { display:grid; grid-template-columns:1.1fr 1.4fr; gap:14px; }
+    @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+    h3 { margin:0 0 10px; font-size:15px; color:var(--acc); }
+    .meta { color:var(--muted); font-size:12px; margin-bottom:8px; }
+    .item { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:8px; background:#0f172a; }
+    .row { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; background:#334155; }
+    .b-WAIT_PRINT { background:#854d0e; color:#fef08a; }
+    .b-WAIT_CUT { background:#1e40af; color:#bfdbfe; }
+    .b-CUT_DONE { background:#166534; color:#bbf7d0; }
+    .b-ERROR { background:#991b1b; color:#fecaca; }
+    .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    a { color:#7dd3fc; text-decoration:none; }
+    pre { margin:0; white-space:pre-wrap; word-break:break-word; font-size:12px; color:#cbd5e1; max-height:240px; overflow:auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <input id="orderInput" placeholder="Quét / nhập mã đơn (vd: 68115037PM-1)" style="min-width:240px" />
+      <button id="btnLookup">Tra đơn</button>
+      <select id="stationSelect">
+        <option value="ALL">Queue: ALL</option>
+        <option value="PRINT">WAIT_PRINT (In UV)</option>
+        <option value="CUT_1">CUT_1</option>
+        <option value="CUT_2">CUT_2</option>
+        <option value="HAND_CUT">HAND_CUT</option>
+      </select>
+      <button class="sec" id="btnQueue">Tải Queue</button>
+      <input id="actorInput" placeholder="Người thao tác (vd: Mạnh / Thợ In)" style="width:170px" />
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Tra cứu đơn (lookup)</h3>
+        <div class="meta" id="lookupMeta">Chưa tra mã nào.</div>
+        <div id="lookupList"></div>
+      </div>
+      <div class="card">
+        <h3>Hàng đợi lô (queue)</h3>
+        <div class="meta" id="queueMeta">Đang chờ tải...</div>
+        <div id="queueList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Log phản hồi / Retry</h3>
+      <pre id="logBox"></pre>
+    </div>
+  </div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
+const LS_QUEUE_KEY = 'nth_q_cache_v1';
+
+const $ = id => document.getElementById(id);
+const log = msg => {
+  const t = new Date().toLocaleTimeString('vi-VN');
+  $('logBox').textContent = `[${t}] ${msg}\n` + $('logBox').textContent;
+};
+
+function normOrder(raw) {
+  return String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
+}
+
+function badgeClass(st) {
+  const u = String(st || '').toUpperCase();
+  return ['WAIT_PRINT','WAIT_CUT','CUT_DONE','ERROR'].includes(u) ? 'b-' + u : '';
+}
+
+function renderBatchCard(b, orderNorm = '') {
+  const driveLink = b.drive_folder_url
+    ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive nesting</a>`
+    : '<span class="meta">Chưa có link Drive</span>';
+  const bId = b.batch_id || '';
+  return `
+    <div class="item">
+      <div class="row">
+        <strong>${bId}</strong>
+        <span class="badge ${badgeClass(b.status)}">${b.status || ''}</span>
+      </div>
+      <div class="meta">Tag: ${b.design_tag || '-'} | Vật liệu: ${b.material || '-'} | Trạm cắt: ${b.cut_station || '-'} | In: ${b.need_print ? 'CÓ' : 'KHÔNG'}</div>
+      <div>${driveLink}</div>
+      <div class="actions">
+        <button class="sec" onclick="sendEvent('${bId}','${orderNorm}','PRINT','DONE_PRINT')">Xong In</button>
+        <button class="ok" onclick="sendEvent('${bId}','${orderNorm}','${b.cut_station || 'CUT_1'}','DONE_CUT')">Xong Cắt</button>
+        <button class="err" onclick="sendEvent('${bId}','${orderNorm}','QC','QC_ERR')">Báo lỗi QC</button>
+      </div>
+    </div>`;
+}
+
+async function doLookup() {
+  const ord = normOrder($('orderInput').value);
+  if (!ord) return;
+  $('lookupMeta').textContent = `Đang tra ${ord}...`;
+  try {
+    const res = await fetch(`${API_URL}?op=lookup&order=${encodeURIComponent(ord)}`, { cache: 'no-store' });
+    const data = await res.json();
+    const batches = Array.isArray(data.batches) ? data.batches : [];
+    $('lookupMeta').textContent = `Mã chuẩn: ${ord} — ${batches.length} lô`;
+    $('lookupList').innerHTML = batches.length
+      ? batches.map(b => renderBatchCard(b, ord)).join('')
+      : '<div class="meta">Không tìm thấy lô khớp mã này.</div>';
+    log(`LOOKUP ${ord}: ${batches.length} lô`);
+  } catch (err) {
+    $('lookupMeta').textContent = 'Lỗi tra cứu';
+    log(`LOOKUP ERR ${ord}: ${err.message}`);
+  }
+}
+
+function renderQueue(data) {
+  const items = Array.isArray(data.items) ? data.items : [];
+  $('queueMeta').textContent = `Trạm: ${data.station || 'ALL'} — ${items.length} lô`;
+  $('queueList').innerHTML = items.length
+    ? items.map(b => renderBatchCard(b, '')).join('')
+    : '<div class="meta">Trạm hiện không có lô chờ.</div>';
+}
+
+async function doQueue() {
+  const st = $('stationSelect').value;
+  try {
+    const cached = JSON.parse(localStorage.getItem(LS_QUEUE_KEY) || '{}');
+    if (cached[st]) { renderQueue(cached[st]); $('queueMeta').textContent += ' (cache)'; }
+  } catch (_) {}
+
+  try {
+    const res = await fetch(`${API_URL}?op=queue&station=${encodeURIComponent(st)}`, { cache: 'no-store' });
+    const data = await res.json();
+    renderQueue(data);
+    try {
+      const cached = JSON.parse(localStorage.getItem(LS_QUEUE_KEY) || '{}');
+      cached[st] = data;
+      localStorage.setItem(LS_QUEUE_KEY, JSON.stringify(cached));
+    } catch (_) {}
+    log(`QUEUE ${st}: ${(data.items || []).length} lô`);
+  } catch (err) {
+    log(`QUEUE ERR ${st}: ${err.message}`);
+  }
+}
+
+async function sendEvent(batchId, orderNorm, station, action) {
+  const actor = $('actorInput').value.trim() || 'WEB';
+  const payload = {
+    op: 'scan_event',
+    request_id: 'REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    target_type: 'BATCH',
+    target_id: batchId,
+    batch_id: batchId,
+    order_norm: orderNorm,
+    station,
+    action,
+    actor
+  };
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    log(`POST ${action} -> ${batchId} (${actor})`);
+    setTimeout(() => { doQueue(); if (normOrder($('orderInput').value)) doLookup(); }, 900);
+  } catch (err) {
+    log(`POST ERR ${batchId}: ${err.message}`);
+  }
+}
+
+$('btnLookup').addEventListener('click', doLookup);
+$('btnQueue').addEventListener('click', doQueue);
+$('stationSelect').addEventListener('change', doQueue);
+$('orderInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLookup(); });
+
+doQueue();
+</script>
+</body>
+</html>
