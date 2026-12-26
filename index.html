@@ -341,7 +341,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v30</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v31</span></div>
       </div>
     </div>
 
@@ -1156,7 +1156,6 @@ function renderViecToiCard(b, isMine) {
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
       <button type="button" class="${dept.cls} sm" style="flex:1" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">${dept.label}</button>
       <button type="button" class="err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Báo lỗi</button>
-      ${temBtnHtml(b)}
       ${quickScanBtnHtml(b)}
       ${b.drive_folder_url ? `<button type="button" class="ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
     </div>
@@ -1200,7 +1199,6 @@ function renderQcBoard() {
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
         <button type="button" class="btn-update sm" style="flex:1" onclick="sendEv('${b.batch_id}','','QC','PASS_QC');showToast('Đã PASS QC · ${b.batch_id}','ok')">PASS QC</button>
         <button type="button" class="err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Báo lỗi / Bù</button>
-        ${temBtnHtml(b)}
         ${quickScanBtnHtml(b)}
         ${b.drive_folder_url ? `<button type="button" class="ghost sm" onclick="openNestPreview('${b.drive_folder_url}','${b.batch_id}')">File</button>` : ''}
       </div>
@@ -1355,7 +1353,7 @@ function renderGateTable() {
       <td><select id="wk_${b.batch_id}" ${dis} style="font-size:11px;padding:3px">${wOpts}</select></td>
       <td style="white-space:nowrap;display:flex;gap:4px;align-items:center">
         <button type="button" id="btnGate_${b.batch_id}" class="${!canApp?'btn-locked':(ready?'btn-update':'ok')} sm" ${dis} title="${!canApp?'Chưa có quyền duyệt cửa điều tiết':(ready?'Cập nhật lại deadline / máy / người':'Duyệt & đẩy xuống Tổ máy')}" onclick="approveAndReleaseBatch('${b.batch_id}', this)">${!canApp?'🔒 Khóa quyền':(ready?'Cập nhật':'Duyệt &amp; Đẩy')}</button>
-        ${temBtnHtml(b)}${(canApp && ready) ? `<button type="button" class="ghost sm" title="Rút về Chờ duyệt (chặn cửa lại)" onclick="revokeGateBatch('${b.batch_id}')">↩</button>` : ''}
+        ${(canApp && ready) ? `<button type="button" class="ghost sm" title="Rút về Chờ duyệt (chặn cửa lại)" onclick="revokeGateBatch('${b.batch_id}')">↩</button>` : ''}
       </td>
     </tr>`;
   }).join('') || `<tr><td colspan="9" style="color:var(--muted)">${scope==='PENDING_GATE'?'Đã duyệt hết! Chuyển sang mục "Đã duyệt (đã đẩy xuống máy)" hoặc "Bàn Tổ máy" để xem.':'Không có lô.'}</td></tr>`;
@@ -1811,7 +1809,7 @@ function renderTomayCard(b, isMine) {
       <span>Phụ trách: <b style="color:var(--txt)">${who || 'Chưa gán'}</b></span>
       <div style="display:flex;gap:8px;align-items:center">
         ${linkActionsHtml(b)}
-        <button type="button" class="ghost sm" style="padding:2px 6px;font-size:10.5px" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>${quickScanBtnHtml(b)}
+        ${quickScanBtnHtml(b)}
       </div>
     </div>
   </div>`;
