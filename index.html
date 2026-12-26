@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Nền Tảng Quét Công Đoạn, Điều Độ & Đẩy Lô</title>
+  <title>NTH - Nền Tảng Quét Công Đoạn, Điều Độ & Đẩy Lô (v4.25-tem-nth)</title>
   <style>
     :root {
       --bg:#eef2f7; --panel:#ffffff; --panel2:#f8fafc; --line:#cbd5e1;
@@ -191,7 +191,7 @@
       </div>
       <div>
         <h1>NTH - ĐIỀU ĐỘ</h1>
-        <div class="sub">1:5 · Tiếng Việt</div>
+        <div class="sub">1:5 · v4.25-tem-nth · Tiếng Việt</div>
       </div>
     </div>
 
@@ -232,18 +232,18 @@
 
   <main class="workspace" id="workspace">
     <section id="view-dieudo" class="view-panel">
+      <!-- 1. THANH TRA CỨU & LỌC GỌN -->
       <div class="top-toolbar">
-        <input id="orderInput" placeholder="Nhập / bắn mã đơn (vd: 68115037PM-1)..." style="min-width:220px;flex:1" />
+        <input id="orderInput" placeholder="Nhập / bắn mã đơn (vd: 68115037PM-1, AM-548)..." style="min-width:240px;flex:1.4" />
         <button id="btnLookup">Tra cứu</button>
         <button class="ok" id="btnQueue">Tải hàng đợi</button>
-        <label style="font-size:12px;color:var(--muted)">Tự động:</label>
-        <select id="liveIntervalSelect">
-          <option value="0">Tắt</option>
-          <option value="15" selected>15 giây</option>
-          <option value="30">30 giây</option>
-          <option value="60">60 giây</option>
+        <select id="liveIntervalSelect" title="Tự động làm mới">
+          <option value="0">Live: Tắt</option>
+          <option value="15" selected>Live: 15s</option>
+          <option value="30">Live: 30s</option>
+          <option value="60">Live: 60s</option>
         </select>
-        <input id="quickSearchInput" placeholder="Lọc lô / vật liệu / nhãn..." style="width:180px" />
+        <input id="quickSearchInput" placeholder="Lọc mã lô / vật liệu / nhãn..." style="width:190px" />
         <select id="sortSelect">
           <option value="priority">Ưu tiên: Lỗi → Tồn lâu → In/Cắt</option>
           <option value="area_desc">Diện tích m² giảm dần</option>
@@ -252,6 +252,7 @@
         <span class="summary" id="filterSummary"></span>
       </div>
 
+      <!-- 2. DẢI KPI CÔNG ĐOẠN -->
       <div class="kpi-strip">
         <div class="kpi active" data-stage="TAT_CA"><div class="t">TỔNG LÔ TỒN</div><div class="v" id="kAll">-</div><div class="s" id="kAllSub">0.00 m²</div></div>
         <div class="kpi" data-stage="CHỜ_IN_UV"><div class="t">CHỜ IN UV</div><div class="v" id="kPrint">-</div><div class="s" id="kPrintSub">0.00 m²</div></div>
@@ -260,43 +261,28 @@
         <div class="kpi" data-stage="ĐÃ_CẮT_XONG"><div class="t">ĐÃ CẮT XONG</div><div class="v" id="kDone">-</div><div class="s">Chờ QC/Đóng gói</div></div>
       </div>
 
-      <div class="card">
-        <div class="card-hdr">
-          <h2>Kết quả tra cứu đơn</h2>
+      <!-- 3. KẾT QUẢ TRA CỨU ĐƠN (GỌN, CHỈ HIỆN KHI CÓ MÃ HOẶC 1 DÒNG GỢI Ý) -->
+      <div class="card" style="padding:9px 12px">
+        <div class="card-hdr" style="margin-bottom:4px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2 style="margin:0">Tra cứu nhanh đơn</h2>
+            <span id="lookupMeta" style="font-size:12px;color:var(--muted)">Chưa tra mã nào</span>
+          </div>
           <div class="chips">
             <span class="chip" data-sample="68115037PM-1">68115037PM-1</span>
             <span class="chip" data-sample="4179606668">4179606668</span>
             <span class="chip" data-sample="E249791-01">E249791-01</span>
           </div>
         </div>
-        <div id="lookupMeta" style="font-size:12px;color:var(--muted);margin-bottom:6px">Chưa tra mã nào</div>
-        <div id="lookupResult"><div class="empty-hero"><div>Nhập hoặc bắn mã đơn để xem lô & thao tác nhanh.</div></div></div>
+        <div id="lookupResult">
+          <div style="font-size:12px;color:var(--muted);padding:4px 0">Bắn mã vạch hoặc chọn mã mẫu để mở lô &amp; thao tác ngay.</div>
+        </div>
       </div>
 
+      <!-- 4. BẢNG ĐIỀU ĐỘ CHÍNH (TÍCH HỢP THANH GIAO VIỆC & BỘ LỌC KHÁCH/TRẠM TRONG 1 KHỐI) -->
       <div class="card">
         <div class="card-hdr">
-          <h2>Giao việc & Tích việc theo Máy / Người</h2>
-          <span id="workerFilterLabel" style="font-size:12px;color:var(--muted)">Đang xem: Tất cả</span>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          <select id="workerSelect"></select>
-          <select id="machineAssignSelect">
-            <option value="IN_UV">Máy In UV (IN_UV)</option>
-            <option value="CẮT_1">Máy Cắt 1 (CẮT_1)</option>
-            <option value="CẮT_2">Máy Cắt 2 (CẮT_2)</option>
-            <option value="CẮT_TAY">Cắt Tay (CẮT_TAY)</option>
-            <option value="QC">Kiểm tra QC</option>
-          </select>
-          <input id="newWorkerInput" placeholder="Thêm tên thợ/ca..." style="width:150px;flex:1 1 130px" />
-          <button class="sec" id="btnAddWorker">+ Lưu người</button>
-          <button class="sec" id="btnClearWorker">Bỏ lọc người</button>
-        </div>
-        <div class="grid-cards" id="workloadBoard"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-hdr">
-          <h2>Tồn theo Khách & Độ tồn</h2>
+          <h2>Điều độ lô &amp; Tồn theo Khách</h2>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
             <div class="chips" id="stationChips">
               <span class="chip active" data-st="TAT_CA">TẤT CẢ</span>
@@ -305,10 +291,32 @@
               <span class="chip" data-st="CẮT_TAY">CẮT_TAY</span>
             </div>
             <label style="font-size:12px;display:inline-flex;align-items:center;gap:4px">
-              <input type="checkbox" id="chkAgingOnly" /> Tồn > 24h
+              <input type="checkbox" id="chkAgingOnly" /> Tồn &gt; 24h
             </label>
+            <button class="sec" type="button" id="btnToggleAssignBar" style="padding:4px 8px;font-size:11.5px">Giao việc / Nhân sự</button>
           </div>
         </div>
+
+        <!-- Thanh giao việc thu gọn (mặc định ẩn để đỡ rối, bấm nút mới mở) -->
+        <div id="assignCollapseBox" class="hide" style="border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--panel2);margin-bottom:8px">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px">
+            <span id="workerFilterLabel" style="font-size:12px;font-weight:700;margin-right:4px">Đang xem: Tất cả</span>
+            <select id="workerSelect"></select>
+            <select id="machineAssignSelect">
+              <option value="IN_UV">Máy In UV (IN_UV)</option>
+              <option value="CẮT_1">Máy Cắt 1 (CẮT_1)</option>
+              <option value="CẮT_2">Máy Cắt 2 (CẮT_2)</option>
+              <option value="CẮT_TAY">Cắt Tay (CẮT_TAY)</option>
+              <option value="QC">Kiểm tra QC</option>
+            </select>
+            <input id="newWorkerInput" placeholder="Thêm tên thợ/ca..." style="width:150px" />
+            <button class="sec" type="button" id="btnAddWorker">+ Lưu người</button>
+            <button class="sec" type="button" id="btnClearWorker">Bỏ lọc người</button>
+          </div>
+          <div class="grid-cards" id="workloadBoard"></div>
+        </div>
+
+        <!-- Dải thẻ khách hàng thu gọn -->
         <div class="grid-cards" id="customerCards" style="margin-bottom:8px"></div>
         <div id="stageBoard"></div>
       </div>
@@ -316,7 +324,7 @@
 
     <section id="view-daylo" class="view-panel hide">
       <div class="card">
-        <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN)</h2></div>
+        <div class="card-hdr"><h2>Đẩy lô nesting (LÔ_SẢN_XUẤT + ÁNH_XẠ_LÔ_ĐƠN) <span class="ver-pill">v4.25-tem-nth</span></h2></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
           <input id="dCustomer" value="GEN" placeholder="Khách hàng" style="width:110px" />
           <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
@@ -327,9 +335,9 @@
           <table>
             <thead>
               <tr>
-                <th>Vật liệu</th><th style="width:70px">Rộng</th><th style="width:70px">Dài</th>
-                <th style="width:62px">Số tấm</th><th style="width:76px">m²</th><th style="width:105px">Trạm cắt</th>
-                <th style="width:62px">Cắt tay</th><th style="width:56px">Lỗi</th><th>Ưu tiên &amp; lưu ý tổ máy</th><th style="width:46px">Xóa</th>
+                <th>Vật liệu</th><th style="width:75px">Rộng</th><th style="width:75px">Dài</th>
+                <th style="width:65px">Số tấm</th><th style="width:80px">m²</th><th style="width:110px">Trạm cắt</th>
+                <th style="width:68px">Cắt tay</th><th style="width:60px">Lỗi</th><th>Ghi chú</th><th style="width:48px">Xóa</th>
               </tr>
             </thead>
             <tbody id="designRows"></tbody>
@@ -366,7 +374,7 @@
     <section id="view-quetpass" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
-          <h2>Quét QR ghi PASS công đoạn (chống trùng 8s · gắn tài khoản)</h2>
+          <h2>Quét QR ghi PASS công đoạn (chống trùng 8s · gắn tài khoản) <span class="ver-pill">v4.25-tem-nth</span></h2>
           <span id="passStatusText" style="font-size:12px;color:var(--muted)">Chờ quét mã</span>
         </div>
         <div class="pass-hero">
@@ -413,7 +421,7 @@
     <section id="view-nhatky" class="view-panel hide">
       <div class="card">
         <div class="card-hdr">
-          <h2>Nhật ký quét trực tiếp (NHẬT_KÝ_QUÉT)</h2>
+          <h2>Nhật ký quét trực tiếp (NHẬT_KÝ_QUÉT) <span class="ver-pill">v4.25-tem-nth</span></h2>
           <button class="sec" id="btnLoadEvents">Tải nhật ký mới</button>
         </div>
         <div class="table-wrap">
@@ -457,6 +465,7 @@
 </div>
 
 <script>
+const APP_VERSION = 'v4.25-tem-nth';
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
 const LS_KEY = 'nth_vi_board_v4';
 const LS_AUTH_KEY = 'nth_vi_auth_v4';
@@ -641,7 +650,7 @@ function getFilteredItems(){
 function renderBatchItem(b, orderNorm=''){
   const st = normStatus(b.status), hot = b.aging_h>=24 && st!=='ĐÃ_CẮT_XONG', own = getAssignments()[b.batch_id];
   const link = b.drive_folder_url ? `<a href="${b.drive_folder_url}" target="_blank" rel="noopener">Mở Drive</a>` : `<span style="font-size:11.5px;color:var(--muted)">Chưa có link</span>`;
-  return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · ${b.need_print?'In xong mới cắt':'Chỉ cắt (không in)'}${b.note?' · <b>'+b.note+'</b>':''}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
+  return `<div class="batch-item ${st==='LỖI_TÁI_NESTING'?'err':hot?'hot':''}"><div><div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap"><b>${b.batch_id}</b><span class="badge b-${st}">${st}</span><span class="badge">${b.customer}</span>${own?`<span class="badge b-owner">${own.worker} @ ${own.machine}</span>`:''}${hot?`<span class="badge b-age">Tồn ${b.aging_h}h</span>`:''}</div><div style="font-size:12px;color:var(--muted);margin-top:3px">Nhãn: ${b.design_tag||'-'} · VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · In: ${b.need_print?'CÓ':'KHÔNG'}</div><div class="next-tip">${nextActionText(b)}</div><div class="actions"><button class="sec" onclick="assignBatch('${b.batch_id}','${orderNorm}')">Giao việc</button><button class="sec" onclick="openBatchQrInDayLo('${b.batch_id}',${Number(b.qty_sheets||1)})">QR Tấm</button><button class="sec" onclick="sendEvent('${b.batch_id}','${orderNorm}','IN_UV','XONG_IN')">PASS In</button><button class="ok" onclick="sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button><label class="chk-done"><input type="checkbox" ${st==='ĐÃ_CẮT_XONG'?'checked':''} onchange="if(this.checked)sendEvent('${b.batch_id}','${orderNorm}','${b.cut_station||'CẮT_1'}','XONG_CẮT')" /> Tích PASS</label><button class="err" onclick="sendEvent('${b.batch_id}','${orderNorm}','QC','LỖI_QC')">Lỗi QC</button></div></div><div style="text-align:right;font-size:12px">${link}</div></div>`;
 }
 
 function setBoardViewMode(mode){
@@ -862,7 +871,7 @@ async function submitQrPass(rawCode, forceErr = false){
     op: 'ghi_quet', request_id: 'PASS_' + now + '_' + Math.random().toString(36).slice(2,5),
     target_type: targetType, target_id: parsed.code, ma_tam: parsed.isSheet ? parsed.code : '',
     batch_id: parsed.batchGuess, order_norm: parsed.code, station, action, actor,
-    note: `Quét QR ${action} @ ${station}`
+    note: `Quét QR ${action} @ ${station} [${APP_VERSION}]`
   });
 
   const banner = $('passBanner');
@@ -975,7 +984,7 @@ async function exportLabelWithSample(code, ngay, statusText, downloadOnly = true
   // QR vuông
   if (qrImg) ctx.drawImage(qrImg, lx + lw - 186, ly + 14, 172, 172);
   ctx.fillStyle = '#64748b'; ctx.font = '16px Arial, sans-serif';
-  ctx.fillText(`${statusText || 'CHƯA QUÉT'}`, lx + 784, ly + 180);
+  ctx.fillText(`${APP_VERSION} · ${statusText || 'CHƯA QUÉT'}`, lx + 784, ly + 180);
 
   // Phần ảnh mẫu / ảnh chưa tem đính kèm khi tải hoặc in
   if (sampleImg) {
@@ -1030,7 +1039,7 @@ function renderSheetQrList(){
             <div class="tem-ky-box"><span>CẮT</span><span></span></div>
           </div>
           <img class="tem-qr" src="${qrUrl}" alt="${code}" />
-          
+          <span class="tem-ver">${APP_VERSION}</span>
         </div>
         ${sampleHtml}
         <div class="tem-tools no-print">
@@ -1065,28 +1074,9 @@ async function loadEventsLog(){
   }catch(e){ log('LỖI NHẬT KÝ: '+e.message); }
 }
 
-const FACTORY_NOTES = [
-  'Cắt sạch', 'Hút mạnh', 'Dán băng dính', 'Cắt đúng bàn',
-  'Chỉ cắt không in (cắt tay)', 'In xong mới cắt', 'Giữ lề/tránh xô', 'Kiểm tra độ dày/phôi'
-];
 function addDesignRow(preset={}){
   const tr = document.createElement('tr');
-  const noteVal = preset.note || 'In xong mới cắt; Cắt sạch; Hút mạnh';
-  const chipsHtml = FACTORY_NOTES.map(n => `<span class="chip" style="padding:2px 6px;font-size:10.5px" data-note="${n}">${n}</span>`).join('');
-  tr.innerHTML = `<td><input class="m-mat" value="${preset.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${preset.w||910}" /></td><td><input class="m-h" type="number" value="${preset.h||730}" /></td><td><input class="m-q" type="number" value="${preset.q||1}" /></td><td><input class="m-area" type="number" step="0.0001" value="${preset.area||'0.6643'}" /></td><td><select class="m-st"><option value="CẮT_1">CẮT_1</option><option value="CẮT_2">CẮT_2</option><option value="CẮT_TAY">CẮT_TAY</option></select></td><td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand?'checked':''} /></td><td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err?'checked':''} /></td><td><input class="m-note" value="${noteVal}" /><div class="chips" style="margin-top:3px">${chipsHtml}</div></td><td><button class="err m-del" style="padding:3px 6px">X</button></td>`;
-  tr.querySelectorAll('.chip[data-note]').forEach(ch => ch.addEventListener('click', () => {
-    const inp = tr.querySelector('.m-note');
-    const parts = inp.value.split(';').map(s => s.trim()).filter(Boolean);
-    const tag = ch.dataset.note;
-    const idx = parts.indexOf(tag);
-    if (idx >= 0) parts.splice(idx, 1); else parts.push(tag);
-    inp.value = parts.join('; ');
-    ch.classList.toggle('active', idx < 0);
-    if (tag === 'Chỉ cắt không in (cắt tay)') {
-      tr.querySelector('.m-hand').checked = idx < 0;
-      if (idx < 0) tr.querySelector('.m-st').value = 'CẮT_TAY';
-    }
-  }));
+  tr.innerHTML = `<td><input class="m-mat" value="${preset.mat||'M2'}" /></td><td><input class="m-w" type="number" value="${preset.w||910}" /></td><td><input class="m-h" type="number" value="${preset.h||730}" /></td><td><input class="m-q" type="number" value="${preset.q||1}" /></td><td><input class="m-area" type="number" step="0.0001" value="${preset.area||'0.6643'}" /></td><td><select class="m-st"><option value="CẮT_1">CẮT_1</option><option value="CẮT_2">CẮT_2</option><option value="CẮT_TAY">CẮT_TAY</option></select></td><td style="text-align:center"><input class="m-hand" type="checkbox" ${preset.hand?'checked':''} /></td><td style="text-align:center"><input class="m-err" type="checkbox" ${preset.err?'checked':''} /></td><td><input class="m-note" value="${preset.note||''}" /></td><td><button class="err m-del" style="padding:3px 6px">X</button></td>`;
   const recalc = () => { tr.querySelector('.m-area').value = ((Number(tr.querySelector('.m-w').value||0)*Number(tr.querySelector('.m-h').value||0)*Number(tr.querySelector('.m-q').value||1))/1e6).toFixed(4); };
   tr.querySelector('.m-w').addEventListener('input',recalc); tr.querySelector('.m-h').addEventListener('input',recalc); tr.querySelector('.m-q').addEventListener('input',recalc);
   tr.querySelector('.m-hand').addEventListener('change',e=>{ if(e.target.checked) tr.querySelector('.m-st').value='CẮT_TAY'; });
