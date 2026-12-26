@@ -473,6 +473,38 @@
       font-size:10.5px; font-weight:700; background:#e0e7ff; color:#1e1b4b; margin-left:6px;
     }
 
+  
+    .tree-root-card {
+      border:1px solid #cbd5e1; border-left:4px solid #2563eb; border-radius:10px;
+      background:#ffffff; margin-bottom:10px; overflow:hidden;
+    }
+    .tree-root-card.err { border-left-color:#dc2626; }
+    .tree-root-card.ok { border-left-color:#16a34a; }
+    .tree-root-hdr {
+      display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+      padding:8px 12px; background:#0f172a; color:#ffffff;
+    }
+    .tree-root-title { display:flex; align-items:center; gap:8px; font-weight:900; font-size:13.5px; }
+    .tree-btn-exp {
+      background:#1e293b !important; color:#ffffff !important; border:1px solid #475569 !important;
+      border-radius:6px !important; padding:2px 8px !important; font-size:11.5px !important; font-weight:800 !important;
+    }
+    .tree-root-meta { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; }
+    .tree-root-acts { display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding:7px 12px; background:#f8fafc; border-bottom:1px solid var(--line); }
+    .tree-children { padding:6px 10px 8px 22px; background:#f1f5f9; display:flex; flex-direction:column; gap:6px; position:relative; }
+    .tree-node {
+      position:relative; background:#ffffff; border:1px solid var(--line); border-radius:8px;
+      padding:7px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;
+    }
+    .tree-node::before {
+      content:""; position:absolute; left:-14px; top:50%; width:14px; height:2px; background:#94a3b8;
+    }
+    .tree-children::before {
+      content:""; position:absolute; left:8px; top:0; bottom:16px; width:2px; background:#94a3b8;
+    }
+    .tree-node-main { display:flex; flex-direction:column; gap:2px; min-width:220px; flex:1; }
+    .tree-node-acts { display:flex; gap:4px; align-items:center; flex-wrap:wrap; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -485,7 +517,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v41</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v42</span></div>
       </div>
     </div>
 
@@ -2108,6 +2140,28 @@ function renderTomayBoard() {
 }
 
 
+
+function getClusterItems(key) {
+  return state.items.filter(b => (String(b.design_tag || b.batch_id || '').trim() || b.batch_id) === key);
+}
+async function assignCluster(key) {
+  const grp = getClusterItems(key);
+  if (!grp.length) return;
+  const sel = document.getElementById('grpMach_' + encodeURIComponent(key));
+  const mach = sel?.value || 'CẮT_1';
+  for (const b of grp) await assignBatch(b.batch_id, '', mach);
+  showToast(`Đã giao ${grp.length} lệnh của cụm ${key} → ${mach}`, 'ok');
+}
+async function sendClusterEv(key, station, action) {
+  const grp = getClusterItems(key);
+  if (!grp.length) return;
+  for (const b of grp) {
+    const st = action === 'XONG_IN' ? (b.print_station || station || 'IN_1') : (b.cut_station || station || 'CẮT_1');
+    await sendEv(b.batch_id, '', st, action);
+  }
+  showToast(`Đã ghi ${action} cho ${grp.length} lệnh · ${key}`, 'ok');
+}
+
 function toggleBatchCluster(key) {
   if (COLLAPSED_BATCH_GROUPS.has(key)) COLLAPSED_BATCH_GROUPS.delete(key);
   else COLLAPSED_BATCH_GROUPS.add(key);
@@ -2137,29 +2191,33 @@ function renderBoard() {
   if (!slice.length) { $('boardArea').innerHTML = '<div style="color:var(--muted);padding:8px">Không có lô phù hợp.</div>'; $('boardPager').innerHTML=''; return; }
 
   if (state.mode==='table') {
-    const renderRow = (b, isChild=false) => {
+    const stationsNoQc = getAllStations().filter(s => s !== 'QC');
+    const renderNodeRow = (b) => {
       const own = as[b.batch_id]?.worker || '—';
-      const rowCls = b.status==='LỖI_TÁI_NESTING'?'row-err':b.status==='CHỜ_IN_UV'?'row-warn':b.status==='ĐÃ_CẮT_XONG'?'row-ok':'';
       const curMach = as[b.batch_id]?.machine || (b.status==='CHỜ_IN_UV'&&b.need_print ? (b.print_station||'IN_1') : (b.cut_station||'CẮT_1'));
-      const machOpts = getAllStations().filter(s => s !== 'QC').map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${s}</option>`).join('');
+      const machOpts = stationsNoQc.map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${s}</option>`).join('');
       const stLabel = `${b.need_print?(b.print_station||'IN_UV'):'NO_IN'} → ${b.cut_station||'CẮT_1'}`;
-      const branch = isChild ? '<span class="tree-branch-bar"></span>' : '';
-      return `<tr class="${rowCls} ${isChild?'tree-child':''}">
-        <td>${branch}<b>${b.batch_id}</b>${b.note?`<div style="font-size:11px;color:var(--muted)">${b.note}</div>`:''}</td>
-        <td>${b.customer}</td><td>${b.material||'-'}</td><td>${b.area_num.toFixed(2)}</td><td>${stLabel}</td>
-        <td><span class="pill ${pillClass(b.status)}">${b.status}</span></td><td>${own}</td><td>${b.aging_h}h</td>
-        <td>${linkActionsHtml(b)}</td>
-        <td style="white-space:nowrap;display:flex;gap:4px;align-items:center">
+      return `<div class="tree-node">
+        <div class="tree-node-main">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <b style="font-family:ui-monospace,monospace;font-size:12.5px">${b.batch_id}</b>
+            <span class="pill ${pillClass(b.status)}">${b.status}</span>
+            <span style="font-size:11.5px;color:var(--muted)">${b.customer} · <b>${b.material||'-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${stLabel} · ${b.aging_h}h</span>
+          </div>
+          ${b.note?`<div style="font-size:11px;color:var(--muted)">${b.note} · Người: <b>${own}</b></div>`:`<div style="font-size:11px;color:var(--muted)">Người: <b>${own}</b></div>`}
+        </div>
+        <div class="tree-node-acts">
+          ${linkActionsHtml(b)}
           <select class="sm" style="padding:3px 5px;font-size:11px" onchange="assignBatch('${b.batch_id}','',this.value)">${machOpts}</select>
           <button class="ghost sm" onclick="assignBatch('${b.batch_id}','')">Giao</button>
           <button class="ghost sm" onclick="sendEv('${b.batch_id}','','${b.print_station||'IN_1'}','XONG_IN')">In</button>
           <button class="ok sm" onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Cắt</button>
-          <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>${quickScanBtnHtml(b)}
-        </td>
-      </tr>`;
+          <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>
+          ${quickScanBtnHtml(b)}
+        </div>
+      </div>`;
     };
 
-    let bodyHtml = '';
     if (state.groupTree) {
       const clusters = new Map();
       const order = [];
@@ -2168,27 +2226,51 @@ function renderBoard() {
         if (!clusters.has(key)) { clusters.set(key, []); order.push(key); }
         clusters.get(key).push(b);
       }
-      for (const key of order) {
+      const htmlTrees = order.map(key => {
         const grp = clusters.get(key);
+        const first = grp[0];
         const totalArea = grp.reduce((s, x) => s + x.area_num, 0);
+        const hasErr = grp.some(x => x.status === 'LỖI_TÁI_NESTING');
+        const allDone = grp.every(x => x.status === 'ĐÃ_CẮT_XONG');
+        const rootCls = hasErr ? 'err' : (allDone ? 'ok' : '');
         const isCollapsed = COLLAPSED_BATCH_GROUPS.has(key);
         const safeKey = key.replace(/'/g, "\\'");
-        if (grp.length > 1) {
-          bodyHtml += `<tr class="tree-group-hdr"><td colspan="10">
-            <button type="button" class="tree-group-toggle" onclick="toggleBatchCluster('${safeKey}')">${isCollapsed?'+':'−'}</button>
-            <span>CỤM LÔ: ${key}</span>
-            <span class="tree-pill">${grp.length} lệnh · ${totalArea.toFixed(2)} m²</span>
-          </td></tr>`;
-          if (!isCollapsed) bodyHtml += grp.map(b => renderRow(b, true)).join('');
-        } else {
-          bodyHtml += renderRow(grp[0], false);
-        }
-      }
+        const mats = Array.from(new Set(grp.map(x => x.material).filter(Boolean))).join(', ');
+        const firstPrint = first.print_station || 'IN_1';
+        const firstCut = first.cut_station || 'CẮT_1';
+        const machOpts = stationsNoQc.map(s=>`<option value="${s}" ${firstCut===s?'selected':''}>${s}</option>`).join('');
+
+        return `<div class="tree-root-card ${rootCls}">
+          <div class="tree-root-hdr">
+            <div class="tree-root-title">
+              ${grp.length > 1 ? `<button type="button" class="tree-btn-exp" onclick="toggleBatchCluster('${safeKey}')">${isCollapsed?'+':'−'}</button>` : ''}
+              <span>${key}</span>
+              <span class="tree-pill">${grp.length} lệnh · ${totalArea.toFixed(2)} m²</span>
+            </div>
+            <div class="tree-root-meta">
+              <span>${first.customer}</span>
+              <span>·</span>
+              <span>VL: <b>${mats || '-'}</b></span>
+              <span>·</span>
+              <span>${first.aging_h}h</span>
+            </div>
+          </div>
+          <div class="tree-root-acts">
+            <select class="sm" id="grpMach_${encodeURIComponent(key)}" style="padding:3px 6px;font-size:11px">${machOpts}</select>
+            <button type="button" class="ghost sm" onclick="assignCluster('${safeKey}')">Giao cả cụm</button>
+            <button type="button" class="ghost sm" onclick="sendClusterEv('${safeKey}','${firstPrint}','XONG_IN')">In xong cụm</button>
+            <button type="button" class="ok sm" onclick="sendClusterEv('${safeKey}','${firstCut}','XONG_CẮT')">Cắt xong cụm</button>
+            <button type="button" class="ghost sm" onclick="openQr('${first.batch_id}',${Number(first.qty_sheets||1)})">Tem</button>
+            ${linkActionsHtml(first)}
+          </div>
+          ${!isCollapsed ? `<div class="tree-children">${grp.map(renderNodeRow).join('')}</div>` : ''}
+        </div>`;
+      }).join('');
+      $('boardArea').innerHTML = htmlTrees;
     } else {
-      bodyHtml = slice.map(b => renderRow(b, false)).join('');
+      $('boardArea').innerHTML = `<div class="tree-children" style="padding:8px;background:#fff;border:1px solid var(--line);border-radius:10px">${slice.map(renderNodeRow).join('')}</div>`;
     }
-    $('boardArea').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Mã lô</th><th>Khách</th><th>VL</th><th>m²</th><th>In / Cắt</th><th>Trạng thái</th><th>Người</th><th>Tồn</th><th>File</th><th>Giao &amp; Thao tác</th></tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
-  } else if (state.mode==='overview') {
+    } else if (state.mode==='overview') {
     $('boardArea').innerHTML = `<div class="ov-grid">` + slice.map(b => {
       const own = as[b.batch_id]?.worker;
       return `<div class="ov-card ${pillClass(b.status)}">
