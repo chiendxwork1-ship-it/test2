@@ -485,7 +485,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v40</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v41</span></div>
       </div>
     </div>
 
@@ -2172,7 +2172,7 @@ function renderBoard() {
         const grp = clusters.get(key);
         const totalArea = grp.reduce((s, x) => s + x.area_num, 0);
         const isCollapsed = COLLAPSED_BATCH_GROUPS.has(key);
-        const safeKey = key.replace(/'/g, "\'");
+        const safeKey = key.replace(/'/g, "\\'");
         if (grp.length > 1) {
           bodyHtml += `<tr class="tree-group-hdr"><td colspan="10">
             <button type="button" class="tree-group-toggle" onclick="toggleBatchCluster('${safeKey}')">${isCollapsed?'+':'−'}</button>
@@ -2188,7 +2188,6 @@ function renderBoard() {
       bodyHtml = slice.map(b => renderRow(b, false)).join('');
     }
     $('boardArea').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Mã lô</th><th>Khách</th><th>VL</th><th>m²</th><th>In / Cắt</th><th>Trạng thái</th><th>Người</th><th>Tồn</th><th>File</th><th>Giao &amp; Thao tác</th></tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
-  }
   } else if (state.mode==='overview') {
     $('boardArea').innerHTML = `<div class="ov-grid">` + slice.map(b => {
       const own = as[b.batch_id]?.worker;
