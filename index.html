@@ -304,6 +304,21 @@
     @keyframes camScanLine { 0%,100%{top:14%} 50%{top:86%} }
     .cam-controls { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:6px; }
 
+  
+    .qscan-code-box {
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:13px; font-weight:800; padding:8px 10px; border-radius:8px;
+      background:#f8fafc; border:1px solid var(--line2); word-break:break-all;
+    }
+    .qscan-qr-wrap {
+      display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+      padding:10px; border-radius:10px; background:#f8fafc; border:1px solid var(--line);
+    }
+    .qscan-qr-img {
+      width:116px; height:116px; border-radius:8px; background:#fff;
+      border:1px solid var(--line); padding:6px; object-fit:contain;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -316,7 +331,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v27</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v28</span></div>
       </div>
     </div>
 
@@ -1498,12 +1513,74 @@ $('qcScopeSel')?.addEventListener('change', renderQcBoard);
 $('qcSearch')?.addEventListener('input', renderQcBoard);
 $('btnQcRefresh')?.addEventListener('click', () => loadBoard(true));
 
+
+$('btnQscanCopy')?.addEventListener('click', async () => {
+  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
+  if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); } catch (_) {}
+  showToast(`Đã copy mã ${txt}`, 'ok');
+});
+$('btnQscanToPass')?.addEventListener('click', () => {
+  const txt = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId || '';
+  closeQuickScanModal();
+  switchView('quetpass');
+  if ($('passCode')) { $('passCode').value = txt; $('passCode').focus(); }
+});
+$('btnQscanConfirm')?.addEventListener('click', async () => {
+  const sel = $('qscanActionSel')?.value || 'AUTO';
+  const qty = Math.max(1, Number($('qscanQtyInp')?.value || 1));
+  if ($('passRepeatQty')) $('passRepeatQty').value = String(qty);
+  if ($('passStage')) $('passStage').value = sel;
+  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
+  await submitPass(code, false);
+  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã ghi nhận ${code} (x${qty}).`;
+  setTimeout(closeQuickScanModal, 500);
+});
+$('btnQscanErr')?.addEventListener('click', async () => {
+  const code = QSCAN_CURRENT.code || QSCAN_CURRENT.batchId;
+  await submitPass(code, true);
+  if ($('qscanStatus')) $('qscanStatus').textContent = `Đã báo lỗi ${code}.`;
+  setTimeout(closeQuickScanModal, 500);
+});
+
 updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuth').textContent = 'Đăng nhập';
     $('btnAuth').onclick = () => { $('lStaff').innerHTML = getWorkers().map(w=>`<option>${w}</option>`).join(''); $('lErr').classList.add('hide'); $('loginModal').classList.remove('hide'); };
   }
+}
+
+
+let QSCAN_CURRENT = { batchId: '', code: '', station: 'QC', action: 'PASS_QC', label: 'PASS QC' };
+
+function closeQuickScanModal() {
+  $('quickScanModal')?.classList.add('hide');
+}
+
+function openQuickScanModal(batchId, rawCode = '') {
+  const b = state.items.find(x => x.batch_id === batchId) || null;
+  const code = normOrder(rawCode || batchId || '');
+  const dept = b ? getDeptAction(b) : { station: 'QC', action: 'PASS_QC', label: 'PASS QC' };
+  QSCAN_CURRENT = { batchId: batchId || code, code, station: dept.station, action: dept.action, label: dept.label };
+
+  if ($('qscanTitle')) $('qscanTitle').textContent = `Xem nhanh mã · ${batchId || code}`;
+  if ($('qscanSub')) $('qscanSub').textContent = b
+    ? `${b.customer} · ${b.material || '-'} · ${b.area_num.toFixed(2)} m² · ${b.status}`
+    : 'Mã lệnh / tem quét nhanh';
+  if ($('qscanCodeText')) $('qscanCodeText').textContent = code || '—';
+  if ($('qscanQrImg')) {
+    $('qscanQrImg').src = `https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code || batchId)}`;
+  }
+  if ($('qscanActionSel')) $('qscanActionSel').value = 'AUTO';
+  if ($('qscanQtyInp')) $('qscanQtyInp').value = '1';
+  if ($('qscanStatus')) $('qscanStatus').textContent = `Gợi ý theo luồng: ${dept.label} (${dept.station})`;
+  $('quickScanModal')?.classList.remove('hide');
+}
+
+function quickScanBtnHtml(b) {
+  const id = String(b.batch_id || '').replace(/'/g, "\\'");
+  return `<button type="button" class="ghost sm" title="Mở QR & ghi nhận nhanh" onclick="openQuickScanModal('${id}','${id}')">Quét mã</button>`;
 }
 
 function linkActionsHtml(b) {
@@ -1844,7 +1921,7 @@ function renderBoard() {
           <button class="ghost sm" onclick="assignBatch('${b.batch_id}','')">Giao</button>
           <button class="ghost sm" onclick="sendEv('${b.batch_id}','','${b.print_station||'IN_1'}','XONG_IN')">In</button>
           <button class="ok sm" onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Cắt</button>
-          <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>
+          <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>${quickScanBtnHtml(b)}
         </td>
       </tr>`;
     }).join('') + `</tbody></table></div>`;
@@ -1854,7 +1931,7 @@ function renderBoard() {
       return `<div class="ov-card ${pillClass(b.status)}">
         <div style="display:flex;justify-content:space-between;gap:6px"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.batch_id}</b><span class="pill ${pillClass(b.status)}">${b.status}</span></div>
         <div style="font-size:11px;color:var(--muted)">${b.customer} · <b>${b.material||'-'}</b> · ${b.area_num.toFixed(2)} m² · ${b.cut_station||'-'}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)"><span>${own?'👤 '+own:'Chưa giao'}</span>${linkActionsHtml(b)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)"><span>${own?'👤 '+own:'Chưa giao'}</span><span style="display:inline-flex;gap:5px;align-items:center">${quickScanBtnHtml(b)}${linkActionsHtml(b)}</span></div>
       </div>`;
     }).join('') + `</div>`;
   } else {
@@ -1877,7 +1954,7 @@ function renderLookupCard(b, ord) {
       <div style="font-size:12px;color:var(--muted);margin-top:3px">VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · ${b.need_print?'In xong mới cắt':'Chỉ cắt'}${b.note?' · '+b.note:''}</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
         <button class="ghost sm" onclick="assignBatch('${b.batch_id}','${ord}')">Giao việc</button>
-        <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>
+        <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>${quickScanBtnHtml(b)}
         <button class="ghost sm" onclick="sendEv('${b.batch_id}','${ord}','IN_UV','XONG_IN')">PASS In</button>
         <button class="ok sm" onclick="sendEv('${b.batch_id}','${ord}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button>
         <button class="err sm" onclick="sendEv('${b.batch_id}','${ord}','QC','LỖI_QC')">Lỗi QC</button>
@@ -2830,6 +2907,48 @@ $('lStaff')?.addEventListener('change', () => {
 updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').innerHTML=getWorkers().map(w=>`<option>${w}</option>`).join(''); renderHist(); addDesignRow(); loadBoard(false); setTimeout(syncCatalogFromBackend, 120);
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
+
+<div id="quickScanModal" class="modal hide" onclick="if(event.target===this)closeQuickScanModal()">
+  <div class="modal-card" style="max-width:520px">
+    <div class="modal-hdr">
+      <div>
+        <div id="qscanTitle" style="font-weight:800">Xem nhanh mã &amp; Quét lô</div>
+        <div id="qscanSub" style="font-size:11px;color:var(--muted)">Mở nhanh mã QR/Barcode để ghi nhận hoặc chuyển sang Quét PASS</div>
+      </div>
+      <button type="button" class="ghost sm" onclick="closeQuickScanModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="qscan-qr-wrap">
+        <img id="qscanQrImg" class="qscan-qr-img" src="" alt="QR" />
+        <div style="flex:1;min-width:190px;display:flex;flex-direction:column;gap:6px">
+          <div style="font-size:11.5px;color:var(--muted)">Mã lô / mã quét:</div>
+          <div id="qscanCodeText" class="qscan-code-box">—</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="ghost sm" id="btnQscanCopy">Copy mã</button>
+            <button type="button" class="ghost sm" id="btnQscanToPass">Mở Quét PASS &amp; Cam</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <select id="qscanActionSel" style="flex:1;font-size:12px">
+          <option value="AUTO">Tự động theo bước lô</option>
+          <option value="IN_1|XONG_IN">Xong In (IN_1)</option>
+          <option value="CẮT_1|XONG_CẮT">Xong Cắt (CẮT_1)</option>
+          <option value="QC|PASS_QC">PASS QC</option>
+        </select>
+        <input id="qscanQtyInp" type="number" min="1" value="1" style="width:74px;font-size:12px" title="Số tấm/lượt" />
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="ok" style="flex:1" id="btnQscanConfirm">Ghi nhận ngay</button>
+        <button type="button" class="err" id="btnQscanErr">Báo lỗi</button>
+      </div>
+      <div id="qscanStatus" style="font-size:12px;color:var(--muted)"></div>
+    </div>
+  </div>
+</div>
+
 <div id="toastBox" class="toast-box"></div>
 </body>
 </html>
