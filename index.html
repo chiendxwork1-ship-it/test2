@@ -895,8 +895,7 @@ async function pushDesignBatch(){
     const qty = Number(tr.querySelector('.m-q').value||1);
     return {material:tr.querySelector('.m-mat').value.trim(),qty_sheets:qty,area_m2:Number(tr.querySelector('.m-area').value||0),cut_station:tr.querySelector('.m-st').value,need_print:!handCut,hand_cut:handCut,is_rework:tr.querySelector('.m-err').checked,note:tr.querySelector('.m-note').value.trim()};
   }).filter(r=>r.material);
-  const orders = $('dOrders').value.split(/[
-,;]+/).map(normOrder).filter(Boolean);
+  const orders = $('dOrders').value.split(/[\n,;]+/).map(normOrder).filter(Boolean);
   if(!rows.length) return alert('Cần ít nhất 1 dòng vật liệu.');
   const tag = $('dTag').value.trim() || ($('dCustomer').value.trim()||'GEN')+'-LO';
   await postJson({op:'tao_lo',request_id:'LO_'+Date.now(),customer:$('dCustomer').value.trim()||'GEN',source_tab:$('dTab').value.trim()||'DATA TỔNG',design_tag:tag,drive_folder_url:$('dDrive').value.trim(),designer:currentActor(),batches:rows,orders});
