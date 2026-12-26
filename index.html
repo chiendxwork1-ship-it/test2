@@ -737,7 +737,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.0-MES</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.1-MES</span></div>
       </div>
     </div>
 
@@ -906,15 +906,25 @@
 
     
     <section id="view-dieuphoi" class="view hide">
-      <div class="card">
-        <div class="card-top">
-          <div class="card-title">Cửa điều tiết Thiết kế → Tổ Máy <span class="pill warn" id="gateRoleBadge">Quyền duyệt: Chờ kiểm tra</span> <span class="pill info" id="gateCountsPill">Chờ: 0 · Đã duyệt: 0</span></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <select id="gateScopeFilter"><option value="PENDING_GATE" selected>Chờ duyệt cửa</option><option value="APPROVED">Đã duyệt (đã đẩy xuống máy)</option><option value="ALL">Tất cả lô</option></select>
-            <button type="button" class="ghost sm" onclick="switchView('daylo')">+ Đẩy lô mới</button>
-            <button type="button" class="ghost sm" id="btnRefreshGate">Tải lại</button>
+      <div class="mes-header" style="margin-bottom:10px">
+        <div>
+          <div class="mes-breadcrumb">NTH FACTORY · ĐIỀU HÀNH · CỬA DUYỆT &amp; ĐẨY LÔ</div>
+          <div class="mes-title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>Cửa điều tiết Thiết kế → Tổ máy</span>
+            <span class="pill warn" id="gateRoleBadge">Quyền duyệt: Chờ kiểm tra</span>
+            <span class="pill info" id="gateCountsPill">Chờ: 0 · Đã duyệt: 0</span>
           </div>
         </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select id="gateScopeFilter"><option value="PENDING_GATE" selected>Chờ duyệt cửa</option><option value="APPROVED">Đã duyệt (đã đẩy xuống máy)</option><option value="ALL">Tất cả lô</option></select>
+          <button type="button" class="ghost sm" onclick="switchView('daylo')">+ Đẩy lô mới</button>
+          <button type="button" class="ghost sm" id="btnRefreshGate">Tải lại</button>
+        </div>
+      </div>
+
+      <div class="mes-kpi-grid" id="gateKpiGrid" style="margin-bottom:10px"></div>
+
+      <div class="card">
         
         <div class="bar" style="margin-bottom:8px;background:#f8fafc">
           <span style="font-weight:700;font-size:12px">Ngày / Hạn:</span>
@@ -1277,14 +1287,35 @@
     </section>
 
     <section id="view-nhatky" class="view hide">
+      <div class="mes-header" style="margin-bottom:10px">
+        <div>
+          <div class="mes-breadcrumb">NTH FACTORY · ĐIỀU HÀNH · TRA CỨU &amp; NHẬT KÝ</div>
+          <div class="mes-title">Nhật ký quét &amp; Truy vết công đoạn</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="ghost sm" onclick="switchView('controltower')">Control Tower</button>
+          <button type="button" class="ghost sm" onclick="switchView('dieudo')">Bảng lô</button>
+          <button class="sm" id="btnLoadEvents">Tải lại nhật ký</button>
+        </div>
+      </div>
+
+      <div class="mes-kpi-grid" id="evKpiGrid" style="margin-bottom:10px"></div>
+
       <div class="card">
         <div class="card-top">
-          <div class="card-title">Nhật ký quét</div>
+          <div class="card-title">Bộ lọc truy vết</div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
             <input type="date" id="evDateFilter" class="tl-date" title="Lọc theo ngày" />
-            <input id="evSearch" placeholder="Lọc người / trạm / mã..." style="width:170px;padding:4px 8px;font-size:11.5px" />
+            <select id="evActionFilter" style="padding:4px 8px;font-size:11.5px">
+              <option value="ALL">Mọi hành động</option>
+              <option value="XONG_IN">XONG_IN</option>
+              <option value="XONG_CẮT">XONG_CẮT</option>
+              <option value="PASS_QC">PASS_QC</option>
+              <option value="LỖI_QC">LỖI_QC</option>
+              <option value="GIAO_VIỆC">GIAO_VIỆC</option>
+            </select>
+            <input id="evSearch" placeholder="Lọc người / trạm / mã / lô..." style="width:210px;padding:4px 8px;font-size:11.5px" />
           </div>
-          <button class="ghost sm" id="btnLoadEvents">Tải lại</button>
         </div>
         <div class="tbl-wrap"><table><thead><tr><th>Thời gian</th><th>Người</th><th>Trạm</th><th>Loại</th><th>Mã</th><th>Hành động</th><th>Lô</th><th>Ghi chú</th></tr></thead><tbody id="eventsTbody"></tbody></table></div>
       </div>
@@ -1400,20 +1431,67 @@ function matchDateRange(b, fromVal, toVal) {
   if (toVal && d > toVal) return false;
   return true;
 }
+
+let PENDING_GATE_PAYLOAD = null;
+function closeGateConfirm() {
+  PENDING_GATE_PAYLOAD = null;
+  $('gateConfirmModal')?.classList.add('hide');
+}
+function promptGateRelease(batchId, btnId) {
+  if (!canApproveGate()) return showToast('Tài khoản hiện tại chưa có quyền duyệt cửa điều tiết.', 'err');
+  const b = state.items.find(x => x.batch_id === batchId) || { batch_id: batchId };
+  const deadline = ($('dl_'+batchId)?.value || '').trim();
+  const mode = $('mode_'+batchId)?.value || 'DEFAULT';
+  const station = $('st_'+batchId)?.value || '';
+  const worker = $('wk_'+batchId)?.value || '';
+  PENDING_GATE_PAYLOAD = { batchId, btnEl: document.getElementById(btnId) };
+  if ($('gateConfirmBody')) {
+    $('gateConfirmBody').innerHTML = `
+      <div><b>Mã lô:</b> ${batchId} · <span style="color:var(--muted)">${b.design_tag || '-'}</span></div>
+      <div><b>Vật liệu / m²:</b> ${b.material || '-'} · ${Number(b.area_num||0).toFixed(2)} m²</div>
+      <div><b>Chế độ giao:</b> ${mode}</div>
+      <div><b>Máy phân công:</b> ${station || 'Mặc định tổ'}</div>
+      <div><b>Người nhận:</b> ${worker || 'Lô chung / Chưa gán riêng'}</div>
+      <div><b>Deadline:</b> ${deadline ? deadline.replace('T',' ') : 'Chưa đặt hạn'}</div>
+    `;
+  }
+  $('gateConfirmModal')?.classList.remove('hide');
+}
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'btnGateConfirmGo' && PENDING_GATE_PAYLOAD) {
+    const { batchId, btnEl } = PENDING_GATE_PAYLOAD;
+    closeGateConfirm();
+    approveAndReleaseBatch(batchId, btnEl);
+  }
+});
+
 function renderEventsTable() {
   const tb = $('eventsTbody');
   if (!tb) return;
   const df = $('evDateFilter')?.value || '';
+  const actF = $('evActionFilter')?.value || 'ALL';
   const q = ($('evSearch')?.value || '').trim().toLowerCase();
   const rows = EVENTS_CACHE.filter(r => {
     if (df && parseDayKey(r.thoi_gian) !== df) return false;
+    if (actF !== 'ALL' && String(r.hanh_dong || '').toUpperCase() !== actF) return false;
     if (q) {
       const hay = [r.nguoi_thao_tac, r.tram, r.loai_doi_tuong, r.ma_doi_tuong, r.hanh_dong, r.ma_lo, r.ghi_chu].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
-  tb.innerHTML = rows.map(r => `<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td>${r.hanh_dong||''}</td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có nhật ký khớp bộ lọc.</td></tr>';
+  if ($('evKpiGrid')) {
+    const errEv = EVENTS_CACHE.filter(r => String(r.hanh_dong||'').toUpperCase().includes('LỖI')).length;
+    const cutEv = EVENTS_CACHE.filter(r => String(r.hanh_dong||'').toUpperCase().includes('CẮT')).length;
+    const qcEv = EVENTS_CACHE.filter(r => String(r.hanh_dong||'').toUpperCase().includes('QC')).length;
+    $('evKpiGrid').innerHTML = [
+      { lbl:'Tổng bản ghi', val:EVENTS_CACHE.length, sub:`Hiển thị: ${rows.length}`, cls:'' },
+      { lbl:'Hoàn tất Cắt', val:cutEv, sub:'Sự kiện XONG_CẮT', cls:'ok' },
+      { lbl:'Kiểm soát QC', val:qcEv, sub:'PASS / Lỗi QC', cls:'warn' },
+      { lbl:'Cảnh báo lỗi', val:errEv, sub:'Cần rà soát', cls:'err' }
+    ].map(k => `<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
+  }
+  tb.innerHTML = rows.map(r => `<tr><td>${String(r.thoi_gian||'').slice(0,19)}</td><td>${r.nguoi_thao_tac||''}</td><td>${r.tram||''}</td><td>${r.loai_doi_tuong||''}</td><td><b>${r.ma_doi_tuong||''}</b></td><td><span class="pill ${String(r.hanh_dong||'').includes('LỖI')?'err':(String(r.hanh_dong||'').includes('QC')?'ok':'info')}">${r.hanh_dong||''}</span></td><td>${r.ma_lo||''}</td><td>${r.ghi_chu||''}</td></tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có nhật ký khớp bộ lọc.</td></tr>';
 }
 
 
@@ -1816,6 +1894,20 @@ function renderGateTable() {
     return true;
   });
   if ($('gateTimelineMeta')) $('gateTimelineMeta').textContent = `Hiển thị: ${rows.length}`;
+  if ($('gateKpiGrid')) {
+    const blockedCnt = state.items.filter(b => !isGateReady(b)).length;
+    const openedCnt = state.items.filter(b => isGateReady(b)).length;
+    const overdueCnt = state.items.filter(b => {
+      const dl = String(b.deadline_at || '').trim();
+      return dl && normStatus(b.status) !== 'ĐÃ_CẮT_XONG' && new Date(dl).getTime() < Date.now();
+    }).length;
+    $('gateKpiGrid').innerHTML = [
+      { lbl:'Chờ duyệt cửa', val:blockedCnt, sub:'Đang chặn luồng', cls:'warn' },
+      { lbl:'Đã mở / Đã đẩy', val:openedCnt, sub:'Đang chạy Tổ máy', cls:'ok' },
+      { lbl:'Quá hạn / Gấp', val:overdueCnt, sub:'Cần ưu tiên xử lý', cls:'err' },
+      { lbl:'Tổng lô điều phối', val:state.items.length, sub:'Thiết kế → Tổ máy', cls:'' }
+    ].map(k => `<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
+  }
   tb.innerHTML = rows.map(b => {
     const ready = isGateReady(b);
     const mode = b.assign_mode || 'DEFAULT';
@@ -1840,7 +1932,7 @@ function renderGateTable() {
       <td><select id="st_${b.batch_id}" ${dis} style="font-size:11px;padding:3px">${stOpts}</select></td>
       <td><select id="wk_${b.batch_id}" ${dis} style="font-size:11px;padding:3px">${wOpts}</select></td>
       <td style="white-space:nowrap;display:flex;gap:4px;align-items:center">
-        <button type="button" id="btnGate_${b.batch_id}" class="${!canApp?'btn-locked':(ready?'btn-update':'ok')} sm" ${dis} title="${!canApp?'Chưa có quyền duyệt cửa điều tiết':(ready?'Cập nhật lại deadline / máy / người':'Duyệt & đẩy xuống Tổ máy')}" onclick="approveAndReleaseBatch('${b.batch_id}', this)">${!canApp?'🔒 Khóa quyền':(ready?'Cập nhật':'Duyệt &amp; Đẩy')}</button>
+        <button type="button" id="btnGate_${b.batch_id}" class="${!canApp?'btn-locked':(ready?'btn-update':'ok')} sm" ${dis} title="${!canApp?'Chưa có quyền duyệt cửa điều tiết':(ready?'Cập nhật lại deadline / máy / người':'Duyệt & đẩy xuống Tổ máy')}" onclick="promptGateRelease('${b.batch_id}', 'btnGate_${b.batch_id}')">${!canApp?'🔒 Khóa quyền':(ready?'Cập nhật':'Duyệt &amp; Đẩy')}</button>
         ${(canApp && ready) ? `<button type="button" class="ghost sm" title="Rút về Chờ duyệt (chặn cửa lại)" onclick="revokeGateBatch('${b.batch_id}')">↩</button>` : ''}
       </td>
     </tr>`;
@@ -3769,6 +3861,21 @@ liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') l
 <div id="fileZoomPop" class="file-zoom-pop hide">
   <div id="fileZoomTitle" style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
   <div id="fileZoomBody"></div>
+</div>
+
+
+<div id="gateConfirmModal" class="modal hide" onclick="if(event.target===this)closeGateConfirm()">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-hdr">
+      <div style="font-weight:800">Xác nhận duyệt &amp; đẩy lô xuống Tổ máy</div>
+      <button type="button" class="ghost sm" onclick="closeGateConfirm()">✕</button>
+    </div>
+    <div class="modal-body" id="gateConfirmBody" style="font-size:12.5px;gap:8px"></div>
+    <div style="padding:10px 14px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:var(--panel2)">
+      <button type="button" class="ghost sm" onclick="closeGateConfirm()">Hủy</button>
+      <button type="button" class="ok sm" id="btnGateConfirmGo">Xác nhận đẩy lô</button>
+    </div>
+  </div>
 </div>
 
 </body>
