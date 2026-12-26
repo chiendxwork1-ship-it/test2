@@ -260,7 +260,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v20</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v21</span></div>
       </div>
     </div>
 
@@ -884,7 +884,7 @@ function renderViecToiCard(b, isMine) {
       </div>
       <span style="font-size:11px;color:var(--muted)">Hạn: ${dlTxt}</span>
     </div>
-    <div style="font-size:11.5px;color:var(--muted)">${b.customer} · <b>${b.material||'-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${route}</div>
+    <div style="font-size:11.5px;color:var(--muted)">${b.customer} · <b>${b.material||'-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${route} · <span style="color:var(--accent);font-weight:700">Bước: ${getCurrentFlowStage(b)}</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
       <button type="button" class="${dept.cls} sm" style="flex:1" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">${dept.label}</button>
       <button type="button" class="err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Báo lỗi</button>
@@ -951,18 +951,13 @@ function renderViecToiBoard() {
     return true;
   });
 
-  const mine = released.filter(b => {
+  const eligible = released.filter(b => isStageEligibleForWorker(b, mach));
+  const mine = eligible.filter(b => {
     const who = b.assigned_worker || as[b.batch_id]?.worker || '';
     return me ? who === me : Boolean(who);
   });
   const mineIds = new Set(mine.map(b => b.batch_id));
-  const common = released.filter(b => {
-    if (mineIds.has(b.batch_id)) return false;
-    if (mach === 'ALL') return true;
-    const pSt = String(b.print_station || '').toUpperCase();
-    const cSt = String(b.cut_station || '').toUpperCase();
-    return pSt === mach || cSt === mach;
-  });
+  const common = eligible.filter(b => !mineIds.has(b.batch_id));
 
   $('vtMineCnt').textContent = mine.length;
   $('vtCommonCnt').textContent = common.length;
@@ -1338,6 +1333,55 @@ function filteredItems() {
 
 function pillClass(st) { return st==='LỖI_TÁI_NESTING'?'err':st==='CHỜ_IN_UV'?'warn':st==='ĐÃ_CẮT_XONG'?'ok':'info'; }
 
+
+
+const FLOW_STAGES_PRINT = ['THIẾT_KẾ', 'IN', 'CẮT', 'GIA_CÔNG', 'QC', 'ĐÓNG_GÓI'];
+const FLOW_STAGES_NO_PRINT = ['THIẾT_KẾ', 'CẮT', 'GIA_CÔNG', 'QC', 'ĐÓNG_GÓI'];
+
+function getCurrentFlowStage(b) {
+  const st = normStatus(b.status);
+  const needPrint = Boolean(b.need_print);
+  if (st === 'ĐÃ_GIAO' || st === 'HOÀN_THÀNH') return 'ĐÓNG_GÓI';
+  if (st === 'PASS_QC' || st === 'ĐẠT_QC') return 'ĐÓNG_GÓI';
+  if (st === 'ĐÃ_CẮT_XONG') return 'QC';
+  if (st === 'LỖI_TÁI_NESTING') return needPrint ? 'IN' : 'CẮT';
+  if (st === 'CHỜ_IN_UV') return needPrint ? 'IN' : 'CẮT';
+  if (st === 'CHỜ_CẮT') return 'CẮT';
+  return needPrint ? 'IN' : 'CẮT';
+}
+
+function isStageEligibleForWorker(b, machFilter) {
+  const st = normStatus(b.status);
+  if (st === 'ĐÃ_CẮT_XONG' || st === 'ĐÃ_GIAO') return false;
+  const needPrint = Boolean(b.need_print);
+  const flowStage = getCurrentFlowStage(b);
+  const pSt = String(b.print_station || '').toUpperCase();
+  const cSt = String(b.cut_station || '').toUpperCase();
+
+  // Nếu có chọn máy cụ thể ở "Việc của tôi"
+  if (machFilter && machFilter !== 'ALL') {
+    if (machFilter.startsWith('IN_')) {
+      // Chỉ lô cần in và đang ở bước IN (hoặc chưa in xong)
+      if (!needPrint || flowStage !== 'IN') return false;
+      return !pSt || pSt === machFilter;
+    }
+    // Máy cắt / cắt tay: chỉ nhận lô đã đạt điều kiện vào CẮT
+    // (nếu cần in thì bắt buộc phải qua IN trước, tức flowStage === 'CẮT')
+    if (flowStage !== 'CẮT') return false;
+    return cSt === machFilter;
+  }
+
+  // Khi chọn "Tất cả máy" ở Việc của tôi:
+  // Nếu theo công đoạn đăng nhập là Cắt/Gia công -> chỉ lấy lô đã đạt bước CẮT
+  const stageAuth = String(AUTH?.stage || '').toLowerCase();
+  if (stageAuth.includes('cắt') || stageAuth.includes('gia công')) {
+    return flowStage === 'CẮT';
+  }
+  if (stageAuth.includes('in')) {
+    return needPrint && flowStage === 'IN';
+  }
+  return flowStage === 'IN' || flowStage === 'CẮT';
+}
 
 function isReleasedToShop(b) {
   const gs = String(b.gate_status || '').toUpperCase();
