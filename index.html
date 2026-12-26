@@ -186,9 +186,22 @@
           <option value="30">Live: 30s</option>
           <option value="60">Live: 60s</option>
         </select>
+        <button type="button" class="ghost sm" id="btnAutoAssignAll" title="Tự chia tải 2 máy in & 7 máy cắt theo m²">Tự chia tải</button>
         <span id="filterSummary" style="font-size:11.5px;color:var(--muted);margin-left:auto"></span>
       </div>
 
+      <div class="bar" style="justify-content:space-between">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="pill info" id="topAuthPill">Tài khoản: Chưa đăng nhập</span>
+          <button type="button" class="ghost sm" id="btnTopLogin">Đổi người / Ca</button>
+          <span style="font-size:11.5px;color:var(--muted)">Máy in: <b>IN_1, IN_2</b> · Máy cắt: <b>CẮT_1..CẮT_7, CẮT_TAY</b></span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <select id="quickPrinterSel" title="Máy in mặc định"><option value="IN_1">IN_1</option><option value="IN_2">IN_2</option></select>
+          <select id="quickCutterSel" title="Máy cắt mặc định"><option>CẮT_1</option><option>CẮT_2</option><option>CẮT_3</option><option>CẮT_4</option><option>CẮT_5</option><option>CẮT_6</option><option>CẮT_7</option><option>CẮT_TAY</option></select>
+          <select id="quickWorkerSel"></select>
+        </div>
+      </div>
       <div class="kpi-row">
         <button class="kpi active" data-stage="TAT_CA"><div class="lbl">Tổng tồn</div><div class="val" id="kAll">-</div><div class="sub" id="kAllSub">0.00 m²</div></button>
         <button class="kpi" data-stage="CHỜ_IN_UV"><div class="lbl">Chờ In UV</div><div class="val" id="kPrint">-</div><div class="sub" id="kPrintSub">0.00 m²</div></button>
@@ -232,9 +245,15 @@
             <span id="workerFilterLabel" style="font-weight:700;font-size:12px">Người: Tất cả</span>
             <select id="workerSel"></select>
             <select id="machineSel">
-              <option value="IN_UV">IN_UV</option>
+              <option value="IN_1">IN_1</option>
+              <option value="IN_2">IN_2</option>
               <option value="CẮT_1">CẮT_1</option>
               <option value="CẮT_2">CẮT_2</option>
+              <option value="CẮT_3">CẮT_3</option>
+              <option value="CẮT_4">CẮT_4</option>
+              <option value="CẮT_5">CẮT_5</option>
+              <option value="CẮT_6">CẮT_6</option>
+              <option value="CẮT_7">CẮT_7</option>
               <option value="CẮT_TAY">CẮT_TAY</option>
               <option value="QC">QC</option>
             </select>
@@ -431,11 +450,23 @@ function renderHist() {
   }));
 }
 
+function syncQuickDispatchControls(workers) {
+  const opts = workers.map(w => `<option value="${w}">${w}</option>`).join('');
+  if ($('quickWorkerSel')) $('quickWorkerSel').innerHTML = opts;
+  if ($('workerSel')) $('workerSel').innerHTML = opts;
+  if ($('lStaff')) $('lStaff').innerHTML = opts;
+  if ($('topAuthPill')) {
+    $('topAuthPill').textContent = AUTH && AUTH.staff ? `Tài khoản: ${AUTH.staff} · ${AUTH.stage}` : 'Tài khoản: Chưa đăng nhập';
+  }
+}
 function updateAuthUI() {
   if (AUTH && AUTH.staff) {
     $('authLabel').textContent = `${AUTH.staff} · ${AUTH.stage}`;
     $('btnAuth').textContent = 'Thoát';
-    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); updateAuthUI(); };
+    $('btnAuth').onclick = () => { AUTH = null; localStorage.removeItem(LS.auth); 
+$('btnAutoAssignAll').addEventListener('click', autoBalanceAll);
+$('btnTopLogin').addEventListener('click', () => $('btnAuth').click());
+updateAuthUI(); syncQuickDispatchControls(getWorkers()); };
   } else {
     $('authLabel').textContent = 'Chưa đăng nhập';
     $('btnAuth').textContent = 'Đăng nhập';
@@ -506,16 +537,21 @@ function renderBoard() {
   if (!slice.length) { $('boardArea').innerHTML = '<div style="color:var(--muted);padding:8px">Không có lô phù hợp.</div>'; $('boardPager').innerHTML=''; return; }
 
   if (state.mode==='table') {
-    $('boardArea').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Mã lô</th><th>Khách</th><th>VL</th><th>m²</th><th>Trạm</th><th>Trạng thái</th><th>Người</th><th>Tồn</th><th>File</th><th>Thao tác</th></tr></thead><tbody>` + slice.map(b => {
+    $('boardArea').innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Mã lô</th><th>Khách</th><th>VL</th><th>m²</th><th>In / Cắt</th><th>Trạng thái</th><th>Người</th><th>Tồn</th><th>File</th><th>Giao &amp; Thao tác</th></tr></thead><tbody>` + slice.map(b => {
       const own = as[b.batch_id]?.worker || '—';
       const rowCls = b.status==='LỖI_TÁI_NESTING'?'row-err':b.status==='CHỜ_IN_UV'?'row-warn':b.status==='ĐÃ_CẮT_XONG'?'row-ok':'';
+      const curMach = as[b.batch_id]?.machine || (b.status==='CHỜ_IN_UV'&&b.need_print ? (b.print_station||'IN_1') : (b.cut_station||'CẮT_1'));
+      const machOpts = ['IN_1','IN_2','CẮT_1','CẮT_2','CẮT_3','CẮT_4','CẮT_5','CẮT_6','CẮT_7','CẮT_TAY'].map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${s}</option>`).join('');
+      const stLabel = `${b.need_print?(b.print_station||'IN_UV'):'NO_IN'} → ${b.cut_station||'CẮT_1'}`;
       return `<tr class="${rowCls}">
         <td><b>${b.batch_id}</b>${b.note?`<div style="font-size:11px;color:var(--muted)">${b.note}</div>`:''}</td>
-        <td>${b.customer}</td><td>${b.material||'-'}</td><td>${b.area_num.toFixed(2)}</td><td>${b.cut_station||'-'}</td>
+        <td>${b.customer}</td><td>${b.material||'-'}</td><td>${b.area_num.toFixed(2)}</td><td>${stLabel}</td>
         <td><span class="pill ${pillClass(b.status)}">${b.status}</span></td><td>${own}</td><td>${b.aging_h}h</td>
         <td>${linkActionsHtml(b)}</td>
-        <td style="white-space:nowrap">
-          <button class="ghost sm" onclick="sendEv('${b.batch_id}','','IN_UV','XONG_IN')">In</button>
+        <td style="white-space:nowrap;display:flex;gap:4px;align-items:center">
+          <select class="sm" style="padding:3px 5px;font-size:11px" onchange="assignBatch('${b.batch_id}','',this.value)">${machOpts}</select>
+          <button class="ghost sm" onclick="assignBatch('${b.batch_id}','')">Giao</button>
+          <button class="ghost sm" onclick="sendEv('${b.batch_id}','','${b.print_station||'IN_1'}','XONG_IN')">In</button>
           <button class="ok sm" onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Cắt</button>
           <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>
         </td>
@@ -602,11 +638,81 @@ async function doLookup() {
   pushHist(ord,'TRA_ĐƠN','ok');
 }
 
-async function assignBatch(batchId, ord) {
-  const worker = $('workerSel').value, machine = $('machineSel').value;
-  const m = getAssign(); m[batchId]={worker,machine,at:Date.now()}; saveAssign(m); renderWorkload(); renderBoard();
-  await postJson({op:'ghi_quet',request_id:'GV_'+Date.now(),target_type:'LÔ',target_id:batchId,batch_id:batchId,order_norm:ord||'',station:machine,action:'GIAO_VIỆC',actor:actor(),note:`Giao ${worker} @ ${machine}`});
-  pushHist(batchId,`Giao ${worker}`,'ok');
+const PRINTERS = ['IN_1', 'IN_2'];
+const CUTTERS = ['CẮT_1', 'CẮT_2', 'CẮT_3', 'CẮT_4', 'CẮT_5', 'CẮT_6', 'CẮT_7', 'CẮT_TAY'];
+
+function pickLeastLoaded(stations, fieldName, items) {
+  const load = new Map(stations.map(s => [s, 0]));
+  for (const it of items) {
+    if (it.status === 'ĐÃ_CẮT_XONG') continue;
+    const st = String(it[fieldName] || '').toUpperCase();
+    if (load.has(st)) load.set(st, load.get(st) + Number(it.area_num || 0));
+  }
+  let best = stations[0], bestVal = Infinity;
+  for (const s of stations) {
+    const v = load.get(s) || 0;
+    if (v < bestVal) { bestVal = v; best = s; }
+  }
+  return best;
+}
+
+async function assignBatch(batchId, ord, overrideMachine = '', overrideWorker = '') {
+  const worker = overrideWorker || $('quickWorkerSel')?.value || $('workerSel').value;
+  const machine = overrideMachine || $('machineSel').value;
+  const cur = state.items.find(x => x.batch_id === batchId);
+  const isPrint = machine === 'IN_1' || machine === 'IN_2' || machine === 'IN_UV';
+  const printStation = isPrint ? machine : (cur?.print_station || '');
+  const cutStation = !isPrint && machine !== 'QC' ? machine : (cur?.cut_station || 'CẮT_1');
+
+  const m = getAssign();
+  m[batchId] = {
+    worker, machine,
+    printer_user: isPrint ? worker : (m[batchId]?.printer_user || ''),
+    cutter_user: !isPrint ? worker : (m[batchId]?.cutter_user || ''),
+    print_station: printStation,
+    cut_station: cutStation,
+    at: Date.now()
+  };
+  saveAssign(m);
+  if (cur) {
+    if (printStation) cur.print_station = printStation;
+    if (cutStation) cur.cut_station = cutStation;
+  }
+  renderWorkload(); renderBoard();
+  await postJson({
+    op: 'giao_viec',
+    request_id: 'GV_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    target_type: 'LÔ', target_id: batchId, batch_id: batchId, order_norm: ord || '',
+    station: machine, print_station: printStation, cut_station: cutStation,
+    assigned_worker: worker,
+    printer_user: m[batchId].printer_user,
+    cutter_user: m[batchId].cutter_user,
+    action: 'GIAO_VIỆC', actor: actor(),
+    note: `Giao ${worker} @ ${machine} (In:${printStation||'-'} / Cắt:${cutStation||'-'})`
+  });
+  pushHist(batchId, `Giao ${worker}@${machine}`, 'ok');
+}
+
+async function autoBalanceAll() {
+  const pending = state.items.filter(b => b.status !== 'ĐÃ_CẮT_XONG');
+  if (!pending.length) return;
+  const sorted = pending.slice().sort((a, b) => (a.status==='LỖI_TÁI_NESTING'?0:1) - (b.status==='LỖI_TÁI_NESTING'?0:1) || b.area_num - a.area_num);
+  const m = getAssign();
+  const updates = [];
+  for (const b of sorted) {
+    const needPrint = Boolean(b.need_print);
+    const pSt = needPrint ? pickLeastLoaded(PRINTERS, 'print_station', state.items) : '';
+    const cSt = (b.cut_station === 'CẮT_TAY') ? 'CẮT_TAY' : pickLeastLoaded(CUTTERS.slice(0, 7), 'cut_station', state.items);
+    if (needPrint) b.print_station = pSt;
+    b.cut_station = cSt;
+    const prev = m[b.batch_id] || {};
+    m[b.batch_id] = { ...prev, print_station: pSt, cut_station: cSt, machine: needPrint && b.status==='CHỜ_IN_UV' ? pSt : cSt, at: Date.now() };
+    updates.push({ batch_id: b.batch_id, print_station: pSt, cut_station: cSt, worker: prev.worker || '' });
+  }
+  saveAssign(m);
+  renderWorkload(); renderBoard();
+  await postJson({ op: 'giao_viec_hang_loat', request_id: 'BV_' + Date.now(), actor: actor(), updates });
+  pushHist('TỰ CHIA TẢI', `${updates.length} lô`, 'ok');
 }
 async function sendEv(batchId, ord, station, action) {
   const k = batchId+'|'+action; if(inflight.has(k)) return; inflight.add(k);
