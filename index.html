@@ -100,25 +100,35 @@
     .chk-done { display:inline-flex; align-items:center; gap:4px; padding:4px 7px; border:1px solid var(--line); border-radius:7px; font-size:12px; background:#f8fafc; cursor:pointer; }
     .empty-hero { min-height:130px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); text-align:center; gap:6px; }
 
-    /* TEM LÔ 100mm x 18mm CHUẨN BỐ CỤC */
-    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(360px,1fr)); gap:10px; }
+    /* TEM LÔ 100mm x 18mm GỌN + 2 Ô KÝ TÊN IN - CẮT */
+    .qr-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(385px,1fr)); gap:10px; }
+    .tem-wrap { border:1px solid var(--line); border-radius:8px; padding:7px; background:#fff; }
     .tem-lo {
-      position:relative; width:100%; max-width:100mm; height:18mm; margin:0 auto;
-      background:#fff; padding:1.2mm 1.8mm; border:0.25mm solid #cbd5e1; border-radius:4px;
-      display:grid; grid-template-columns:1fr auto 15.6mm; align-items:center; gap:1.6mm; overflow:hidden;
+      position:relative; width:100mm; max-width:100%; height:18mm; margin:0 auto;
+      background:#fff; padding:1mm 1.5mm; border:0.25mm solid #94a3b8; border-radius:3px;
+      display:grid; grid-template-columns:minmax(0,1fr) auto 14.8mm 14.8mm; align-items:center; gap:1.2mm; overflow:hidden;
     }
     .tem-lo.done { border-color:#16a34a; background:#f0fdf4; }
     .tem-lo.err { border-color:#dc2626; background:#fef2f2; }
     .tem-trai { display:flex; flex-direction:column; justify-content:center; height:100%; min-width:0; overflow:hidden; }
-    .tem-vach { width:100%; height:10.5mm; display:block; }
-    .tem-ma-row { display:flex; align-items:center; gap:4px; margin-top:0.4mm; }
-    .tem-logo { width:3.4mm; height:3.4mm; object-fit:contain; flex-shrink:0; }
-    .tem-ma { font-family:"Consolas","Liberation Mono",monospace; font-size:7.6pt; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#0f172a; }
-    .tem-ngay { writing-mode:vertical-rl; transform:rotate(180deg); font-family:"Consolas",monospace; font-size:5.8pt; font-weight:700; color:#0f172a; line-height:1; }
-    .tem-qr { width:15.2mm; height:15.2mm; object-fit:contain; display:block; }
-    .tem-ver { position:absolute; right:1.8mm; bottom:0.2mm; font-size:4.2pt; color:#64748b; pointer-events:none; }
-    .tem-tools { display:flex; justify-content:center; gap:4px; margin-top:6px; }
-    .qr-state { font-size:11px; color:var(--muted); margin-top:2px; }
+    .tem-vach { width:100%; max-width:44mm; height:9.2mm; display:block; }
+    .tem-ma-row { display:flex; align-items:center; gap:3px; margin-top:0.3mm; }
+    .tem-logo { width:3.2mm; height:3.2mm; object-fit:contain; flex-shrink:0; }
+    .tem-ma { font-family:"Consolas","Liberation Mono",monospace; font-size:6.8pt; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#0f172a; }
+    .tem-ngay { writing-mode:vertical-rl; transform:rotate(180deg); font-family:"Consolas",monospace; font-size:5.3pt; font-weight:700; color:#0f172a; line-height:1; }
+    .tem-ky {
+      width:14.8mm; height:15.2mm; display:grid; grid-template-rows:1fr 1fr; gap:0.8mm; flex-shrink:0;
+    }
+    .tem-ky-box {
+      border:0.25mm solid #0f172a; border-radius:2px; padding:0.4mm 0.8mm;
+      display:flex; flex-direction:column; justify-content:space-between; font-size:4.6pt; font-weight:800; color:#0f172a; line-height:1;
+    }
+    .tem-ky-box span { opacity:.85; }
+    .tem-qr { width:14.8mm; height:14.8mm; object-fit:contain; display:block; flex-shrink:0; }
+    .tem-ver { position:absolute; left:1.6mm; bottom:0.15mm; font-size:4pt; color:#64748b; pointer-events:none; }
+    .tem-tools { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-top:6px; }
+    .qr-state { font-size:11px; color:var(--muted); }
+    .print-only-card { display:none; }
 
     .pass-hero { display:grid; grid-template-columns:minmax(260px, 1fr) minmax(260px, 1fr); gap:10px; }
     @media (max-width:780px) { .pass-hero { grid-template-columns:1fr; } }
@@ -146,12 +156,14 @@
       .batch-item { grid-template-columns:1fr; }
     }
     @media print {
-      @page { size: 100mm 18mm; margin: 0; }
-      .sidebar, .top-toolbar, .kpi-strip, .no-print { display:none !important; }
-      body { background:#fff; }
-      .workspace { padding:0; }
-      .card { border:0; padding:0; }
-      .tem-lo { border:0; border-radius:0; }
+      body.print-single-card * { visibility:hidden; }
+      body.print-single-card #printCardPortal, body.print-single-card #printCardPortal * { visibility:visible; }
+      #printCardPortal { position:fixed; inset:0; background:#fff; padding:6mm; display:flex; flex-direction:column; gap:6mm; z-index:9999; }
+      body:not(.print-single-card) .sidebar, body:not(.print-single-card) .top-toolbar, body:not(.print-single-card) .kpi-strip, body:not(.print-single-card) .no-print { display:none !important; }
+      body:not(.print-single-card) { background:#fff; }
+      body:not(.print-single-card) .workspace { padding:0; }
+      body:not(.print-single-card) .card { border:0; padding:0; }
+      .tem-lo { border:0.25mm solid #0f172a; border-radius:0; }
     }
   </style>
 </head>
@@ -324,13 +336,15 @@
           <span id="sheetProgressBadge" style="font-size:12px;font-weight:700;color:var(--brand)">0 / 0 tấm xong</span>
         </div>
         <div class="no-print" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-          <input id="qrBatchId" placeholder="Mã lô (vd: GEN-26-12-B2)" style="width:190px" />
-          <input id="qrCount" type="number" min="1" max="100" value="4" style="width:78px" />
-          <input id="qrRework" placeholder="Làm lại (L1)" style="width:95px" />
+          <input id="qrBatchId" placeholder="Mã lô (vd: GEN-26-12-B2)" style="width:185px" />
+          <input id="qrCount" type="number" min="1" max="100" value="4" style="width:74px" />
+          <input id="qrRework" placeholder="Làm lại (L1)" style="width:90px" />
+          <label class="chk-done" style="background:#fff">Ảnh mẫu/chưa tem <input type="file" accept="image/*" id="qrSampleImg" style="display:none" /></label>
           <button class="sec" id="btnGenSheetQr">Tạo QR tấm</button>
           <button class="sec" id="btnSyncSheetStatus">Đồng bộ trạng thái tấm</button>
-          <button class="sec" onclick="window.print()">In bảng QR</button>
+          <button class="sec" id="btnPrintAllCards">In toàn bộ + ảnh</button>
         </div>
+        <div id="printCardPortal" class="hide"></div>
         <div id="qrSheetGrid" class="qr-grid"></div>
       </div>
     </section>
@@ -810,19 +824,84 @@ function downloadQr(code){
   const img = `https://quickchart.io/qr?size=240&margin=2&text=${encodeURIComponent(code)}`;
   const a = document.createElement('a'); a.href = img; a.download = `${code}.png`; a.target = '_blank'; a.click();
 }
+let QR_SAMPLE_DATA_URL = '';
 function makeBarcodeSvgDataUrl(text) {
   let seed = 0;
   for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 100000;
   let x = 2, rects = '';
-  for (let i = 0; i < 64 && x < 236; i++) {
+  for (let i = 0; i < 42 && x < 166; i++) {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
-    const w = (seed % 3) + 1;
+    const w = (seed % 2) + 1;
     const gap = ((seed >>> 8) % 2) + 1;
-    if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="60" fill="#0f172a"/>`;
+    if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="48" fill="#0f172a"/>`;
     x += w + gap;
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 60" preserveAspectRatio="none">${rects}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 48" preserveAspectRatio="none">${rects}</svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function loadImageEl(src) {
+  return new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+  });
+}
+async function exportLabelWithSample(code, ngay, statusText, downloadOnly = true) {
+  const qrImg = await loadImageEl(`https://quickchart.io/qr?size=240&margin=1&text=${encodeURIComponent(code)}`);
+  const barImg = await loadImageEl(makeBarcodeSvgDataUrl(code));
+  const logoImg = await loadImageEl('nthfactory.png');
+  const sampleImg = QR_SAMPLE_DATA_URL ? await loadImageEl(QR_SAMPLE_DATA_URL) : null;
+
+  const W = 1180, H = sampleImg ? 920 : 220;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+
+  // Tem 100mm x 18mm gọn ở trên
+  const lx = 20, ly = 16, lw = 1140, lh = 188;
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeRect(lx, ly, lw, lh);
+  if (barImg) ctx.drawImage(barImg, lx + 16, ly + 18, 490, 108);
+  if (logoImg) ctx.drawImage(logoImg, lx + 16, ly + 136, 40, 40);
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 28px Consolas, monospace';
+  ctx.fillText(code, lx + 64, ly + 166);
+
+  // Ngày dọc
+  ctx.save(); ctx.translate(lx + 545, ly + 168); ctx.rotate(-Math.PI / 2);
+  ctx.font = 'bold 22px Consolas, monospace'; ctx.fillText(ngay, 0, 0); ctx.restore();
+
+  // 2 ô vuông ký tên IN - CẮT
+  const sx = lx + 595, sw = 176, sh = 82;
+  ctx.strokeRect(sx, ly + 16, sw, sh); ctx.strokeRect(sx, ly + 106, sw, sh);
+  ctx.font = 'bold 20px Arial, sans-serif';
+  ctx.fillText('IN (ký)', sx + 10, ly + 44);
+  ctx.fillText('CẮT (ký)', sx + 10, ly + 134);
+
+  // QR vuông
+  if (qrImg) ctx.drawImage(qrImg, lx + lw - 186, ly + 14, 172, 172);
+  ctx.fillStyle = '#64748b'; ctx.font = '16px Arial, sans-serif';
+  ctx.fillText(`${APP_VERSION} · ${statusText || 'CHƯA QUÉT'}`, lx + 784, ly + 180);
+
+  // Phần ảnh mẫu / ảnh chưa tem đính kèm khi tải hoặc in
+  if (sampleImg) {
+    const pad = 20, topImg = ly + lh + 18, maxH = H - topImg - 20, maxW = W - pad * 2;
+    const ratio = Math.min(maxW / sampleImg.width, maxH / sampleImg.height);
+    const dw = sampleImg.width * ratio, dh = sampleImg.height * ratio;
+    ctx.drawImage(sampleImg, (W - dw) / 2, topImg + (maxH - dh) / 2, dw, dh);
+  }
+
+  const dataUrl = cv.toDataURL('image/png');
+  if (downloadOnly) {
+    const a = document.createElement('a'); a.href = dataUrl; a.download = `${code}_tem_va_anh.png`; a.click();
+  }
+  return dataUrl;
+}
+async function printCardWithSample(code, ngay, statusText) {
+  const dataUrl = await exportLabelWithSample(code, ngay, statusText, false);
+  const portal = $('printCardPortal');
+  portal.classList.remove('hide');
+  portal.innerHTML = `<img src="${dataUrl}" style="width:100%;max-width:190mm;margin:0 auto;display:block" />`;
+  document.body.classList.add('print-single-card');
+  window.print();
+  setTimeout(() => { document.body.classList.remove('print-single-card'); portal.classList.add('hide'); portal.innerHTML = ''; }, 400);
 }
 function renderSheetQrList(){
   const batchId = ($('qrBatchId').value||'').trim(), count = Math.min(100,Math.max(1,Number($('qrCount').value||1)));
@@ -837,8 +916,9 @@ function renderSheetQrList(){
     const cls = st==='LỖI_QC'?'err':(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC')?'done':'';
     const qrUrl = `https://quickchart.io/qr?size=240&margin=1&text=${encodeURIComponent(code)}`;
     const barUrl = makeBarcodeSvgDataUrl(code);
+    const sampleHtml = QR_SAMPLE_DATA_URL ? `<img src="${QR_SAMPLE_DATA_URL}" alt="Ảnh chưa tem" style="width:100%;max-height:150px;object-fit:contain;border-radius:6px;margin-top:6px;border:1px dashed #cbd5e1" />` : '';
     cards.push(`
-      <div>
+      <div class="tem-wrap">
         <div class="tem-lo ${cls}">
           <div class="tem-trai">
             <img class="tem-vach" src="${barUrl}" alt="barcode" />
@@ -848,14 +928,22 @@ function renderSheetQrList(){
             </div>
           </div>
           <div class="tem-ngay">${ngay}</div>
+          <div class="tem-ky">
+            <div class="tem-ky-box"><span>IN</span><span></span></div>
+            <div class="tem-ky-box"><span>CẮT</span><span></span></div>
+          </div>
           <img class="tem-qr" src="${qrUrl}" alt="${code}" />
           <span class="tem-ver">${APP_VERSION}</span>
         </div>
+        ${sampleHtml}
         <div class="tem-tools no-print">
-          <span class="qr-state" style="align-self:center;margin-right:4px">${st||'CHƯA QUÉT'}</span>
-          <button class="ok" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',false)">PASS</button>
-          <button class="err" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',true)">Lỗi</button>
-          <button class="sec" style="padding:3px 6px;font-size:11px" onclick="downloadQr('${code}')">Tải</button>
+          <span class="qr-state">${st||'CHƯA QUÉT'}</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="ok" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',false)">PASS</button>
+            <button class="err" style="padding:3px 7px;font-size:11px" onclick="submitQrPass('${code}',true)">Lỗi</button>
+            <button class="sec" style="padding:3px 6px;font-size:11px" onclick="exportLabelWithSample('${code}','${ngay}','${st||'CHƯA QUÉT'}',true)">Tải kèm ảnh</button>
+            <button class="sec" style="padding:3px 6px;font-size:11px" onclick="printCardWithSample('${code}','${ngay}','${st||'CHƯA QUÉT'}')">In kèm ảnh</button>
+          </div>
         </div>
       </div>`);
   }
@@ -933,6 +1021,8 @@ $('btnQueue').addEventListener('click',()=>loadBoard(true));
 $('btnRefreshNow').addEventListener('click',()=>loadBoard(true));
 $('btnLookup').addEventListener('click',doLookup);
 $('orderInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doLookup(); });
+$('qrSampleImg').addEventListener('change',e=>{ const f=e.target.files?.[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ QR_SAMPLE_DATA_URL=r.result; renderSheetQrList(); }; r.readAsDataURL(f); });
+$('btnPrintAllCards').addEventListener('click',()=>{ const portal=$('printCardPortal'); portal.classList.remove('hide'); portal.innerHTML=$('qrSheetGrid').innerHTML; document.body.classList.add('print-single-card'); window.print(); setTimeout(()=>{ document.body.classList.remove('print-single-card'); portal.classList.add('hide'); portal.innerHTML=''; },400); });
 $('btnGenSheetQr').addEventListener('click',renderSheetQrList);
 $('btnSyncSheetStatus').addEventListener('click',syncSheetStatus);
 $('btnPassCamStart').addEventListener('click',startPassCam);
