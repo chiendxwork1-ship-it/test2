@@ -1074,7 +1074,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.7-TPL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.8-TPL-STUDIO</span></div>
       </div>
     </div>
 
@@ -1088,6 +1088,7 @@
       <button class="nav-btn" data-view="tomay"><span>Tổ máy</span><span>›</span></button>
       <button class="nav-btn" data-view="dieuphoi"><span>Duyệt lô</span><span>›</span></button>
       <button class="nav-btn" data-view="dieudo"><span>Tra cứu</span><span>›</span></button>
+      <button class="nav-btn" data-view="maudunglai"><span>Mẫu / Stock</span><span>›</span></button>
     </nav>
 
     <div class="side-meta">
@@ -1547,16 +1548,7 @@
     <section id="view-daylo" class="view hide">
       <div class="card">
         <div class="card-title" style="margin-bottom:8px">Đẩy lô nesting</div>
-
-        <div class="bar" style="margin-bottom:8px;background:#f8fafc" id="tplReuseBar">
-          <span style="font-weight:700;font-size:12px">Mẫu dùng lại:</span>
-          <select id="tplSelect" style="min-width:210px;font-size:12px"><option value="">-- Chọn Chân đế / Stock / Mẫu / Test --</option></select>
-          <input id="tplQtyInp" type="number" min="1" value="1" style="width:72px;font-size:12px" title="Số tấm/lượt" />
-          <button type="button" class="ok sm" id="btnPushTemplate">Đẩy nhanh mẫu</button>
-          <button type="button" class="ghost sm" id="btnReloadTemplates">Tải mẫu</button>
-        </div>
-
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
           <input id="dCustomer" value="GEN" placeholder="Khách" style="width:100px" />
           <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
           <input id="dTag" placeholder="Tên lô (vd: GEN 26-12 B2)" style="flex:1;min-width:180px" />
@@ -1710,6 +1702,71 @@
         <div class="tbl-wrap"><table><thead><tr><th>Thời gian</th><th>Người</th><th>Trạm</th><th>Loại</th><th>Mã</th><th>Hành động</th><th>Lô</th><th>Ghi chú</th></tr></thead><tbody id="eventsTbody"></tbody></table></div>
       </div>
     </section>
+
+    <section id="view-maudunglai" class="view hide">
+      <div class="mes-header" style="margin-bottom:10px">
+        <div>
+          <div class="mes-breadcrumb">NTH FACTORY · THIẾT KẾ &amp; KHO MẪU · TIỆN ÍCH NGOÀI LUỒNG CHÍNH</div>
+          <div class="mes-title">Thư viện Mẫu dùng lại &amp; Hàng Stock (Chân đế / Mẫu / Test)</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="ghost sm" id="btnReloadTemplatesPage">↻ Tải lại mẫu</button>
+          <button type="button" class="ghost sm" onclick="switchView('daylo')">Đẩy lô &amp; Sinh tem (Thiết kế)</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-top"><div class="card-title">Thêm mới mẫu dùng lại / Stock</div></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:8px">
+          <input id="tplNewId" placeholder="Mã mẫu (vd: STOCK-GEN-01)" />
+          <input id="tplNewName" placeholder="Tên mẫu (vd: Chân đế mica 120x80)" />
+          <select id="tplNewType">
+            <option value="CHAN_DE">CHAN_DE (Chân đế)</option>
+            <option value="STOCK">STOCK (Hàng stock)</option>
+            <option value="MAU">MAU (File mẫu)</option>
+            <option value="TEST">TEST (File test)</option>
+          </select>
+          <input id="tplNewCust" value="STOCK" placeholder="Khách mặc định" />
+          <input id="tplNewMat" value="M2" placeholder="Vật liệu" />
+          <input id="tplNewW" type="number" placeholder="Rộng (mm)" value="910" />
+          <input id="tplNewH" type="number" placeholder="Dài (mm)" value="730" />
+          <input id="tplNewQty" type="number" min="1" value="1" placeholder="Số tấm mặc định" />
+          <select id="tplNewPrint">
+            <option value="false">Không in (Cắt thẳng)</option>
+            <option value="true">Có In UV trước</option>
+          </select>
+          <input id="tplNewCut" value="CẮT_1" placeholder="Máy cắt (vd: CẮT_1)" />
+          <input id="tplNewRuns" type="number" min="1" value="20" placeholder="Trần lượt" />
+          <select id="tplNewAutoGate">
+            <option value="true">Tự mở cửa (Đẩy nhanh)</option>
+            <option value="false">Chờ duyệt cửa</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <input id="tplNewDrive" placeholder="Link thư mục Drive (tùy chọn)" style="flex:1;min-width:220px" />
+          <input id="tplNewNote" placeholder="Ghi chú mẫu" style="flex:1;min-width:180px" />
+          <button type="button" class="ok sm" id="btnSaveNewTemplate">+ Lưu mẫu mới</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Danh sách mẫu dùng lại</div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <input id="tplPushQtyPage" type="number" min="1" value="1" style="width:76px" title="Số tấm khi đẩy nhanh" />
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Mã mẫu</th><th>Tên mẫu</th><th>Loại</th><th>VL</th><th>Kích thước</th><th>Máy</th><th>Tự mở cửa</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="tplTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 </div>
 
@@ -4122,8 +4179,8 @@ function addDesignRow(p={}){
 
 function switchView(v){
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
-  if(v!=='quetpass') stopCam(); ['controltower','dieudo','dieuphoi','tomay','viectoi','qc','daylo','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
-  if(v==='controltower') renderControlTower(); if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{ EVENTS_CACHE = Array.isArray(d?.nhat_ky) ? d.nhat_ky : []; renderEventsTable(); }).catch(err=>{ EVENTS_CACHE = []; renderEventsTable(); showToast('Không tải được nhật ký: '+(err?.message||'lỗi mạng'),'warn'); });
+  if(v!=='quetpass') stopCam(); ['controltower','dieudo','dieuphoi','tomay','viectoi','qc','daylo','maudunglai','quetpass','nhatky'].forEach(id=>$('view-'+id).classList.toggle('hide',id!==v));
+  if(v==='controltower') renderControlTower(); if(v==='dieuphoi') renderGateTable(); if(v==='tomay') renderTomayBoard(); if(v==='viectoi') renderViecToiBoard(); if(v==='qc') renderQcBoard(); if(v==='maudunglai') { loadTemplatesCatalog(); renderTemplatesTable(); } if(v==='nhatky') fetch(`${API_URL}?op=nhat_ky&limit=50`,{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(d=>{ EVENTS_CACHE = Array.isArray(d?.nhat_ky) ? d.nhat_ky : []; renderEventsTable(); }).catch(err=>{ EVENTS_CACHE = []; renderEventsTable(); showToast('Không tải được nhật ký: '+(err?.message||'lỗi mạng'),'warn'); });
 }
 
 document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
@@ -4372,6 +4429,94 @@ async function pushFromTemplate() {
 $('btnReloadTemplates')?.addEventListener('click', loadTemplatesCatalog);
 $('btnPushTemplate')?.addEventListener('click', pushFromTemplate);
 setTimeout(loadTemplatesCatalog, 300);
+
+
+function renderTemplatesTable() {
+  const tb = $('tplTableBody');
+  if (!tb) return;
+  if (!TEMPLATE_LIST.length) {
+    tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">Chưa có mẫu dùng lại (bấm Tải lại mẫu hoặc thêm mới ở trên).</td></tr>';
+    return;
+  }
+  tb.innerHTML = TEMPLATE_LIST.map(t => {
+    const id = String(t.mau_id || '');
+    const dims = (t.width_mm && t.height_mm) ? `${t.width_mm}×${t.height_mm}mm` : `${Number(t.area_m2_default||0).toFixed(2)} m²`;
+    const autoG = String(t.auto_approve_gate).toLowerCase() === 'true';
+    return `<tr>
+      <td><b>${id}</b></td>
+      <td>${t.ten_mau || ''}</td>
+      <td><span class="pill info">${t.loai_mau || 'MAU'}</span></td>
+      <td><b>${t.material || '-'}</b></td>
+      <td>${dims}</td>
+      <td>${fmtStationLabel(t.cut_station_default || 'CẮT_1')}</td>
+      <td>${autoG ? '<span class="pill ok">Tự mở</span>' : '<span class="pill warn">Chờ duyệt</span>'}</td>
+      <td><button type="button" class="ok sm" onclick="pushTemplateById('${id.replace(/'/g,"\'")}')">Đẩy nhanh</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function pushTemplateById(tid) {
+  const qty = Math.max(1, Number($('tplPushQtyPage')?.value || 1));
+  const tpl = TEMPLATE_LIST.find(x => String(x.mau_id||'').toUpperCase() === String(tid).toUpperCase()) || {};
+  const w = Number(tpl.width_mm || 0), h = Number(tpl.height_mm || 0);
+  const area = (w && h) ? (w * h * qty) / 1e6 : Number(tpl.area_m2_default || 0) * qty;
+  const res = await postJson({
+    op: 'tao_lo_tu_mau',
+    request_id: 'TPL_' + Date.now() + '_' + tid,
+    template_id: tid,
+    qty_sheets: qty,
+    area_m2: area,
+    actor: actor()
+  });
+  if (res && res.ok) {
+    pushHist(tid, `Đẩy mẫu x${qty}`, 'ok');
+    showToast(`Đã đẩy nhanh mẫu ${tid} (x${qty})`, 'ok');
+    localStorage.removeItem(LS.board);
+    setTimeout(() => loadBoard(true), 800);
+  }
+}
+
+async function saveNewTemplate() {
+  const mau_id = ($('tplNewId')?.value || '').trim().toUpperCase();
+  const ten_mau = ($('tplNewName')?.value || '').trim();
+  if (!mau_id || !ten_mau) return showToast('Nhập mã mẫu và tên mẫu trước', 'warn');
+  const w = Number($('tplNewW')?.value || 0), h = Number($('tplNewH')?.value || 0), q = Math.max(1, Number($('tplNewQty')?.value || 1));
+  const area_m2_default = (w && h) ? Number(((w * h * q) / 1e6).toFixed(4)) : 0;
+  const payload = {
+    op: 'luu_mau_dung_lai',
+    request_id: 'SAVE_TPL_' + Date.now(),
+    actor: actor(),
+    template: {
+      mau_id,
+      ten_mau,
+      loai_mau: $('tplNewType')?.value || 'MAU',
+      customer_default: ($('tplNewCust')?.value || 'STOCK').trim(),
+      material: ($('tplNewMat')?.value || 'M2').trim(),
+      width_mm: w,
+      height_mm: h,
+      qty_default: q,
+      area_m2_default,
+      need_print: $('tplNewPrint')?.value === 'true',
+      print_station_default: $('tplNewPrint')?.value === 'true' ? 'IN_1' : '',
+      cut_station_default: ($('tplNewCut')?.value || 'CẮT_1').trim(),
+      drive_folder_url: ($('tplNewDrive')?.value || '').trim(),
+      max_runs_default: Math.max(1, Number($('tplNewRuns')?.value || 20)),
+      auto_approve_gate: $('tplNewAutoGate')?.value === 'true',
+      note: ($('tplNewNote')?.value || '').trim(),
+      trang_thai: 'HOAT_DONG'
+    }
+  };
+  const res = await postJson(payload);
+  if (res && res.ok) {
+    TEMPLATE_LIST = [payload.template, ...TEMPLATE_LIST.filter(x => String(x.mau_id).toUpperCase() !== mau_id)];
+    renderTemplatesTable();
+    showToast(`Đã lưu mẫu ${mau_id}`, 'ok');
+    $('tplNewId').value = ''; $('tplNewName').value = '';
+  }
+}
+
+$('btnReloadTemplatesPage')?.addEventListener('click', async () => { await loadTemplatesCatalog(); renderTemplatesTable(); });
+$('btnSaveNewTemplate')?.addEventListener('click', saveNewTemplate);
 
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
