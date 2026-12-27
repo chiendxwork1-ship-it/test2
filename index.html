@@ -967,6 +967,32 @@
     .tm-st-card.overload .tm-st-bar > span { background:#e11d48 !important; }
     .tm-st-card.warn .tm-st-bar > span { background:#d97706 !important; }
 
+  
+    /* v56.4 Table-aligned Tree Rows */
+    .tree-node-grid {
+      display:grid !important;
+      grid-template-columns: minmax(175px, 1.35fr) 118px 72px 66px minmax(118px, 0.95fr) 128px 52px minmax(140px, 1.1fr) auto !important;
+      align-items:center !important;
+      gap:8px 10px !important;
+    }
+    .tn-col { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:11.5px; }
+    .tn-code b { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; color:#0f172a; }
+    .tn-area { text-align:right; color:#0f172a; }
+    .tn-age { text-align:right; color:var(--muted); }
+    .tn-owner { color:#334155; }
+    .tn-acts { justify-content:flex-end; flex-wrap:nowrap !important; overflow:visible !important; }
+    @media (max-width:1380px) {
+      .tree-node-grid {
+        grid-template-columns: minmax(160px, 1.2fr) 110px 64px 60px minmax(105px, 0.9fr) 116px 48px !important;
+      }
+      .tn-owner { grid-column:1 / 5; }
+      .tn-acts { grid-column:5 / -1; flex-wrap:wrap !important; justify-content:flex-end; }
+    }
+    @media (max-width:760px) {
+      .tree-node-grid { grid-template-columns: 1fr auto !important; }
+      .tn-owner, .tn-acts { grid-column:1 / -1; justify-content:flex-start; flex-wrap:wrap !important; }
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -979,7 +1005,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.3-QCFIX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.4-ALIGN</span></div>
       </div>
     </div>
 
@@ -2877,18 +2903,20 @@ function renderBoard() {
     const renderNodeRow = (b) => {
       const own = as[b.batch_id]?.worker || '—';
       const curMach = as[b.batch_id]?.machine || (b.status==='CHỜ_IN_UV'&&b.need_print ? (b.print_station||'IN_1') : (b.cut_station||'CẮT_1'));
-      const machOpts = stationsNoQc.map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${s}</option>`).join('');
-      const stLabel = `${b.need_print?(b.print_station||'IN_UV'):'NO_IN'} → ${b.cut_station||'CẮT_1'}`;
-      return `<div class="tree-node">
-        <div class="tree-node-main">
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <b style="font-family:ui-monospace,monospace;font-size:12.5px">${b.batch_id}</b>
-            <span class="pill ${pillClass(b.status)}">${b.status}</span>
-            <span style="font-size:11.5px;color:var(--muted)">${b.customer} · <b>${b.material||'-'}</b> · <b>${b.area_num.toFixed(2)} m²</b> · ${stLabel} · ${b.aging_h}h</span>
-          </div>
-          ${b.note?`<div style="font-size:11px;color:var(--muted)">${b.note} · Người: <b>${own}</b></div>`:`<div style="font-size:11px;color:var(--muted)">Người: <b>${own}</b></div>`}
-        </div>
-        <div class="tree-node-acts">
+      const machOpts = stationsNoQc.map(s=>`<option value="${s}" ${curMach===s?'selected':''}>${fmtStationLabel(s)}</option>`).join('');
+      const pLbl = b.need_print ? fmtStationLabel(b.print_station||'IN_1') : 'Không in';
+      const cLbl = fmtStationLabel(b.cut_station||'CẮT_1');
+      const stLabel = `${pLbl} → ${cLbl}`;
+      return `<div class="tree-node tree-node-grid">
+        <div class="tn-col tn-code" title="${b.batch_id}"><b>${b.batch_id}</b></div>
+        <div class="tn-col tn-status"><span class="pill ${pillClass(b.status)}">${b.status}</span></div>
+        <div class="tn-col tn-cust">${b.customer}</div>
+        <div class="tn-col tn-mat"><b>${b.material||'-'}</b></div>
+        <div class="tn-col tn-area"><b>${fmtAreaDims(b)}</b></div>
+        <div class="tn-col tn-route" title="${stLabel}">${stLabel}</div>
+        <div class="tn-col tn-age">${b.aging_h}h</div>
+        <div class="tn-col tn-owner" title="${b.note||''}">Người: <b>${own}</b>${b.note?` · <span style="color:var(--muted)">${b.note}</span>`:''}</div>
+        <div class="tree-node-acts tn-col tn-acts">
           ${linkActionsHtml(b)}
           <select class="sm" style="padding:3px 5px;font-size:11px" onchange="assignBatch('${b.batch_id}','',this.value)">${machOpts}</select>
           <button class="ghost sm" onclick="assignBatch('${b.batch_id}','')">Giao</button>
@@ -2920,7 +2948,7 @@ function renderBoard() {
         const mats = Array.from(new Set(grp.map(x => x.material).filter(Boolean))).join(', ');
         const firstPrint = first.print_station || 'IN_1';
         const firstCut = first.cut_station || 'CẮT_1';
-        const machOpts = stationsNoQc.map(s=>`<option value="${s}" ${firstCut===s?'selected':''}>${s}</option>`).join('');
+        const machOpts = stationsNoQc.map(s=>`<option value="${s}" ${firstCut===s?'selected':''}>${fmtStationLabel(s)}</option>`).join('');
 
         return `<div class="tree-root-card ${rootCls}">
           <div class="tree-root-hdr">
@@ -4127,7 +4155,7 @@ function applyCatalogToUI() {
   if ($('stationChips')) {
     const chipList = ['TAT_CA', ...printers, ...cutters].filter((v,i,a)=>a.indexOf(v)===i);
     $('stationChips').innerHTML = chipList
-      .map(st => `<button class="ghost sm ${state.station===st?'active':''}" data-st="${st}">${st==='TAT_CA'?'Tất cả':st}</button>`).join('');
+      .map(st => `<button class="ghost sm ${state.station===st?'active':''}" data-st="${st}">${fmtStationLabel(st)}</button>`).join('');
     $('stationChips').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       $('stationChips').querySelectorAll('button').forEach(x => x.classList.remove('active'));
       b.classList.add('active'); state.station = b.dataset.st; state.page = 1; renderBoard();
