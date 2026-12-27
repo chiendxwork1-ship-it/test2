@@ -979,7 +979,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.2-FIX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.3-QCFIX</span></div>
       </div>
     </div>
 
@@ -2004,6 +2004,9 @@ function renderQcBoard() {
   const waitCnt = state.items.filter(b => normStatus(b.status) === 'ĐÃ_CẮT_XONG').length;
   const errCnt = state.items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING').length;
   if ($('qcCountPill')) $('qcCountPill').textContent = `Chờ QC: ${waitCnt} · Lỗi: ${errCnt}`;
+
+
+
   if ($('qcKpiStrip')) {
     $('qcKpiStrip').innerHTML = [
       { l:'Chờ QC', v:waitCnt },
@@ -2024,7 +2027,7 @@ function renderQcBoard() {
     return true;
   });
 
-  $('qcList').innerHTML = buildBatchTreeHtml(rows, b => {
+$('qcList').innerHTML = buildBatchTreeHtml(rows, b => {
     const st = normStatus(b.status);
     const isErr = st === 'LỖI_TÁI_NESTING';
     const route = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
@@ -2038,7 +2041,7 @@ function renderQcBoard() {
       </div>
       <div class="vt-specs-grid">
         <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
-        <div class="vt-spec"><span class="k">Diện tích</span><span class="v">${b.area_num.toFixed(2)} m²</span></div>
+        <div class="vt-spec"><span class="k">Diện tích</span><span class="v">${fmtAreaDims(b)}</span></div>
         <div class="vt-spec"><span class="k">Luồng</span><span class="v accent">${route}</span></div>
         <div class="vt-spec"><span class="k">Nhãn</span><span class="v">${b.design_tag || '-'}</span></div>
       </div>
