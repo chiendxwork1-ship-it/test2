@@ -1004,6 +1004,64 @@
       .tn-owner, .tn-acts { grid-column:1 / -1; justify-content:flex-start !important; flex-wrap:wrap !important; }
     }
 
+  
+    /* v56.6 Balanced Sidebar & Useful History */
+    .side-user-card {
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .side-user-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .side-user-name { font-size:12px; font-weight:800; color:#0f172a; line-height:1.3; flex:1 1 auto !important; }
+    .side-area-chip {
+      font-size:11.5px !important;
+      font-weight:800 !important;
+      color:#0b63b5 !important;
+      background:#eff6ff !important;
+      border:1px solid #bfdbfe !important;
+      border-radius:8px !important;
+      padding:6px 8px !important;
+      text-align:center;
+    }
+    .side-mini-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    .side-mini-box {
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:8px;
+      padding:5px 7px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      font-size:10.5px;
+    }
+    .side-mini-box .k { color:var(--muted); font-weight:600; }
+    .side-mini-box b { color:#0f172a; font-size:12px; font-weight:800; }
+    .side-sync-bar {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:6px;
+      padding:0 2px;
+      font-size:11px;
+    }
+    .side-sync-txt { color:var(--muted); font-weight:600; flex:1 1 auto !important; }
+    .sidebar .hist-item {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:space-between !important;
+      gap:6px !important;
+      padding:6px 8px !important;
+      margin-bottom:5px !important;
+      font-size:10.8px !important;
+      line-height:1.25 !important;
+    }
+    .hist-main { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .hist-time { color:var(--muted); font-size:10px; flex-shrink:0; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1016,7 +1074,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.5-QC-GRID</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.6-SIDE</span></div>
       </div>
     </div>
 
@@ -1033,16 +1091,24 @@
     </nav>
 
     <div class="side-meta">
-      <div class="side-area-chip" id="sideAreaSummary">Tồn: 0.00 m² · 0 lô</div>
-      <div class="side-row">
-        <span id="authLabel" style="font-weight:700">Chưa đăng nhập</span>
-        <button class="ghost sm" id="btnAuth">Đăng nhập</button>
+      <div class="side-user-card">
+        <div class="side-user-top">
+          <span id="authLabel" class="side-user-name">Chưa đăng nhập</span>
+          <button class="ghost sm" id="btnAuth">Đăng nhập</button>
+        </div>
+        <div class="side-area-chip" id="sideAreaSummary">Tồn: 0.00 m² · 0 lô</div>
+        <div class="side-mini-grid" id="sideMiniStats">
+          <div class="side-mini-box"><span class="k">Chờ In</span><b id="sidePrintCnt">0</b></div>
+          <div class="side-mini-box"><span class="k">Chờ Cắt</span><b id="sideCutCnt">0</b></div>
+          <div class="side-mini-box"><span class="k">Chờ QC</span><b id="sideQcCnt">0</b></div>
+          <div class="side-mini-box"><span class="k">Lỗi/Bù</span><b id="sideErrCnt">0</b></div>
+        </div>
       </div>
-      <div class="side-row">
-        <span id="syncStatus" style="color:var(--muted)">Sẵn sàng</span>
+      <div class="side-sync-bar">
+        <span id="syncStatus" class="side-sync-txt">Sẵn sàng</span>
         <button class="ghost sm" id="btnRefresh">Làm mới</button>
       </div>
-      <div class="side-row">
+      <div class="side-row" style="gap:6px">
         <button class="ghost sm" id="btnUndo" disabled style="flex:1">Hoàn tác</button>
         <button class="ghost sm" id="btnRetry" disabled>Gửi lại (0)</button>
       </div>
@@ -2416,7 +2482,7 @@ function pushHist(code, action, level='ok') {
 }
 function renderHist() {
   const list = getHist(); $('histCount').textContent = list.length;
-  $('histList').innerHTML = list.map(h => `<div class="hist-item" data-code="${String(h.code||'').replace(/"/g,'&quot;')}"><span><i class="dot ${h.level}"></i><b>${h.code}</b> · ${h.action}</span><span style="color:var(--muted)">${h.t}</span></div>`).join('');
+  $('histList').innerHTML = list.map(h => `<div class="hist-item" title="${String(h.code||'')} · ${String(h.action||'')}" data-code="${String(h.code||'').replace(/"/g,'&quot;')}"><span class="hist-main"><i class="dot ${h.level}"></i><b>${h.code}</b> · ${h.action}</span><span class="hist-time">${String(h.t||'').slice(0,5)}</span></div>`).join('');
   $('histList').querySelectorAll('.hist-item').forEach(el => el.addEventListener('click', () => {
     const c = el.dataset.code; if (!c || c==='-') return;
     $('orderInput').value = c; doLookup();
@@ -3193,11 +3259,15 @@ function renderControlTower() {
 
 function syncSideAreaSummary() {
   const el = $('sideAreaSummary');
-  if (!el) return;
   const items = state.items || [];
   const openItems = items.filter(x => normStatus(x.status) !== 'ĐÃ_CẮT_XONG');
   const area = openItems.reduce((s, x) => s + Number(x.area_num || 0), 0);
-  el.textContent = `Tồn: ${area.toFixed(2)} m² · ${openItems.length}/${items.length} lô`;
+  if (el) el.textContent = `Tồn: ${area.toFixed(2)} m² · ${openItems.length}/${items.length} lô`;
+  const cnt = fn => items.filter(fn).length;
+  if ($('sidePrintCnt')) $('sidePrintCnt').textContent = cnt(x => normStatus(x.status) === 'CHỜ_IN_UV');
+  if ($('sideCutCnt')) $('sideCutCnt').textContent = cnt(x => normStatus(x.status) === 'CHỜ_CẮT');
+  if ($('sideQcCnt')) $('sideQcCnt').textContent = cnt(x => ['ĐÃ_CẮT_XONG','CUT_DONE','CHỜ_QC'].includes(normStatus(x.status)));
+  if ($('sideErrCnt')) $('sideErrCnt').textContent = cnt(x => ['LỖI_TÁI_NESTING','LỖI_QC','ERROR'].includes(normStatus(x.status)));
 }
 
 function renderActiveViewsFast() {
