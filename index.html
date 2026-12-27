@@ -916,6 +916,39 @@
     .toast { box-shadow:0 12px 28px rgba(15,23,42,.16) !important; border-radius:10px !important; }
     .modal-card { border-radius:14px !important; box-shadow:0 24px 60px rgba(15,23,42,.18) !important; }
 
+  
+    /* Compact Execution KPI Strip (v56.1) */
+    .exec-kpi-strip {
+      display:grid !important;
+      grid-template-columns:repeat(3, minmax(0, 1fr)) !important;
+      gap:8px !important;
+      margin-bottom:10px !important;
+    }
+    .exec-kpi {
+      padding:8px 12px !important;
+      border-radius:10px !important;
+      display:flex !important;
+      align-items:baseline !important;
+      justify-content:space-between !important;
+      gap:8px !important;
+      min-height:0 !important;
+    }
+    .exec-kpi .el {
+      font-size:11px !important;
+      font-weight:700 !important;
+      color:var(--muted) !important;
+      text-transform:none !important;
+      white-space:nowrap !important;
+    }
+    .exec-kpi .ev {
+      font-size:16px !important;
+      font-weight:800 !important;
+      color:var(--accent) !important;
+      margin-top:0 !important;
+      line-height:1.1 !important;
+      white-space:nowrap !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -928,7 +961,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.0-AIR2</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.1-AIR2</span></div>
       </div>
     </div>
 
