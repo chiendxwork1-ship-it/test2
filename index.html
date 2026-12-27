@@ -727,15 +727,15 @@
 
   
     
-    /* NTH Light Workshop Theme (v51.1) */
+    
+    /* NTH Structured Workshop UI (v51.2) */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
     :root {
-      --bg:#f4f7fb;
+      --bg:#f1f5f9;
       --panel:#ffffff;
       --panel2:#f8fafc;
-      --line:#dbe3ee;
-      --line2:#c4d0e0;
-      --navy:#1e293b;
+      --line:#cbd5e1;
+      --line2:#94a3b8;
       --txt:#0f172a;
       --muted:#64748b;
       --accent:#1d4ed8;
@@ -746,51 +746,116 @@
     *, *::before, *::after { font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif; font-variant-numeric:tabular-nums; box-shadow:none !important; }
     body { background:var(--bg); color:var(--txt); }
 
-    /* Light sidebar matching NTH bright workshop UI */
-    .sidebar { background:#ffffff !important; color:var(--txt) !important; border-right:1px solid var(--line) !important; padding:12px 10px; gap:10px; }
-    .sidebar .brand { padding:6px 6px 10px; border-bottom:1px solid var(--line); }
-    .sidebar .brand-title { color:#0f172a !important; font-size:13px; font-weight:800; }
-    .sidebar .brand-sub { color:#64748b !important; font-size:11px; }
-    .sidebar .nav-btn { color:#334155 !important; background:transparent !important; border-radius:8px !important; padding:8px 10px; font-size:12.5px; font-weight:600; }
-    .sidebar .nav-btn:hover { background:#eff6ff !important; color:#1d4ed8 !important; }
-    .sidebar .nav-btn.active { background:#1d4ed8 !important; color:#ffffff !important; font-weight:700 !important; }
-    .sidebar .nav-btn.active::before { display:none !important; }
-    .sidebar .side-meta, .sidebar .hist { border-top-color:var(--line) !important; }
-    .sidebar .hist-item { color:#334155 !important; }
-    .sidebar .hist-item:hover { background:#f1f5f9 !important; }
-    .sidebar button.ghost { background:#ffffff !important; border-color:var(--line2) !important; color:#334155 !important; border-radius:8px !important; }
-    .sidebar button.ghost:hover { background:#eff6ff !important; border-color:#1d4ed8 !important; color:#1d4ed8 !important; }
+    /* Sidebar: clear group dividers, tree branch connectors, indented hierarchy */
+    .sidebar {
+      width:248px;
+      background:#f8fafc !important;
+      color:var(--txt) !important;
+      border-right:1px solid var(--line) !important;
+      padding:12px 10px;
+      gap:8px;
+      overflow-y:auto !important;
+    }
+    .app { grid-template-columns:248px minmax(0,1fr); }
+    .sidebar .brand {
+      padding:8px 8px 10px;
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:8px !important;
+    }
+    .sidebar .nav { gap:2px; }
+    .sidebar .nav > div {
+      margin-top:8px;
+      padding:4px 8px !important;
+      font-size:10px !important;
+      font-weight:800 !important;
+      color:#475569 !important;
+      background:#e2e8f0;
+      border-radius:5px !important;
+      letter-spacing:.06em;
+    }
+    .sidebar .nav-btn {
+      position:relative;
+      margin-left:10px;
+      width:calc(100% - 10px) !important;
+      padding:7px 10px 7px 18px !important;
+      font-size:12px !important;
+      font-weight:600 !important;
+      color:#334155 !important;
+      background:transparent !important;
+      border-radius:6px !important;
+      border-left:2px solid #cbd5e1 !important;
+    }
+    .sidebar .nav-btn::before {
+      content:'';
+      position:absolute;
+      left:0;
+      top:50%;
+      width:10px;
+      height:2px;
+      background:#cbd5e1;
+      transform:translateY(-50%);
+    }
+    .sidebar .nav-btn:hover {
+      background:#eff6ff !important;
+      color:#1d4ed8 !important;
+      border-left-color:#3b82f6 !important;
+    }
+    .sidebar .nav-btn.active {
+      background:#1d4ed8 !important;
+      color:#ffffff !important;
+      font-weight:700 !important;
+      border-left-color:#1e3a8a !important;
+    }
+    .sidebar .nav-btn.active::before { background:#93c5fd; }
 
-    /* Cards & headers: crisp light surfaces with dark slate anchor bar */
-    .mes-header, .card, .bar, .mes-kpi, .kpi, .tm-side-card, .lookup-item, .ov-card {
+    .sidebar .side-meta {
+      margin-top:6px;
+      background:#ffffff;
+      border:1px solid var(--line) !important;
+      border-radius:8px !important;
+      padding:8px !important;
+    }
+    .sidebar .hist {
+      margin-top:4px;
+      background:#ffffff;
+      border:1px solid var(--line) !important;
+      border-radius:8px !important;
+      padding:8px !important;
+    }
+    .sidebar .hist-item {
+      border-left:2px solid #cbd5e1;
+      padding-left:8px !important;
+      border-radius:0 4px 4px 0 !important;
+    }
+
+    /* Main cards & KPI contrast */
+    .card, .bar, .mes-header { border:1px solid var(--line) !important; border-radius:8px !important; background:#ffffff !important; }
+    .kpi-row { gap:8px; }
+    .kpi {
       background:#ffffff !important;
       border:1px solid var(--line) !important;
-      border-radius:10px !important;
+      border-top:3px solid #334155 !important;
+      border-radius:8px !important;
+      padding:10px 12px !important;
     }
-    .mes-header { border-left:4px solid #1d4ed8 !important; padding:11px 16px; }
-    .mes-title { color:#0f172a !important; font-size:16px; font-weight:800; }
-    .mes-breadcrumb { color:#64748b !important; font-size:10.5px; }
-
-    /* KPI tiles */
-    .mes-kpi, .kpi { padding:11px 14px; }
-    .kpi.active { background:#1e293b !important; border-color:#1e293b !important; color:#ffffff !important; }
-    .kpi.active .lbl, .kpi.active .sub { color:#cbd5e1 !important; }
+    .kpi[data-stage="CHỜ_IN_UV"] { border-top-color:#d97706 !important; }
+    .kpi[data-stage="CHỜ_CẮT"] { border-top-color:#2563eb !important; }
+    .kpi[data-stage="LỖI_TÁI_NESTING"] { border-top-color:#dc2626 !important; }
+    .kpi[data-stage="ĐÃ_CẮT_XONG"] { border-top-color:#16a34a !important; }
+    .kpi .lbl { color:#475569 !important; font-weight:700 !important; }
+    .kpi .val { color:#0f172a !important; font-size:22px !important; font-weight:800 !important; }
+    .kpi.active { background:#0f172a !important; border-color:#0f172a !important; }
+    .kpi.active .lbl { color:#cbd5e1 !important; }
     .kpi.active .val { color:#ffffff !important; }
+    .kpi.active .sub { color:#94a3b8 !important; }
 
-    /* Buttons */
-    input, select, textarea { border-radius:8px !important; border-color:var(--line2); background:#ffffff; color:var(--txt); }
-    button { border-radius:8px !important; font-weight:700; }
-    button:not(.ghost):not(.ok):not(.err):not(.btn-locked) { background:#1d4ed8; border-color:#1d4ed8; color:#ffffff; }
-    button.ok { background:#15803d; border-color:#15803d; color:#ffffff; }
-    button.err { background:#dc2626; border-color:#dc2626; color:#ffffff; }
-    button.ghost { background:#ffffff; border-color:var(--line2); color:#334155; }
-    button.ghost.active, .cust-btn.active, .tl-chip.active { background:#1d4ed8 !important; border-color:#1d4ed8 !important; color:#ffffff !important; }
-
-    /* Batch trees & cards */
-    .tree-root-card, .tm-card, .tree-node { border:1px solid var(--line) !important; border-radius:8px !important; background:#ffffff !important; }
-    .tree-root-hdr, .vt-anchor-hdr { background:#f8fafc !important; color:#0f172a !important; border-bottom:1px solid var(--line) !important; border-radius:8px 8px 0 0 !important; }
-    .vt-anchor-stage { background:#ffffff !important; color:#334155 !important; border:1px solid var(--line2) !important; border-radius:6px !important; }
-    .tree-pill { background:#eff6ff !important; color:#1d4ed8 !important; border-radius:999px !important; }
+    /* Tree clusters & rows */
+    .tree-root-card { border:1px solid var(--line) !important; border-radius:8px !important; overflow:hidden; margin-bottom:10px; }
+    .tree-root-hdr { background:#f1f5f9 !important; border-bottom:1px solid var(--line) !important; padding:8px 12px !important; }
+    .tree-root-acts { background:#ffffff !important; border-bottom:1px solid #e2e8f0 !important; padding:6px 12px !important; }
+    .tree-children { background:#f8fafc !important; padding:8px 10px 8px 18px !important; border-left:3px solid #cbd5e1; margin:6px 10px 8px 12px; border-radius:0 6px 6px 0 !important; }
+    .tree-node { background:#ffffff !important; border:1px solid #e2e8f0 !important; border-radius:6px !important; }
 
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -804,7 +869,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v51.1-LIGHT</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v51.2-TREE</span></div>
       </div>
     </div>
 
