@@ -949,6 +949,24 @@
       white-space:nowrap !important;
     }
 
+  
+    /* v56.2 Fixes: station load card contrast, friendly labels, dimensions + m2, assignment mode logic */
+    .tm-st-card {
+      background:#ffffff !important;
+      border:1px solid var(--line2) !important;
+      padding:9px 11px !important;
+      min-height:68px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .tm-st-card.overload { border-color:#fca5a5 !important; background:#fef2f2 !important; }
+    .tm-st-card.warn { border-color:#fcd34d !important; background:#fffbeb !important; }
+    .tm-st-bar { height:6px !important; border-radius:999px !important; background:#e2e8f0 !important; margin-top:6px !important; overflow:hidden; }
+    .tm-st-bar > span { display:block; height:100%; border-radius:999px; background:#059669 !important; }
+    .tm-st-card.overload .tm-st-bar > span { background:#e11d48 !important; }
+    .tm-st-card.warn .tm-st-bar > span { background:#d97706 !important; }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -961,7 +979,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.1-AIR2</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.2-FIX</span></div>
       </div>
     </div>
 
@@ -1027,8 +1045,8 @@
           </select>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <select id="quickPrinterSel" title="Máy in mặc định"><option value="IN_1">IN_1</option><option value="IN_2">IN_2</option></select>
-          <select id="quickCutterSel" title="Máy cắt mặc định"><option>CẮT_1</option><option>CẮT_2</option><option>CẮT_3</option><option>CẮT_4</option><option>CẮT_5</option><option>CẮT_6</option><option>CẮT_7</option><option>CẮT_TAY</option></select>
+          <select id="quickPrinterSel" title="Máy in mặc định"><option value="IN_1">In 1</option><option value="IN_2">In 2</option></select>
+          <select id="quickCutterSel" title="Máy cắt mặc định"><option value="CẮT_1">Cắt 1</option><option value="CẮT_2">Cắt 2</option><option value="CẮT_3">Cắt 3</option><option value="CẮT_4">Cắt 4</option><option value="CẮT_5">Cắt 5</option><option value="CẮT_6">Cắt 6</option><option value="CẮT_7">Cắt 7</option></select>
           <select id="quickWorkerSel"></select>
           <span class="pill info" id="topAuthPill">Chưa đăng nhập</span>
           <button type="button" class="ghost sm" id="btnTopLogin">Đổi ca</button>
@@ -1105,16 +1123,16 @@
             <span id="workerFilterLabel" style="font-weight:700;font-size:12px">Người: Tất cả</span>
             <select id="workerSel"></select>
             <select id="machineSel" title="Chỉ giao máy thuộc Tổ máy">
-              <option value="IN_1">IN_1</option>
-              <option value="IN_2">IN_2</option>
-              <option value="CẮT_1">CẮT_1</option>
-              <option value="CẮT_2">CẮT_2</option>
-              <option value="CẮT_3">CẮT_3</option>
-              <option value="CẮT_4">CẮT_4</option>
-              <option value="CẮT_5">CẮT_5</option>
-              <option value="CẮT_6">CẮT_6</option>
-              <option value="CẮT_7">CẮT_7</option>
-              <option value="CẮT_TAY">CẮT_TAY</option>
+              <option value="IN_1">In 1</option>
+              <option value="IN_2">In 2</option>
+              <option value="CẮT_1">Cắt 1</option>
+              <option value="CẮT_2">Cắt 2</option>
+              <option value="CẮT_3">Cắt 3</option>
+              <option value="CẮT_4">Cắt 4</option>
+              <option value="CẮT_5">Cắt 5</option>
+              <option value="CẮT_6">Cắt 6</option>
+              <option value="CẮT_7">Cắt 7</option>
+              
             </select>
             <input id="newWorkerInp" placeholder="Thêm thợ..." style="width:130px" />
             <button class="ghost sm" id="btnAddWorker">+ Lưu</button>
@@ -1370,16 +1388,16 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
             <select id="vtMachineSel" title="Máy tôi đang đứng">
               <option value="ALL">Tất cả máy</option>
-              <option value="IN_1">IN_1</option>
-              <option value="IN_2">IN_2</option>
-              <option value="CẮT_1">CẮT_1</option>
-              <option value="CẮT_2">CẮT_2</option>
-              <option value="CẮT_3">CẮT_3</option>
-              <option value="CẮT_4">CẮT_4</option>
-              <option value="CẮT_5">CẮT_5</option>
-              <option value="CẮT_6">CẮT_6</option>
-              <option value="CẮT_7">CẮT_7</option>
-              <option value="CẮT_TAY">CẮT_TAY</option>
+              <option value="IN_1">In 1</option>
+              <option value="IN_2">In 2</option>
+              <option value="CẮT_1">Cắt 1</option>
+              <option value="CẮT_2">Cắt 2</option>
+              <option value="CẮT_3">Cắt 3</option>
+              <option value="CẮT_4">Cắt 4</option>
+              <option value="CẮT_5">Cắt 5</option>
+              <option value="CẮT_6">Cắt 6</option>
+              <option value="CẮT_7">Cắt 7</option>
+              
             </select>
             <input id="vtSearch" placeholder="Tìm mã lô / VL..." style="width:160px;padding:4px 8px;font-size:11.5px" />
             <button type="button" class="ghost sm" id="btnVtRefresh">↻ Tải lại</button>
@@ -1636,8 +1654,8 @@ let CATALOG = {
 const FALLBACK_CATALOG = {
   workers: ['QC'],
   printers: ['IN_1'],
-  cutters: ['CẮT_1', 'CẮT_TAY'],
-  stations: ['IN_1', 'CẮT_1', 'CẮT_TAY', 'QC'],
+  cutters: ['CẮT_1'],
+  stations: ['IN_1', 'CẮT_1', 'QC'],
   notes: ['In xong mới cắt', 'Cắt sạch', 'Chỉ cắt không in (cắt tay)'],
   stages: ['QC Kiểm tra', 'Thiết kế', 'In UV', 'Cắt Laser / CNC', 'Cắt tay', 'Đóng gói / Xuất kho'],
   config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
@@ -1959,7 +1977,7 @@ function renderViecToiCard(b, isMine) {
     <div class="vt-specs-grid">
       <div class="vt-spec"><span class="k">Khách / Lô</span><span class="v">${b.customer} · ${b.design_tag || '-'}</span></div>
       <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
-      <div class="vt-spec"><span class="k">m² / File</span><span class="v">${b.area_num.toFixed(2)} m² · ${totalFiles}f</span></div>
+      <div class="vt-spec"><span class="k">m² / File</span><span class="v">${fmtAreaDims(b)} · ${totalFiles}f</span></div>
       <div class="vt-spec"><span class="k">Luồng / Bước</span><span class="v accent">${route} · ${stepStage}</span></div>
     </div>
 
@@ -2187,18 +2205,18 @@ function renderGateTable() {
     const ready = isGateReady(b);
     const mode = b.assign_mode || 'DEFAULT';
     const dl = String(b.deadline_at || '').slice(0, 16);
-    const stOpts = stations.map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${s}</option>`).join('');
+    const stOpts = `<option value="">-- Lô chung / Không gán máy --</option>` + stations.filter(s => !isHandCutStation(s)).map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${fmtStationLabel(s)}</option>`).join('');
     const wOpts = `<option value="">-- Mặc định tổ --</option>` + workers.map(w => `<option value="${w}" ${b.assigned_worker===w?'selected':''}>${w}</option>`).join('');
     const dis = canApp ? '' : 'disabled';
     return `<tr class="${ready?'row-ok':'row-warn'} ${canApp?'':'row-locked'}">
       <td><b>${b.batch_id}</b><div style="font-size:11px;color:var(--muted)">${b.design_tag||''}</div></td>
       <td>${b.customer} · <b>${b.material||'-'}</b></td>
-      <td>${b.area_num.toFixed(2)}</td>
+      <td>${fmtAreaDims(b)}</td>
       <td><span class="pill ${ready?'ok':'warn'}">${ready?'ĐÃ MỞ':'CHẶN CỬA'}</span></td>
       <td><input type="datetime-local" id="dl_${b.batch_id}" value="${dl}" ${dis} style="font-size:11px;padding:3px" /></td>
       <td>
-        <select id="mode_${b.batch_id}" ${dis} style="font-size:11px;padding:3px">
-          <option value="DEFAULT" ${mode==='DEFAULT'?'selected':''}>Mặc định</option>
+        <select id="mode_${b.batch_id}" ${dis} style="font-size:11px;padding:3px" onchange="onGateModeChange('${b.batch_id}')">
+          <option value="DEFAULT" ${mode==='DEFAULT'?'selected':''}>Về chung</option>
           <option value="MACHINE" ${mode==='MACHINE'?'selected':''}>Chỉ máy</option>
           <option value="PERSON" ${mode==='PERSON'?'selected':''}>Chỉ người</option>
           <option value="BOTH" ${mode==='BOTH'?'selected':''}>Cả 2</option>
@@ -2213,6 +2231,26 @@ function renderGateTable() {
     </tr>`;
   }).join('') || `<tr><td colspan="9" style="color:var(--muted)">${scope==='PENDING_GATE'?'Đã duyệt hết! Chuyển sang mục "Đã duyệt (đã đẩy xuống máy)" hoặc "Bàn Tổ máy" để xem.':'Không có lô.'}</td></tr>`;
 }
+
+function onGateModeChange(batchId) {
+  const mode = $('mode_' + batchId)?.value || 'DEFAULT';
+  const stEl = $('st_' + batchId);
+  const wkEl = $('wk_' + batchId);
+  if (!stEl || !wkEl) return;
+  if (mode === 'DEFAULT') {
+    stEl.disabled = true; wkEl.disabled = true;
+    stEl.value = ''; wkEl.value = '';
+  } else if (mode === 'MACHINE') {
+    stEl.disabled = false; wkEl.disabled = true;
+    wkEl.value = '';
+  } else if (mode === 'PERSON') {
+    stEl.disabled = true; wkEl.disabled = false;
+    if (!stEl.value) stEl.value = 'CẮT_1';
+  } else {
+    stEl.disabled = false; wkEl.disabled = false;
+  }
+}
+
 async function approveAndReleaseBatch(batchId, btnEl) {
   if (!canApproveGate()) return showToast('Tài khoản hiện tại chưa có quyền duyệt cửa điều tiết.', 'err');
   const wasReady = isGateReady(state.items.find(x => x.batch_id === batchId) || {});
@@ -2231,10 +2269,19 @@ async function approveAndReleaseBatch(batchId, btnEl) {
     cur.gate_status = 'ĐÃ_DUYỆT';
     cur.deadline_at = deadline;
     cur.assign_mode = mode;
-    if (mode === 'MACHINE' || mode === 'BOTH') {
+    if (mode === 'DEFAULT') {
+      cur.assigned_worker = '';
+      cur.print_station = '';
+      cur.cut_station = cur.cut_station || 'CẮT_1';
+    } else if (mode === 'MACHINE') {
       if (isPrint) cur.print_station = station; else cur.cut_station = station;
+      cur.assigned_worker = '';
+    } else if (mode === 'PERSON') {
+      cur.assigned_worker = worker;
+    } else if (mode === 'BOTH') {
+      if (isPrint) cur.print_station = station; else cur.cut_station = station;
+      cur.assigned_worker = worker;
     }
-    if (mode === 'PERSON' || mode === 'BOTH') cur.assigned_worker = worker;
   }
   await postJson({
     op: 'duyet_dieu_phoi',
@@ -2246,12 +2293,53 @@ async function approveAndReleaseBatch(batchId, btnEl) {
     print_station: isPrint ? station : (cur?.print_station || ''),
     cut_station: !isPrint ? station : (cur?.cut_station || ''),
     assigned_worker: (mode === 'PERSON' || mode === 'BOTH') ? worker : '',
+  });
+  (() => {
+    const asMap = getAssign();
+    if (mode === 'DEFAULT' || mode === 'MACHINE') {
+      delete asMap[batchId];
+    } else {
+      asMap[batchId] = { worker, machine: station || cur?.cut_station || 'CẮT_1', at: Date.now() };
+    }
+    saveAssign(asMap);
+  })();
+  void(0 && {
+    op: 'noop',
     actor: actor(),
     leader_override: Boolean(worker)
   });
   pushHist(batchId, `${wasReady?'Cập nhật':'Duyệt cửa'} (${mode})`, 'ok');
   showToast(wasReady ? `Đã cập nhật lô ${batchId}` : `Đã duyệt & đẩy lô ${batchId} xuống Tổ máy`, 'ok');
   syncModeButtons(); renderBoard(); renderGateTable(); renderTomayBoard();
+}
+
+
+function fmtStationLabel(st) {
+  const u = String(st || '').trim().toUpperCase();
+  if (!u || u === 'TAT_CA') return 'Tất cả';
+  const map = {
+    'IN_1': 'In 1', 'IN_2': 'In 2', 'IN_UV': 'In UV',
+    'CẮT_1': 'Cắt 1', 'CẮT_2': 'Cắt 2', 'CẮT_3': 'Cắt 3',
+    'CẮT_4': 'Cắt 4', 'CẮT_5': 'Cắt 5', 'CẮT_6': 'Cắt 6',
+    'CẮT_7': 'Cắt 7', 'CẮT_TAY': 'Cắt tay', 'QC': 'QC'
+  };
+  return map[u] || u.replace(/_/g, ' ');
+}
+function fmtDims(b) {
+  const w = Number(b.width_mm || b.w_mm || b.width || 0);
+  const h = Number(b.height_mm || b.h_mm || b.length_mm || b.height || 0);
+  if (w > 0 && h > 0) return `${Math.round(w)}×${Math.round(h)}mm`;
+  const m = String(b.note || '').match(/(\d{3,4})\s*[x×*]\s*(\d{3,4})/i);
+  return m ? `${m[1]}×${m[2]}mm` : '';
+}
+function fmtAreaDims(b) {
+  const area = Number(b.area_num ?? b.area_m2 ?? 0).toFixed(2) + ' m²';
+  const dims = fmtDims(b);
+  return dims ? `${area} (${dims})` : area;
+}
+function isHandCutStation(st) {
+  const u = String(st || '').toUpperCase().replace(/\s+/g, '_');
+  return u === 'CẮT_TAY' || u === 'CAT_TAY';
 }
 
 const normOrder = v => String(v||'').trim().replace(/^#+/,'').replace(/\s+/g,'').toUpperCase();
@@ -2544,7 +2632,7 @@ function renderTomayCard(b, isMine) {
     <div class="vt-specs-grid">
       <div class="vt-spec"><span class="k">Khách / Lô</span><span class="v">${b.customer} · ${b.design_tag || '-'}</span></div>
       <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
-      <div class="vt-spec"><span class="k">m² / Tấm</span><span class="v">${b.area_num.toFixed(2)} m² · ${Number(b.qty_sheets||1)}f</span></div>
+      <div class="vt-spec"><span class="k">m² / Tấm</span><span class="v">${fmtAreaDims(b)} · ${Number(b.qty_sheets||1)}f</span></div>
       <div class="vt-spec"><span class="k">Luồng</span><span class="v accent">${route}</span></div>
     </div>
 
@@ -2644,7 +2732,7 @@ function renderTomayBoard() {
     const cls = pct >= 80 ? 'overload' : (pct >= 50 ? 'warn' : '');
     const lbl = v.cnt === 0 ? 'Sẵn sàng' : (pct >= 80 ? `Tải cao ${pct}%` : `${v.cnt} lô · ${pct}%`);
     return `<button type="button" class="tm-st-card ${cls}" onclick="$('tomaySearch').value='${k}';renderTomayBoard()">
-      <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800"><span>${k}</span><span>${v.area.toFixed(1)} m²</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800"><span style="color:#0f172a">${fmtStationLabel(k)}</span><span style="color:#0b63b5">${v.area.toFixed(1)} m²</span></div>
       <div style="font-size:10px;color:var(--muted);margin-top:2px">${lbl}</div>
       <div class="tm-st-bar"><span style="width:${pct}%"></span></div>
     </button>`;
@@ -4054,7 +4142,7 @@ async function syncCatalogFromBackend() {
     const d = await r.json();
     if (d && d.ok) {
       const workers = (d.nhan_su || []).map(x => String(x.ten || x['Họ và tên'] || x.name || '').trim()).filter(Boolean);
-      const stationsRows = (d.may_tram || []).filter(x => String(x.trang_thai || 'HOAT_DONG').toUpperCase() !== 'NGUNG');
+      const stationsRows = (d.may_tram || []).filter(x => String(x.trang_thai || 'HOAT_DONG').toUpperCase() !== 'NGUNG' && !isHandCutStation(x.ma_tram));
       const printers = stationsRows.filter(x => String(x.loai || '').toUpperCase() === 'IN').map(x => String(x.ma_tram).toUpperCase());
       const cutters = stationsRows.filter(x => String(x.loai || '').toUpperCase() !== 'IN' && String(x.ma_tram).toUpperCase() !== 'QC').map(x => String(x.ma_tram).toUpperCase());
       const stations = stationsRows.map(x => String(x.ma_tram).toUpperCase());
