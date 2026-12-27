@@ -1062,6 +1062,41 @@
     .hist-main { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .hist-time { color:var(--muted); font-size:10px; flex-shrink:0; }
 
+  
+    /* 5 phân hệ Sidebar rõ ràng (v57.1) */
+    .sidebar .nav {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 3px !important;
+      padding: 10px 6px !important;
+    }
+    .sidebar .nav > .nav-group-lbl {
+      display: block !important;
+      font-size: 9px !important;
+      font-weight: 800 !important;
+      color: rgba(224, 242, 254, 0.92) !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.3px !important;
+      padding: 8px 4px 2px !important;
+      text-align: center !important;
+      line-height: 1.2 !important;
+    }
+    .sidebar .nav-btn {
+      width: 100% !important;
+      min-height: 38px !important;
+      height: auto !important;
+      padding: 5px 4px !important;
+      white-space: normal !important;
+    }
+    .sidebar .nav-btn span:first-child {
+      max-width: 100% !important;
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: unset !important;
+      line-height: 1.15 !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1074,21 +1109,30 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v57.0-5HUB-SCAN</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v57.1-5HUB-ROLE</span></div>
       </div>
     </div>
 
-    <nav class="nav">
-      <div style="font-size:10px;font-weight:700;color:var(--muted);padding:4px 10px 2px;text-transform:uppercase;letter-spacing:.4px">Thực thi</div>
-      <button class="nav-btn active" data-view="viectoi"><span>Việc tôi</span><span>›</span></button>
-      <button class="nav-btn" data-view="quetpass"><span>Quét QR</span><span>›</span></button>
-      <button class="nav-btn" data-view="qc"><span>QC</span><span>›</span></button>
-      <div style="font-size:10px;font-weight:700;color:var(--muted);padding:8px 10px 2px;text-transform:uppercase;letter-spacing:.4px">Điều hành</div>
-      <button class="nav-btn" data-view="controltower"><span>Tổng quan</span><span>›</span></button>
-      <button class="nav-btn" data-view="tomay"><span>Tổ máy</span><span>›</span></button>
-      <button class="nav-btn" data-view="dieuphoi"><span>Duyệt lô</span><span>›</span></button>
-      <button class="nav-btn" data-view="dieudo"><span>Tra cứu</span><span>›</span></button>
-      <button class="nav-btn" data-view="maudunglai"><span>Mẫu / Stock</span><span>›</span></button>
+        <nav class="nav" id="mainNav">
+      <div class="nav-group-lbl" data-group="thietke">1. Thiết kế</div>
+      <button class="nav-btn" data-view="daylo" data-group="thietke"><span>Đẩy lô &amp; Sinh tem</span><span>›</span></button>
+      <button class="nav-btn" data-view="maudunglai" data-group="thietke"><span>Mẫu / Stock dùng lại</span><span>›</span></button>
+
+      <div class="nav-group-lbl" data-group="tomay">2. Tổ máy</div>
+      <button class="nav-btn active" data-view="viectoi" data-group="tomay"><span>Việc của tôi</span><span>›</span></button>
+      <button class="nav-btn" data-view="tomay" data-group="tomay"><span>Bàn Tổ máy</span><span>›</span></button>
+      <button class="nav-btn" data-view="quetpass" data-group="tomay"><span>Quét QR ghi PASS</span><span>›</span></button>
+
+      <div class="nav-group-lbl" data-group="dieuhanh">3. Kế hoạch - Điều hành</div>
+      <button class="nav-btn" data-view="dieuphoi" data-group="dieuhanh"><span>Duyệt lô / Cửa điều tiết</span><span>›</span></button>
+      <button class="nav-btn" data-view="controltower" data-group="dieuhanh"><span>Tổng quan</span><span>›</span></button>
+      <button class="nav-btn" data-view="nhatky" data-group="dieuhanh"><span>Nhật ký &amp; Truy vết</span><span>›</span></button>
+
+      <div class="nav-group-lbl" data-group="tracuu">4. Tra cứu</div>
+      <button class="nav-btn" data-view="dieudo" data-group="tracuu"><span>Tra cứu &amp; Cây lô</span><span>›</span></button>
+
+      <div class="nav-group-lbl" data-group="qc">5. QC</div>
+      <button class="nav-btn" data-view="qc" data-group="qc"><span>Hàng đợi QC</span><span>›</span></button>
     </nav>
 
     <div class="side-meta">
@@ -1965,18 +2009,45 @@ function isLeaderOrMgmt() {
   const stage = String(AUTH?.stage || '').toLowerCase();
   return stage.includes('điều hành') || stage.includes('kế hoạch') || stage.includes('tổ trưởng');
 }
-function applyRoleNavigation() {
-  const fullAccess = isLeaderOrMgmt();
+function applyRoleNavigation(redirectOnLogin = false) {
+  const name = String(AUTH?.staff || '').trim().toLowerCase();
+  const stage = String(AUTH?.stage || '').toLowerCase();
+
+  const isBOD = !name || isLeaderOrMgmt();
+  const isDesign = stage.includes('thiết kế') || stage.includes('thiet ke');
+  const isQC = stage.includes('qc');
+
+  let allowedViews, defaultView;
+  if (isBOD) {
+    allowedViews = ['daylo', 'maudunglai', 'viectoi', 'tomay', 'quetpass', 'dieuphoi', 'controltower', 'nhatky', 'dieudo', 'qc'];
+    defaultView = 'controltower';
+  } else if (isDesign) {
+    allowedViews = ['daylo', 'maudunglai', 'dieudo', 'quetpass'];
+    defaultView = 'daylo';
+  } else if (isQC) {
+    allowedViews = ['qc', 'dieudo', 'quetpass', 'nhatky'];
+    defaultView = 'qc';
+  } else {
+    allowedViews = ['viectoi', 'tomay', 'quetpass', 'dieudo'];
+    defaultView = 'viectoi';
+  }
+
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const v = btn.dataset.view;
-    if (fullAccess || !AUTH?.staff) {
-      btn.classList.remove('hide');
-    } else {
-      // Tổ viên: giữ Việc của tôi, Quét PASS, Nhật ký, và cho phép xem Điều độ/Bàn Tổ máy nếu muốn
-      const allowedForWorker = ['viectoi', 'quetpass', 'qc', 'controltower'];
-      btn.classList.toggle('hide', !allowedForWorker.includes(v));
-    }
+    btn.classList.toggle('hide', !allowedViews.includes(v));
   });
+
+  document.querySelectorAll('.nav-group-lbl').forEach(lbl => {
+    const grp = lbl.dataset.group;
+    const hasVisibleChild = Array.from(
+      document.querySelectorAll(`.nav-btn[data-group="${grp}"]`)
+    ).some(b => !b.classList.contains('hide'));
+    lbl.classList.toggle('hide', !hasVisibleChild);
+  });
+
+  if (redirectOnLogin && defaultView) {
+    switchView(defaultView);
+  }
 }
 
 const FILE_PROG = (() => { try { return JSON.parse(localStorage.getItem('nth_file_prog_v1')||'{}'); } catch(_){ return {}; } })();
@@ -4252,7 +4323,7 @@ $('loginForm').addEventListener('submit',async e=>{
   } catch (_) {}
   AUTH = { staff, stage, at: Date.now() };
   localStorage.setItem(LS.auth, JSON.stringify(AUTH));
-  applyRoleNavigation(); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
+  applyRoleNavigation(true); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
   $('loginModal').classList.add('hide');
 });
 $('btnAddRow').addEventListener('click',()=>addDesignRow());
