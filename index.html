@@ -728,17 +728,20 @@
   
     
     
-    /* NTH Structured Workshop UI (v51.2) */
+    
+    /* NTH VTI-MES Inspired Layout (v52.0) */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
     :root {
-      --bg:#f1f5f9;
+      --bg:#f4f6f9;
       --panel:#ffffff;
       --panel2:#f8fafc;
-      --line:#cbd5e1;
-      --line2:#94a3b8;
+      --line:#e2e8f0;
+      --line2:#cbd5e1;
+      --rail-blue:#0f5ea8;
+      --rail-blue-active:#0b4a86;
       --txt:#0f172a;
       --muted:#64748b;
-      --accent:#1d4ed8;
+      --accent:#0f5ea8;
       --ok:#15803d;
       --warn:#d97706;
       --err:#dc2626;
@@ -746,116 +749,125 @@
     *, *::before, *::after { font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif; font-variant-numeric:tabular-nums; box-shadow:none !important; }
     body { background:var(--bg); color:var(--txt); }
 
-    /* Sidebar: clear group dividers, tree branch connectors, indented hierarchy */
+    /* Dual-rail sidebar inspired by VTI-MES: narrow module rail + clean collapsible sub-tree */
+    .app { grid-template-columns:252px minmax(0,1fr); }
     .sidebar {
-      width:248px;
-      background:#f8fafc !important;
+      width:252px;
+      background:#ffffff !important;
       color:var(--txt) !important;
       border-right:1px solid var(--line) !important;
-      padding:12px 10px;
-      gap:8px;
+      padding:0 !important;
+      gap:0 !important;
       overflow-y:auto !important;
+      display:grid !important;
+      grid-template-columns:56px minmax(0,1fr);
+      align-content:start;
     }
-    .app { grid-template-columns:248px minmax(0,1fr); }
     .sidebar .brand {
-      padding:8px 8px 10px;
-      background:#ffffff;
-      border:1px solid var(--line);
-      border-radius:8px !important;
-    }
-    .sidebar .nav { gap:2px; }
-    .sidebar .nav > div {
-      margin-top:8px;
-      padding:4px 8px !important;
-      font-size:10px !important;
-      font-weight:800 !important;
-      color:#475569 !important;
-      background:#e2e8f0;
-      border-radius:5px !important;
-      letter-spacing:.06em;
-    }
-    .sidebar .nav-btn {
-      position:relative;
-      margin-left:10px;
-      width:calc(100% - 10px) !important;
-      padding:7px 10px 7px 18px !important;
-      font-size:12px !important;
-      font-weight:600 !important;
-      color:#334155 !important;
-      background:transparent !important;
-      border-radius:6px !important;
-      border-left:2px solid #cbd5e1 !important;
-    }
-    .sidebar .nav-btn::before {
-      content:'';
-      position:absolute;
-      left:0;
-      top:50%;
-      width:10px;
-      height:2px;
-      background:#cbd5e1;
-      transform:translateY(-50%);
-    }
-    .sidebar .nav-btn:hover {
-      background:#eff6ff !important;
-      color:#1d4ed8 !important;
-      border-left-color:#3b82f6 !important;
-    }
-    .sidebar .nav-btn.active {
-      background:#1d4ed8 !important;
+      grid-column:1 / -1;
+      background:var(--rail-blue);
       color:#ffffff !important;
+      padding:10px 12px;
+      border-bottom:1px solid rgba(255,255,255,.14);
+      gap:8px;
+    }
+    .sidebar .brand-title { color:#ffffff !important; font-size:12.5px; letter-spacing:.04em; }
+    .sidebar .brand-sub { color:#dbeafe !important; font-size:10.5px; }
+    .sidebar .brand-fallback { background:#ffffff; color:var(--rail-blue); border-radius:6px !important; }
+
+    /* Left narrow module rail */
+    .sidebar .nav {
+      grid-column:1;
+      background:var(--rail-blue);
+      min-height:100%;
+      padding:8px 4px;
+      gap:4px;
+      align-items:center;
+    }
+    .sidebar .nav > div { display:none !important; }
+    .sidebar .nav-btn {
+      width:46px !important;
+      height:46px;
+      margin:0 !important;
+      padding:4px !important;
+      border-radius:8px !important;
+      border:0 !important;
+      background:transparent !important;
+      color:#dbeafe !important;
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:center !important;
+      justify-content:center !important;
+      font-size:9.5px !important;
       font-weight:700 !important;
-      border-left-color:#1e3a8a !important;
+      line-height:1.15;
+      text-align:center !important;
+      gap:2px;
     }
-    .sidebar .nav-btn.active::before { background:#93c5fd; }
+    .sidebar .nav-btn::before, .sidebar .nav-btn span:last-child { display:none !important; }
+    .sidebar .nav-btn span:first-child { overflow:hidden; text-overflow:ellipsis; max-width:42px; white-space:nowrap; }
+    .sidebar .nav-btn:hover { background:rgba(255,255,255,.14) !important; color:#ffffff !important; }
+    .sidebar .nav-btn.active { background:#ffffff !important; color:var(--rail-blue-active) !important; }
 
-    .sidebar .side-meta {
-      margin-top:6px;
+    /* Right sub-panel inside sidebar: account + history + quick module links */
+    .sidebar .side-meta, .sidebar .hist {
+      grid-column:2;
       background:#ffffff;
-      border:1px solid var(--line) !important;
-      border-radius:8px !important;
-      padding:8px !important;
+      border:0 !important;
+      border-bottom:1px solid var(--line) !important;
+      border-radius:0 !important;
+      padding:10px 10px !important;
+      margin:0 !important;
     }
-    .sidebar .hist {
-      margin-top:4px;
-      background:#ffffff;
-      border:1px solid var(--line) !important;
-      border-radius:8px !important;
-      padding:8px !important;
-    }
+    .sidebar .hist { border-bottom:0 !important; flex:1; }
     .sidebar .hist-item {
-      border-left:2px solid #cbd5e1;
-      padding-left:8px !important;
-      border-radius:0 4px 4px 0 !important;
+      border-left:2px solid var(--rail-blue);
+      padding:5px 7px !important;
+      background:#f8fafc;
+      border-radius:0 6px 6px 0 !important;
     }
 
-    /* Main cards & KPI contrast */
-    .card, .bar, .mes-header { border:1px solid var(--line) !important; border-radius:8px !important; background:#ffffff !important; }
-    .kpi-row { gap:8px; }
-    .kpi {
+    /* Main content: crisp VTI-MES header, tinted table headers, expandable rows */
+    .mes-header, .card, .bar, .mes-kpi, .kpi, .tm-side-card, .lookup-item, .ov-card {
       background:#ffffff !important;
       border:1px solid var(--line) !important;
-      border-top:3px solid #334155 !important;
       border-radius:8px !important;
-      padding:10px 12px !important;
     }
-    .kpi[data-stage="CHỜ_IN_UV"] { border-top-color:#d97706 !important; }
-    .kpi[data-stage="CHỜ_CẮT"] { border-top-color:#2563eb !important; }
-    .kpi[data-stage="LỖI_TÁI_NESTING"] { border-top-color:#dc2626 !important; }
-    .kpi[data-stage="ĐÃ_CẮT_XONG"] { border-top-color:#16a34a !important; }
-    .kpi .lbl { color:#475569 !important; font-weight:700 !important; }
-    .kpi .val { color:#0f172a !important; font-size:22px !important; font-weight:800 !important; }
-    .kpi.active { background:#0f172a !important; border-color:#0f172a !important; }
-    .kpi.active .lbl { color:#cbd5e1 !important; }
-    .kpi.active .val { color:#ffffff !important; }
-    .kpi.active .sub { color:#94a3b8 !important; }
+    .mes-header { border-left:4px solid var(--rail-blue) !important; padding:12px 16px; }
+    .mes-breadcrumb { color:var(--rail-blue) !important; font-weight:700 !important; }
+    .mes-title { color:#0f172a !important; font-size:17px !important; font-weight:800 !important; }
 
-    /* Tree clusters & rows */
+    .kpi-row { gap:8px; }
+    .kpi { border-top:3px solid var(--rail-blue) !important; padding:10px 12px !important; }
+    .kpi[data-stage="CHỜ_IN_UV"] { border-top-color:#d97706 !important; }
+    .kpi[data-stage="CHỜ_CẮT"] { border-top-color:#0f5ea8 !important; }
+    .kpi[data-stage="LỖI_TÁI_NESTING"] { border-top-color:#dc2626 !important; }
+    .kpi[data-stage="ĐÃ_CẮT_XONG"] { border-top-color:#15803d !important; }
+    .kpi.active { background:#0f172a !important; border-color:#0f172a !important; color:#ffffff !important; }
+    .kpi.active .lbl, .kpi.active .sub { color:#cbd5e1 !important; }
+    .kpi.active .val { color:#ffffff !important; }
+
+    th {
+      background:#dce7f3 !important;
+      color:#1e3a5f !important;
+      font-weight:700 !important;
+      font-size:11.5px !important;
+      border-bottom:1px solid #bfd0e2 !important;
+    }
     .tree-root-card { border:1px solid var(--line) !important; border-radius:8px !important; overflow:hidden; margin-bottom:10px; }
-    .tree-root-hdr { background:#f1f5f9 !important; border-bottom:1px solid var(--line) !important; padding:8px 12px !important; }
-    .tree-root-acts { background:#ffffff !important; border-bottom:1px solid #e2e8f0 !important; padding:6px 12px !important; }
-    .tree-children { background:#f8fafc !important; padding:8px 10px 8px 18px !important; border-left:3px solid #cbd5e1; margin:6px 10px 8px 12px; border-radius:0 6px 6px 0 !important; }
-    .tree-node { background:#ffffff !important; border:1px solid #e2e8f0 !important; border-radius:6px !important; }
+    .tree-root-hdr { background:#eef4fa !important; border-bottom:1px solid #d5e2ef !important; padding:8px 12px !important; }
+    .tree-root-acts { background:#ffffff !important; border-bottom:1px solid var(--line) !important; padding:6px 12px !important; }
+    .tree-children {
+      background:#f8fafc !important;
+      padding:8px 10px 8px 16px !important;
+      border-left:3px solid var(--rail-blue) !important;
+      margin:6px 10px 8px 12px;
+      border-radius:0 6px 6px 0 !important;
+    }
+    .tree-node { background:#ffffff !important; border:1px solid var(--line) !important; border-radius:6px !important; }
+
+    button:not(.ghost):not(.ok):not(.err):not(.btn-locked) { background:var(--rail-blue); border-color:var(--rail-blue); color:#ffffff; }
+    button.ghost.active, .cust-btn.active, .tl-chip.active { background:var(--rail-blue) !important; border-color:var(--rail-blue) !important; color:#ffffff !important; }
 
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -869,20 +881,20 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v51.2-TREE</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v52.0-VTI-MES</span></div>
       </div>
     </div>
 
     <nav class="nav">
       <div style="font-size:10px;font-weight:700;color:var(--muted);padding:4px 10px 2px;text-transform:uppercase;letter-spacing:.4px">Thực thi</div>
-      <button class="nav-btn active" data-view="viectoi"><span>Việc của tôi</span><span>›</span></button>
-      <button class="nav-btn" data-view="quetpass"><span>Quét PASS &amp; Tem</span><span>›</span></button>
-      <button class="nav-btn" data-view="qc"><span>QC Kiểm tra</span><span>›</span></button>
+      <button class="nav-btn active" data-view="viectoi"><span>Việc tôi</span><span>›</span></button>
+      <button class="nav-btn" data-view="quetpass"><span>Quét QR</span><span>›</span></button>
+      <button class="nav-btn" data-view="qc"><span>QC</span><span>›</span></button>
       <div style="font-size:10px;font-weight:700;color:var(--muted);padding:8px 10px 2px;text-transform:uppercase;letter-spacing:.4px">Điều hành</div>
-      <button class="nav-btn" data-view="controltower"><span>Tổng Quan Sản Xuất</span><span>›</span></button>
-      <button class="nav-btn" data-view="tomay"><span>Tổ Máy Sản Xuất</span><span>›</span></button>
-      <button class="nav-btn" data-view="dieuphoi"><span>Cửa duyệt &amp; Đẩy lô</span><span>›</span></button>
-      <button class="nav-btn" data-view="dieudo"><span>Tra cứu &amp; Nhật ký</span><span>›</span></button>
+      <button class="nav-btn" data-view="controltower"><span>Tổng quan</span><span>›</span></button>
+      <button class="nav-btn" data-view="tomay"><span>Tổ máy</span><span>›</span></button>
+      <button class="nav-btn" data-view="dieuphoi"><span>Duyệt lô</span><span>›</span></button>
+      <button class="nav-btn" data-view="dieudo"><span>Tra cứu</span><span>›</span></button>
     </nav>
 
     <div class="side-meta">
