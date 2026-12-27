@@ -1074,7 +1074,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.8-TPL-STUDIO</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v57.0-5HUB-SCAN</span></div>
       </div>
     </div>
 
@@ -1601,7 +1601,13 @@
                 <option value="CẮT_1|XONG_CẮT">PASS Cắt 1</option>
                 <option value="CẮT_2|XONG_CẮT">PASS Cắt 2</option>
                 <option value="CẮT_TAY|XONG_CẮT">PASS Cắt tay</option>
+                <option value="TK|XONG_TK">Xong Thiết kế</option>
+                <option value="IN_UV|XONG_IN">Xong In UV</option>
+                <option value="CẮT_1|XONG_CẮT">Xong Cắt</option>
+                <option value="GIA_CONG|XONG_GIA_CONG">Xong Gia công</option>
                 <option value="QC|PASS_QC">PASS QC</option>
+                <option value="DONG_GOI|XONG_DONG_GOI">Xong Đóng gói</option>
+                <option value="XUAT_KHO|XUAT_KHO">Xuất kho</option>
               </select>
               <button class="ok sm" id="btnCamStart">Bật cam</button>
               <button class="ghost sm" id="btnCamStop" disabled>Tắt cam</button>
@@ -1635,7 +1641,13 @@
                   <option value="AUTO">Tự động theo lô</option>
                   <option value="IN_UV|XONG_IN">Xong In (IN_UV)</option>
                   <option value="CẮT_1|XONG_CẮT">Xong Cắt (CẮT_1)</option>
-                  <option value="QC|PASS_QC">PASS QC</option>
+                  <option value="TK|XONG_TK">Xong Thiết kế</option>
+                <option value="IN_UV|XONG_IN">Xong In UV</option>
+                <option value="CẮT_1|XONG_CẮT">Xong Cắt</option>
+                <option value="GIA_CONG|XONG_GIA_CONG">Xong Gia công</option>
+                <option value="QC|PASS_QC">PASS QC</option>
+                <option value="DONG_GOI|XONG_DONG_GOI">Xong Đóng gói</option>
+                <option value="XUAT_KHO|XUAT_KHO">Xuất kho</option>
                 </select>
                 <input id="scQtyInp" type="number" min="1" value="1" style="width:66px;padding:4px 6px;font-size:11.5px" title="Số tấm/lượt" />
                 <button type="button" class="ok sm" id="btnScConfirm">Xác nhận ghi</button>
@@ -4548,7 +4560,13 @@ liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') l
           <option value="AUTO">Tự động theo bước lô</option>
           <option value="IN_1|XONG_IN">Xong In (IN_1)</option>
           <option value="CẮT_1|XONG_CẮT">Xong Cắt (CẮT_1)</option>
-          <option value="QC|PASS_QC">PASS QC</option>
+          <option value="TK|XONG_TK">Xong Thiết kế</option>
+                <option value="IN_UV|XONG_IN">Xong In UV</option>
+                <option value="CẮT_1|XONG_CẮT">Xong Cắt</option>
+                <option value="GIA_CONG|XONG_GIA_CONG">Xong Gia công</option>
+                <option value="QC|PASS_QC">PASS QC</option>
+                <option value="DONG_GOI|XONG_DONG_GOI">Xong Đóng gói</option>
+                <option value="XUAT_KHO|XUAT_KHO">Xuất kho</option>
         </select>
         <input id="qscanQtyInp" type="number" min="1" value="1" style="width:74px;font-size:12px" title="Số tấm/lượt" />
       </div>
