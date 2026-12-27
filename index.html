@@ -732,7 +732,8 @@
     
     
     
-    /* NTH Soft-Elevation Airy Workshop (index.html v55.0) */
+    
+    /* NTH Soft-Elevation Airy Workshop - 2-Col Sidebar & Inner Pages (v56.0) */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
     :root {
       --bg:#f8fafc;
@@ -746,7 +747,7 @@
       --txt:#1e293b;
       --muted:#64748b;
       --accent:#0b63b5;
-      --ok:#0d9488;
+      --ok:#059669;
       --warn:#d97706;
       --err:#e11d48;
       --shadow-card:0 10px 26px rgba(15,23,42,.06), 0 2px 6px rgba(15,23,42,.04);
@@ -756,15 +757,10 @@
     *, *::before, *::after { font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif; font-variant-numeric:tabular-nums; }
     body { background:var(--bg); color:var(--txt); }
 
-    /* Generous whitespace & breathing room */
-    .main { padding:20px 24px !important; gap:16px !important; }
-    .card-top { margin-bottom:12px !important; gap:10px !important; }
-    .tbl-wrap th, .tbl-wrap td { padding:10px 12px !important; }
-
-    /* Dual-rail sidebar with airy separation */
-    .app { grid-template-columns:294px minmax(0,1fr); }
+    /* Clean 2-column app: Sidebar (268px) + Main */
+    .app { grid-template-columns:268px minmax(0,1fr); }
     .sidebar {
-      width:294px;
+      width:268px;
       background:#ffffff !important;
       color:var(--txt) !important;
       border-right:1px solid var(--line) !important;
@@ -773,35 +769,38 @@
       gap:0 !important;
       overflow-y:auto !important;
       display:grid !important;
-      grid-template-columns:64px minmax(0,1fr);
-      align-content:start;
+      grid-template-columns:68px minmax(0,1fr);
+      grid-template-rows:auto auto 1fr;
+      align-content:stretch;
     }
     .sidebar .brand {
       grid-column:1 / -1;
+      grid-row:1;
       background:#ffffff;
       color:var(--txt) !important;
       padding:14px 16px;
       border-bottom:1px solid var(--line);
       gap:10px;
     }
-    .sidebar .brand-title { color:var(--accent) !important; font-size:13.5px; font-weight:800; letter-spacing:.02em; }
+    .sidebar .brand-title { color:var(--accent) !important; font-size:13.5px; font-weight:800; }
     .sidebar .brand-sub { color:var(--muted) !important; font-size:11px; }
-    .sidebar .brand-fallback { background:var(--accent); color:#ffffff; border-radius:10px !important; box-shadow:0 6px 14px rgba(11,99,181,.22) !important; }
+    .sidebar .brand-fallback { background:var(--accent); color:#ffffff; border-radius:10px !important; }
 
+    /* Left rail: crisp 2-col feel without truncated labels */
     .sidebar .nav {
       grid-column:1;
+      grid-row:2 / 4;
       background:var(--accent);
-      min-height:100%;
       padding:12px 6px;
       gap:6px;
       align-items:center;
     }
     .sidebar .nav > div { display:none !important; }
     .sidebar .nav-btn {
-      width:52px !important;
-      height:50px;
+      width:56px !important;
+      height:48px;
       margin:0 !important;
-      padding:4px !important;
+      padding:4px 3px !important;
       border-radius:10px !important;
       border:0 !important;
       background:transparent !important;
@@ -814,36 +813,58 @@
       font-weight:700 !important;
       line-height:1.15;
       text-align:center !important;
-      transition:all .16s ease;
+      white-space:normal !important;
     }
     .sidebar .nav-btn::before, .sidebar .nav-btn span:last-child { display:none !important; }
-    .sidebar .nav-btn span:first-child { overflow:hidden; text-overflow:ellipsis; max-width:48px; white-space:nowrap; }
+    .sidebar .nav-btn span:first-child { max-width:52px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .sidebar .nav-btn:hover { background:rgba(255,255,255,.16) !important; color:#ffffff !important; }
     .sidebar .nav-btn.active { background:#ffffff !important; color:var(--accent) !important; box-shadow:0 6px 16px rgba(15,23,42,.14) !important; }
 
-    .sidebar .side-meta, .sidebar .hist {
+    /* Right column inside sidebar: User + Area block on top, History below */
+    .sidebar .side-meta {
       grid-column:2;
+      grid-row:2;
       background:#ffffff;
       border:0 !important;
       border-bottom:1px solid var(--line) !important;
       border-radius:0 !important;
       padding:12px 14px !important;
       margin:0 !important;
+      gap:8px;
     }
     .sidebar .side-row { flex-wrap:wrap; gap:6px; }
     .sidebar .side-row > span { flex:1 1 100%; min-width:0; word-break:break-word; }
     .sidebar .side-row > button { flex:0 0 auto; }
-    .sidebar .hist { border-bottom:0 !important; flex:1; }
+    .side-area-chip {
+      font-size:11px;
+      font-weight:700;
+      color:var(--accent);
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      border-radius:8px;
+      padding:5px 8px;
+      line-height:1.35;
+    }
+    .sidebar .hist {
+      grid-column:2;
+      grid-row:3;
+      background:#ffffff;
+      border:0 !important;
+      border-radius:0 !important;
+      padding:12px 14px !important;
+      margin:0 !important;
+    }
     .sidebar .hist-item {
       border-left:2.5px solid var(--accent);
       padding:6px 9px !important;
       background:#f8fafc;
       border-radius:0 8px 8px 0 !important;
-      margin-bottom:4px;
+      margin-bottom:5px;
     }
 
-    /* Soft elevated cards & focus hierarchy */
-    .mes-header, .card, .bar, .mes-kpi, .kpi, .tm-side-card, .lookup-item, .ov-card, .ct-chart-card {
+    /* Main airy cards + consistent soft elevation across ALL functional views */
+    .main { padding:20px 24px !important; gap:16px !important; }
+    .mes-header, .card, .bar, .mes-kpi, .kpi, .tm-side-card, .lookup-item, .ov-card, .ct-chart-card, .exec-kpi, .tm-st-card, .bulk-box, .scan-confirm-box, .qscan-qr-wrap, .nest-tile {
       background:#ffffff !important;
       border:1px solid var(--line) !important;
       border-radius:12px !important;
@@ -855,70 +876,35 @@
     .mes-breadcrumb { color:var(--muted) !important; font-weight:700 !important; }
     .mes-title { color:var(--accent) !important; font-size:18px !important; font-weight:800 !important; }
 
-    .kpi-row { gap:12px !important; }
-    .mes-kpi-grid { gap:12px !important; }
-    .kpi, .mes-kpi { padding:14px 16px !important; border-top:0 !important; transition:transform .16s ease, box-shadow .16s ease; }
-    .kpi:hover, .mes-kpi:hover { transform:translateY(-2px); box-shadow:var(--shadow-lift) !important; }
-    .kpi .lbl, .mes-kpi .k-lbl { color:var(--accent) !important; font-weight:700 !important; }
-    .kpi .val, .mes-kpi .k-val { color:#0f172a !important; font-size:22px !important; font-weight:800 !important; }
+    .kpi-row, .mes-kpi-grid, .exec-kpi-strip { gap:12px !important; }
+    .kpi, .mes-kpi, .exec-kpi { padding:14px 16px !important; border-top:0 !important; transition:transform .16s ease, box-shadow .16s ease; }
+    .kpi:hover, .mes-kpi:hover, .exec-kpi:hover { transform:translateY(-2px); box-shadow:var(--shadow-lift) !important; }
+    .kpi .lbl, .mes-kpi .k-lbl, .exec-kpi .el { color:var(--accent) !important; font-weight:700 !important; }
+    .kpi .val, .mes-kpi .k-val, .exec-kpi .ev { color:#0f172a !important; font-size:22px !important; font-weight:800 !important; }
     .kpi.active { background:var(--accent) !important; border-color:var(--accent) !important; color:#ffffff !important; box-shadow:var(--shadow-lift) !important; }
     .kpi.active .lbl, .kpi.active .sub { color:#e0f2fe !important; }
     .kpi.active .val { color:#ffffff !important; }
 
-    /* Clean airy tables & tree clusters */
-    th {
-      background:#f1f5f9 !important;
-      color:#334155 !important;
-      font-weight:700 !important;
-      font-size:11.5px !important;
-      border-bottom:1px solid var(--line2) !important;
-    }
-    .tree-root-card {
-      border:1px solid var(--line) !important;
-      border-radius:12px !important;
-      overflow:hidden;
-      margin-bottom:14px;
-      background:#ffffff !important;
-      box-shadow:var(--shadow-card) !important;
-    }
+    /* Tables, trees, and inner cards */
+    .tbl-wrap { background:#ffffff; border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow-subtle); overflow:auto; }
+    table { border-collapse:separate; border-spacing:0; }
+    th { background:#f8fafc !important; color:#334155 !important; font-weight:700 !important; font-size:11.5px !important; border-bottom:1px solid var(--line2) !important; padding:10px 12px !important; }
+    td { border-bottom:1px solid var(--line) !important; padding:10px 12px !important; }
+    tr:last-child td { border-bottom:0 !important; }
+
+    .tree-root-card { border:1px solid var(--line) !important; border-radius:12px !important; overflow:hidden; margin-bottom:14px; background:#ffffff !important; box-shadow:var(--shadow-card) !important; }
     .tree-root-hdr { background:#ffffff !important; border-bottom:1px solid var(--line) !important; padding:11px 16px !important; }
     .tree-root-acts { background:#f9fbfd !important; border-bottom:1px solid var(--line) !important; padding:8px 16px !important; }
-    .tree-children {
-      background:#f8fafc !important;
-      padding:12px 14px !important;
-      border-left:0 !important;
-      margin:0 !important;
-      border-radius:0 !important;
-      gap:10px !important;
-    }
-    .tree-node {
-      background:#ffffff !important;
-      border:1px solid var(--line) !important;
-      border-radius:10px !important;
-      box-shadow:var(--shadow-subtle) !important;
-      padding:10px 14px !important;
-    }
-    .tm-card {
-      border:1px solid var(--line) !important;
-      border-radius:12px !important;
-      box-shadow:var(--shadow-subtle) !important;
-      padding:12px 14px !important;
-    }
-    .vt-anchor-hdr {
-      background:#ffffff !important;
-      color:var(--accent) !important;
-      border-bottom:1px solid var(--line) !important;
-      padding:8px 12px !important;
-      margin:-12px -14px 8px -14px !important;
-    }
+    .tree-children { background:#f8fafc !important; padding:12px 14px !important; border-left:0 !important; margin:0 !important; gap:10px !important; }
+    .tree-node, .tm-card { background:#ffffff !important; border:1px solid var(--line) !important; border-radius:12px !important; box-shadow:var(--shadow-subtle) !important; padding:12px 14px !important; }
+    .vt-anchor-hdr { background:#ffffff !important; color:var(--accent) !important; border-bottom:1px solid var(--line) !important; padding:8px 12px !important; margin:-12px -14px 8px -14px !important; }
 
-    /* Soft semantic pills */
+    /* Pills & controls */
     .pill.ok { background:#ecfdf5 !important; color:#047857 !important; border:1px solid #a7f3d0 !important; }
     .pill.warn { background:#fffbeb !important; color:#b45309 !important; border:1px solid #fde68a !important; }
     .pill.err { background:#fef2f2 !important; color:#e11d48 !important; border:1px solid #fecdd3 !important; }
     .pill.info { background:#eff6ff !important; color:var(--accent) !important; border:1px solid #bfdbfe !important; }
 
-    /* Buttons & inputs */
     input, select, textarea { border-radius:8px !important; border:1px solid var(--line2) !important; background:#ffffff !important; color:var(--txt) !important; }
     button { border-radius:8px !important; font-weight:700; transition:all .15s ease; }
     button:not(.ghost):not(.ok):not(.err):not(.btn-locked) { background:var(--accent); border-color:var(--accent); color:#ffffff; }
@@ -942,7 +928,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v55.0-AIR</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.0-AIR2</span></div>
       </div>
     </div>
 
@@ -959,6 +945,7 @@
     </nav>
 
     <div class="side-meta">
+      <div class="side-area-chip" id="sideAreaSummary">Tồn: 0.00 m² · 0 lô</div>
       <div class="side-row">
         <span id="authLabel" style="font-weight:700">Chưa đăng nhập</span>
         <button class="ghost sm" id="btnAuth">Đăng nhập</button>
@@ -3038,8 +3025,19 @@ function renderControlTower() {
     <td><button type="button" class="ghost sm" onclick="openNestPreview('${String(b.drive_folder_url||'').replace(/'/g,"\'")}','${b.batch_id}')">Soi file</button></td>
   </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có lô quá hạn hoặc lỗi nổi bật.</td></tr>';
 }
+
+function syncSideAreaSummary() {
+  const el = $('sideAreaSummary');
+  if (!el) return;
+  const items = state.items || [];
+  const openItems = items.filter(x => normStatus(x.status) !== 'ĐÃ_CẮT_XONG');
+  const area = openItems.reduce((s, x) => s + Number(x.area_num || 0), 0);
+  el.textContent = `Tồn: ${area.toFixed(2)} m² · ${openItems.length}/${items.length} lô`;
+}
+
 function renderActiveViewsFast() {
   const activeNav = document.querySelector('.nav-btn.active')?.dataset.view || 'viectoi';
+  syncSideAreaSummary();
   if (activeNav === 'controltower') renderControlTower();
   else if (activeNav === 'viectoi') renderViecToiBoard();
   else if (activeNav === 'tomay') renderTomayBoard();
