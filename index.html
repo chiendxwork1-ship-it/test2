@@ -730,22 +730,24 @@
     
     
     
-    /* NTH VTI-MES Clean Dual-Rail + Role-Based Density (v53.0) */
+    
+    /* NTH Signature Palette: Crisp Cobalt-Sky + Mint Workshop (index.html v54.0) */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
     :root {
-      --bg:#f4f6f9;
+      --bg:#f4f9fc;
       --panel:#ffffff;
-      --panel2:#f8fafc;
-      --line:#e2e8f0;
-      --line2:#cbd5e1;
-      --rail-blue:#0f5ea8;
-      --rail-blue-active:#0b4a86;
+      --panel2:#f7fbfe;
+      --line:#d5e4f0;
+      --line2:#b3cde3;
+      --rail-blue:#0284c7;
+      --rail-blue-active:#0369a1;
+      --navy:#0f2744;
       --txt:#0f172a;
-      --muted:#64748b;
-      --accent:#0f5ea8;
-      --ok:#15803d;
+      --muted:#52677d;
+      --accent:#0284c7;
+      --ok:#059669;
       --warn:#d97706;
-      --err:#dc2626;
+      --err:#e11d48;
     }
     *, *::before, *::after { font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif; font-variant-numeric:tabular-nums; box-shadow:none !important; }
     body { background:var(--bg); color:var(--txt); }
@@ -765,15 +767,15 @@
     }
     .sidebar .brand {
       grid-column:1 / -1;
-      background:var(--rail-blue);
+      background:linear-gradient(90deg, var(--navy) 0%, var(--rail-blue) 100%);
       color:#ffffff !important;
       padding:10px 12px;
-      border-bottom:1px solid rgba(255,255,255,.14);
+      border-bottom:1px solid rgba(255,255,255,.16);
       gap:8px;
     }
     .sidebar .brand-title { color:#ffffff !important; font-size:12.5px; letter-spacing:.04em; }
-    .sidebar .brand-sub { color:#dbeafe !important; font-size:10.5px; }
-    .sidebar .brand-fallback { background:#ffffff; color:var(--rail-blue); border-radius:6px !important; }
+    .sidebar .brand-sub { color:#e0f2fe !important; font-size:10.5px; }
+    .sidebar .brand-fallback { background:#ffffff; color:var(--navy); border-radius:6px !important; }
 
     .sidebar .nav {
       grid-column:1;
@@ -792,7 +794,7 @@
       border-radius:8px !important;
       border:0 !important;
       background:transparent !important;
-      color:#dbeafe !important;
+      color:#e0f2fe !important;
       display:flex !important;
       flex-direction:column !important;
       align-items:center !important;
@@ -804,10 +806,9 @@
     }
     .sidebar .nav-btn::before, .sidebar .nav-btn span:last-child { display:none !important; }
     .sidebar .nav-btn span:first-child { overflow:hidden; text-overflow:ellipsis; max-width:48px; white-space:nowrap; }
-    .sidebar .nav-btn:hover { background:rgba(255,255,255,.14) !important; color:#ffffff !important; }
+    .sidebar .nav-btn:hover { background:rgba(255,255,255,.18) !important; color:#ffffff !important; }
     .sidebar .nav-btn.active { background:#ffffff !important; color:var(--rail-blue-active) !important; }
 
-    /* Column 2: clean stacked blocks (never squeezed side-by-side) */
     .sidebar .side-meta, .sidebar .hist {
       grid-column:2;
       background:#ffffff;
@@ -822,38 +823,58 @@
     .sidebar .side-row > button { flex:0 0 auto; }
     .sidebar .hist { border-bottom:0 !important; flex:1; }
     .sidebar .hist-item {
-      border-left:2px solid var(--rail-blue);
+      border-left:2.5px solid var(--ok);
       padding:5px 8px !important;
-      background:#f8fafc;
+      background:#f0fdf4;
       border-radius:0 6px 6px 0 !important;
     }
 
-    /* Admin/Control Tower charts & tables */
-    .ct-chart-card { background:#ffffff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
-    .ct-bars-v { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:8px; align-items:end; height:148px; padding:8px 4px 0; border-bottom:1px solid var(--line); }
-    .ct-col-wrap { display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:4px; }
-    .ct-col-bar { width:100%; max-width:44px; border-radius:4px 4px 0 0; background:var(--rail-blue); min-height:4px; transition:height .25s ease; }
-    .ct-col-bar.warn { background:#d97706; }
-    .ct-col-bar.ok { background:#15803d; }
-    .ct-col-bar.err { background:#dc2626; }
-    .ct-col-val { font-size:11px; font-weight:800; color:#0f172a; }
-    .ct-col-lbl { font-size:10px; color:#64748b; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:82px; }
+    .mes-header, .card, .bar, .mes-kpi, .kpi, .tm-side-card, .lookup-item, .ov-card, .ct-chart-card {
+      background:#ffffff !important;
+      border:1px solid var(--line) !important;
+      border-radius:8px !important;
+    }
+    .mes-header { border-left:4px solid var(--rail-blue) !important; padding:12px 16px; }
+    .mes-breadcrumb { color:var(--rail-blue) !important; font-weight:700 !important; }
+    .mes-title { color:var(--navy) !important; font-size:17px !important; font-weight:800 !important; }
 
-    .ct-donut-row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-    .ct-donut { width:108px; height:108px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--line); }
-    .ct-donut-hole { width:72px; height:72px; border-radius:50%; background:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; font-weight:800; }
-    .ct-legend { display:flex; flex-direction:column; gap:5px; font-size:11.5px; flex:1; min-width:150px; }
-    .ct-leg-item { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-    .ct-leg-dot { width:9px; height:9px; border-radius:2px; display:inline-block; margin-right:6px; }
+    .kpi-row { gap:8px; }
+    .kpi { border-top:3px solid var(--rail-blue) !important; padding:10px 12px !important; }
+    .kpi[data-stage="CHỜ_IN_UV"] { border-top-color:#f59e0b !important; }
+    .kpi[data-stage="CHỜ_CẮT"] { border-top-color:#0284c7 !important; }
+    .kpi[data-stage="LỖI_TÁI_NESTING"] { border-top-color:#e11d48 !important; }
+    .kpi[data-stage="ĐÃ_CẮT_XONG"] { border-top-color:#10b981 !important; }
+    .kpi.active { background:var(--navy) !important; border-color:var(--navy) !important; color:#ffffff !important; }
+    .kpi.active .lbl, .kpi.active .sub { color:#bae6fd !important; }
+    .kpi.active .val { color:#ffffff !important; }
 
-    /* Execution views: compact KPI strip */
-    .exec-kpi-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
-    .exec-kpi { background:#ffffff; border:1px solid var(--line); border-left:3px solid var(--rail-blue); border-radius:6px; padding:8px 12px; }
-    .exec-kpi .el { font-size:10.5px; color:#64748b; font-weight:700; text-transform:uppercase; }
-    .exec-kpi .ev { font-size:18px; font-weight:800; color:#0f172a; margin-top:2px; }
+    th {
+      background:#e0f2fe !important;
+      color:var(--navy) !important;
+      font-weight:700 !important;
+      font-size:11.5px !important;
+      border-bottom:1px solid #bae6fd !important;
+    }
+    .tree-root-card { border:1px solid var(--line) !important; border-radius:8px !important; overflow:hidden; margin-bottom:10px; }
+    .tree-root-hdr { background:#f0f9ff !important; border-bottom:1px solid #cbe4f6 !important; padding:8px 12px !important; }
+    .tree-root-acts { background:#ffffff !important; border-bottom:1px solid var(--line) !important; padding:6px 12px !important; }
+    .tree-children {
+      background:#f7fbfe !important;
+      padding:8px 10px 8px 16px !important;
+      border-left:3px solid var(--rail-blue) !important;
+      margin:6px 10px 8px 12px;
+      border-radius:0 6px 6px 0 !important;
+    }
+    .tree-node { background:#ffffff !important; border:1px solid var(--line) !important; border-radius:6px !important; }
 
-    th { background:#dce7f3 !important; color:#1e3a5f !important; font-weight:700 !important; font-size:11.5px !important; }
+    .pill.ok { background:#d1fae5 !important; color:#065f46 !important; border:1px solid #6ee7b7 !important; }
+    .pill.warn { background:#fef3c7 !important; color:#92400e !important; border:1px solid #fcd34d !important; }
+    .pill.err { background:#ffe4e6 !important; color:#9f1239 !important; border:1px solid #fda4af !important; }
+    .pill.info { background:#e0f2fe !important; color:#075985 !important; border:1px solid #7dd3fc !important; }
+
     button:not(.ghost):not(.ok):not(.err):not(.btn-locked) { background:var(--rail-blue); border-color:var(--rail-blue); color:#ffffff; }
+    button.ok { background:#10b981 !important; border-color:#059669 !important; color:#ffffff !important; }
+    button.err { background:#e11d48 !important; border-color:#be123c !important; color:#ffffff !important; }
     button.ghost.active, .cust-btn.active, .tl-chip.active { background:var(--rail-blue) !important; border-color:var(--rail-blue) !important; color:#ffffff !important; }
 
   </style>
@@ -868,7 +889,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v53.0-MES</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v54.0-FRESH</span></div>
       </div>
     </div>
 
