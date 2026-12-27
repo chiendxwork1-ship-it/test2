@@ -737,7 +737,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.3-HARDENED</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v50.4-FIXED</span></div>
       </div>
     </div>
 
@@ -2762,12 +2762,10 @@ async function loadBoard(force=false) {
   const killer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
   LOAD_INFLIGHT = (async () => {
     try {
-      const r = await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA`, { cache: 'no-store', signal: ctrl?.signal });
+      const qForce = force ? '&force=1' : '';
+      const r = await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA${qForce}`, { cache: 'no-store', signal: ctrl?.signal });
       const d = await r.json();
-      state.items = enrich(d.items||[]););
-        }, 2500);
-      }
-
+      state.items = enrich(d.items||[]);
       try { localStorage.setItem(LS.board, JSON.stringify({ ts: Date.now(), items: state.items })); } catch(_) {}
       renderActiveViewsFast();
       $('syncStatus').textContent = new Date().toLocaleTimeString('vi-VN');
