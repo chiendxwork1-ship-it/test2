@@ -1074,7 +1074,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.6-SIDE</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v56.7-TPL</span></div>
       </div>
     </div>
 
@@ -1547,6 +1547,15 @@
     <section id="view-daylo" class="view hide">
       <div class="card">
         <div class="card-title" style="margin-bottom:8px">Đẩy lô nesting</div>
+
+        <div class="bar" style="margin-bottom:8px;background:#f8fafc" id="tplReuseBar">
+          <span style="font-weight:700;font-size:12px">Mẫu dùng lại:</span>
+          <select id="tplSelect" style="min-width:210px;font-size:12px"><option value="">-- Chọn Chân đế / Stock / Mẫu / Test --</option></select>
+          <input id="tplQtyInp" type="number" min="1" value="1" style="width:72px;font-size:12px" title="Số tấm/lượt" />
+          <button type="button" class="ok sm" id="btnPushTemplate">Đẩy nhanh mẫu</button>
+          <button type="button" class="ghost sm" id="btnReloadTemplates">Tải mẫu</button>
+        </div>
+
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
           <input id="dCustomer" value="GEN" placeholder="Khách" style="width:100px" />
           <input id="dTab" value="DATA TỔNG" placeholder="Tab nguồn" style="width:130px" />
@@ -4321,6 +4330,48 @@ updateAuthUI(); updateGateBadge(); updateOutboxBtn(getOutbox()); $('workerSel').
     renderNestGrid();
   });
 })();
+
+
+let TEMPLATE_LIST = [];
+async function loadTemplatesCatalog() {
+  try {
+    const r = await fetch(`${API_URL}?op=danh_muc_mau`, { cache: 'no-store' });
+    const d = await r.json();
+    if (d && d.ok && Array.isArray(d.templates)) {
+      TEMPLATE_LIST = d.templates;
+      const sel = $('tplSelect');
+      if (sel) {
+        sel.innerHTML = '<option value="">-- Chọn Chân đế / Stock / Mẫu / Test --</option>' +
+          TEMPLATE_LIST.map(t => `<option value="${String(t.mau_id||'').replace(/"/g,'&quot;')}">${t.mau_id} · ${t.ten_mau || ''} (${t.loai_mau || 'MAU'})</option>`).join('');
+      }
+    }
+  } catch (_) {}
+}
+async function pushFromTemplate() {
+  const tid = ($('tplSelect')?.value || '').trim();
+  if (!tid) return showToast('Chọn mẫu dùng lại trước', 'warn');
+  const qty = Math.max(1, Number($('tplQtyInp')?.value || 1));
+  const tpl = TEMPLATE_LIST.find(x => String(x.mau_id||'').toUpperCase() === tid.toUpperCase()) || {};
+  const w = Number(tpl.width_mm || 0), h = Number(tpl.height_mm || 0);
+  const area = (w && h) ? (w * h * qty) / 1e6 : Number(tpl.area_m2_default || 0) * qty;
+  const res = await postJson({
+    op: 'tao_lo_tu_mau',
+    request_id: 'TPL_' + Date.now() + '_' + tid,
+    template_id: tid,
+    qty_sheets: qty,
+    area_m2: area,
+    actor: actor()
+  });
+  if (res && res.ok) {
+    pushHist(tid, `Đẩy mẫu x${qty}`, 'ok');
+    showToast(`Đã đẩy nhanh mẫu ${tid} (x${qty})`, 'ok');
+    localStorage.removeItem(LS.board);
+    setTimeout(() => loadBoard(true), 800);
+  }
+}
+$('btnReloadTemplates')?.addEventListener('click', loadTemplatesCatalog);
+$('btnPushTemplate')?.addEventListener('click', pushFromTemplate);
+setTimeout(loadTemplatesCatalog, 300);
 
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
