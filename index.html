@@ -729,7 +729,8 @@
     
     
     
-    /* NTH VTI-MES Inspired Layout (v52.0) */
+    
+    /* NTH VTI-MES Clean Dual-Rail + Role-Based Density (v53.0) */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
     :root {
       --bg:#f4f6f9;
@@ -749,10 +750,9 @@
     *, *::before, *::after { font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif; font-variant-numeric:tabular-nums; box-shadow:none !important; }
     body { background:var(--bg); color:var(--txt); }
 
-    /* Dual-rail sidebar inspired by VTI-MES: narrow module rail + clean collapsible sub-tree */
-    .app { grid-template-columns:252px minmax(0,1fr); }
+    .app { grid-template-columns:288px minmax(0,1fr); }
     .sidebar {
-      width:252px;
+      width:288px;
       background:#ffffff !important;
       color:var(--txt) !important;
       border-right:1px solid var(--line) !important;
@@ -760,7 +760,7 @@
       gap:0 !important;
       overflow-y:auto !important;
       display:grid !important;
-      grid-template-columns:56px minmax(0,1fr);
+      grid-template-columns:62px minmax(0,1fr);
       align-content:start;
     }
     .sidebar .brand {
@@ -775,19 +775,18 @@
     .sidebar .brand-sub { color:#dbeafe !important; font-size:10.5px; }
     .sidebar .brand-fallback { background:#ffffff; color:var(--rail-blue); border-radius:6px !important; }
 
-    /* Left narrow module rail */
     .sidebar .nav {
       grid-column:1;
       background:var(--rail-blue);
       min-height:100%;
-      padding:8px 4px;
-      gap:4px;
+      padding:8px 5px;
+      gap:5px;
       align-items:center;
     }
     .sidebar .nav > div { display:none !important; }
     .sidebar .nav-btn {
-      width:46px !important;
-      height:46px;
+      width:52px !important;
+      height:48px;
       margin:0 !important;
       padding:4px !important;
       border-radius:8px !important;
@@ -802,70 +801,58 @@
       font-weight:700 !important;
       line-height:1.15;
       text-align:center !important;
-      gap:2px;
     }
     .sidebar .nav-btn::before, .sidebar .nav-btn span:last-child { display:none !important; }
-    .sidebar .nav-btn span:first-child { overflow:hidden; text-overflow:ellipsis; max-width:42px; white-space:nowrap; }
+    .sidebar .nav-btn span:first-child { overflow:hidden; text-overflow:ellipsis; max-width:48px; white-space:nowrap; }
     .sidebar .nav-btn:hover { background:rgba(255,255,255,.14) !important; color:#ffffff !important; }
     .sidebar .nav-btn.active { background:#ffffff !important; color:var(--rail-blue-active) !important; }
 
-    /* Right sub-panel inside sidebar: account + history + quick module links */
+    /* Column 2: clean stacked blocks (never squeezed side-by-side) */
     .sidebar .side-meta, .sidebar .hist {
       grid-column:2;
       background:#ffffff;
       border:0 !important;
       border-bottom:1px solid var(--line) !important;
       border-radius:0 !important;
-      padding:10px 10px !important;
+      padding:10px 12px !important;
       margin:0 !important;
     }
+    .sidebar .side-row { flex-wrap:wrap; gap:6px; }
+    .sidebar .side-row > span { flex:1 1 100%; min-width:0; word-break:break-word; }
+    .sidebar .side-row > button { flex:0 0 auto; }
     .sidebar .hist { border-bottom:0 !important; flex:1; }
     .sidebar .hist-item {
       border-left:2px solid var(--rail-blue);
-      padding:5px 7px !important;
+      padding:5px 8px !important;
       background:#f8fafc;
       border-radius:0 6px 6px 0 !important;
     }
 
-    /* Main content: crisp VTI-MES header, tinted table headers, expandable rows */
-    .mes-header, .card, .bar, .mes-kpi, .kpi, .tm-side-card, .lookup-item, .ov-card {
-      background:#ffffff !important;
-      border:1px solid var(--line) !important;
-      border-radius:8px !important;
-    }
-    .mes-header { border-left:4px solid var(--rail-blue) !important; padding:12px 16px; }
-    .mes-breadcrumb { color:var(--rail-blue) !important; font-weight:700 !important; }
-    .mes-title { color:#0f172a !important; font-size:17px !important; font-weight:800 !important; }
+    /* Admin/Control Tower charts & tables */
+    .ct-chart-card { background:#ffffff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+    .ct-bars-v { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:8px; align-items:end; height:148px; padding:8px 4px 0; border-bottom:1px solid var(--line); }
+    .ct-col-wrap { display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:4px; }
+    .ct-col-bar { width:100%; max-width:44px; border-radius:4px 4px 0 0; background:var(--rail-blue); min-height:4px; transition:height .25s ease; }
+    .ct-col-bar.warn { background:#d97706; }
+    .ct-col-bar.ok { background:#15803d; }
+    .ct-col-bar.err { background:#dc2626; }
+    .ct-col-val { font-size:11px; font-weight:800; color:#0f172a; }
+    .ct-col-lbl { font-size:10px; color:#64748b; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:82px; }
 
-    .kpi-row { gap:8px; }
-    .kpi { border-top:3px solid var(--rail-blue) !important; padding:10px 12px !important; }
-    .kpi[data-stage="CHỜ_IN_UV"] { border-top-color:#d97706 !important; }
-    .kpi[data-stage="CHỜ_CẮT"] { border-top-color:#0f5ea8 !important; }
-    .kpi[data-stage="LỖI_TÁI_NESTING"] { border-top-color:#dc2626 !important; }
-    .kpi[data-stage="ĐÃ_CẮT_XONG"] { border-top-color:#15803d !important; }
-    .kpi.active { background:#0f172a !important; border-color:#0f172a !important; color:#ffffff !important; }
-    .kpi.active .lbl, .kpi.active .sub { color:#cbd5e1 !important; }
-    .kpi.active .val { color:#ffffff !important; }
+    .ct-donut-row { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+    .ct-donut { width:108px; height:108px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--line); }
+    .ct-donut-hole { width:72px; height:72px; border-radius:50%; background:#ffffff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; font-weight:800; }
+    .ct-legend { display:flex; flex-direction:column; gap:5px; font-size:11.5px; flex:1; min-width:150px; }
+    .ct-leg-item { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .ct-leg-dot { width:9px; height:9px; border-radius:2px; display:inline-block; margin-right:6px; }
 
-    th {
-      background:#dce7f3 !important;
-      color:#1e3a5f !important;
-      font-weight:700 !important;
-      font-size:11.5px !important;
-      border-bottom:1px solid #bfd0e2 !important;
-    }
-    .tree-root-card { border:1px solid var(--line) !important; border-radius:8px !important; overflow:hidden; margin-bottom:10px; }
-    .tree-root-hdr { background:#eef4fa !important; border-bottom:1px solid #d5e2ef !important; padding:8px 12px !important; }
-    .tree-root-acts { background:#ffffff !important; border-bottom:1px solid var(--line) !important; padding:6px 12px !important; }
-    .tree-children {
-      background:#f8fafc !important;
-      padding:8px 10px 8px 16px !important;
-      border-left:3px solid var(--rail-blue) !important;
-      margin:6px 10px 8px 12px;
-      border-radius:0 6px 6px 0 !important;
-    }
-    .tree-node { background:#ffffff !important; border:1px solid var(--line) !important; border-radius:6px !important; }
+    /* Execution views: compact KPI strip */
+    .exec-kpi-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+    .exec-kpi { background:#ffffff; border:1px solid var(--line); border-left:3px solid var(--rail-blue); border-radius:6px; padding:8px 12px; }
+    .exec-kpi .el { font-size:10.5px; color:#64748b; font-weight:700; text-transform:uppercase; }
+    .exec-kpi .ev { font-size:18px; font-weight:800; color:#0f172a; margin-top:2px; }
 
+    th { background:#dce7f3 !important; color:#1e3a5f !important; font-weight:700 !important; font-size:11.5px !important; }
     button:not(.ghost):not(.ok):not(.err):not(.btn-locked) { background:var(--rail-blue); border-color:var(--rail-blue); color:#ffffff; }
     button.ghost.active, .cust-btn.active, .tl-chip.active { background:var(--rail-blue) !important; border-color:var(--rail-blue) !important; color:#ffffff !important; }
 
@@ -881,7 +868,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v52.0-VTI-MES</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v53.0-MES</span></div>
       </div>
     </div>
 
@@ -1137,6 +1124,39 @@
         </div>
       </div>
 
+      
+      <div class="mes-grid-2">
+        <div class="ct-chart-card">
+          <div class="card-top">
+            <div class="card-title">Biểu đồ diện tích (m²) theo Khách hàng</div>
+            <span class="pill info" id="ctCustTotalPill">0.00 m²</span>
+          </div>
+          <div id="ctCustChart" class="ct-bars-v"></div>
+        </div>
+        <div class="ct-chart-card">
+          <div class="card-top">
+            <div class="card-title">Cơ cấu trạng thái lô (Donut)</div>
+            <span class="pill ok" id="ctDoneRatePill">0%</span>
+          </div>
+          <div id="ctDonutWrap" class="ct-donut-row"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Bảng tổng hợp theo Vật liệu &amp; Khách hàng</div>
+          <span class="pill" id="ctMatCountPill">0 nhóm</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Vật liệu</th><th>Số lô</th><th>Tổng m²</th><th>Chờ In</th><th>Chờ Cắt</th><th>Đã cắt</th><th>Lỗi/Bù</th></tr>
+            </thead>
+            <tbody id="ctMatTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-top">
           <div class="card-title">Lô có nguy cơ trễ tiến độ / Lỗi cần điều phối</div>
@@ -1272,6 +1292,7 @@
           </div>
         </div>
 
+        <div class="exec-kpi-strip" id="vtKpiStrip"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px">
           <div class="card" style="background:var(--panel2)">
             <div class="card-top"><div class="card-title">1. Lô giao riêng cho tôi</div><span class="pill warn" id="vtMineCnt">0</span></div>
@@ -1303,6 +1324,7 @@
         <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
           Hàng đợi QC (đã cắt xong / lỗi bù).
         </div>
+        <div class="exec-kpi-strip" id="qcKpiStrip"></div>
         <div id="qcList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px"></div>
       </div>
     </section>
@@ -1870,6 +1892,13 @@ function renderQcBoard() {
   const waitCnt = state.items.filter(b => normStatus(b.status) === 'ĐÃ_CẮT_XONG').length;
   const errCnt = state.items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING').length;
   if ($('qcCountPill')) $('qcCountPill').textContent = `Chờ QC: ${waitCnt} · Lỗi: ${errCnt}`;
+  if ($('qcKpiStrip')) {
+    $('qcKpiStrip').innerHTML = [
+      { l:'Chờ QC', v:waitCnt },
+      { l:'Lỗi / Bù', v:errCnt },
+      { l:'Đang hiển thị', v:rows.length }
+    ].map(x=>`<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
+  }
 
   const rows = state.items.filter(b => {
     const st = normStatus(b.status);
@@ -1942,6 +1971,14 @@ function renderViecToiBoard() {
 
   $('vtMineCnt').textContent = mine.length;
   $('vtCommonCnt').textContent = common.length;
+  if ($('vtKpiStrip')) {
+    const areaAll = [...mine, ...common].reduce((s,x)=>s+Number(x.area_num||0),0);
+    $('vtKpiStrip').innerHTML = [
+      { l:'Giao riêng', v:mine.length },
+      { l:'Lô chung máy', v:common.length },
+      { l:'Tổng m² ca', v:areaAll.toFixed(2)+' m²' }
+    ].map(x=>`<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
+  }
   $('vtMineList').innerHTML = buildBatchTreeHtml(mine, b => renderViecToiCard(b, true), { emptyText: 'Chưa có lô giao riêng cho bạn.', showClusterBar: false });
   $('vtCommonList').innerHTML = buildBatchTreeHtml(common, b => renderViecToiCard(b, false), { emptyText: 'Không có lô chung trên máy này.', showClusterBar: false });
 }
@@ -2832,6 +2869,60 @@ function renderControlTower() {
     { lbl:'Lỗi / Nguy cơ trễ', val:errItems.length + overdueItems.length, sub:`Lỗi: ${errItems.length} · Trễ: ${overdueItems.length}`, cls:'err' }
   ].map(k => `<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
 
+  // Chart 1: Area by Customer
+  const custMap = new Map();
+  items.forEach(b => { const k = b.customer || 'KHÁC'; custMap.set(k, (custMap.get(k) || 0) + Number(b.area_num || 0)); });
+  const custEntries = Array.from(custMap.entries()).sort((a,b) => b[1] - a[1]).slice(0, 6);
+  const maxCustArea = Math.max(1, ...custEntries.map(e => e[1]));
+  if ($('ctCustTotalPill')) $('ctCustTotalPill').textContent = totalArea.toFixed(2) + ' m²';
+  if ($('ctCustChart')) {
+    $('ctCustChart').innerHTML = custEntries.map(([k, v]) => {
+      const h = Math.max(8, Math.round((v / maxCustArea) * 112));
+      return `<div class="ct-col-wrap"><div class="ct-col-val">${v.toFixed(1)}</div><div class="ct-col-bar" style="height:${h}px"></div><div class="ct-col-lbl" title="${k}">${k}</div></div>`;
+    }).join('') || '<div style="color:var(--muted)">Chưa có dữ liệu</div>';
+  }
+
+  // Chart 2: Status Donut
+  const nTotal = Math.max(1, items.length);
+  const pDone = Math.round((doneItems.length / nTotal) * 100);
+  const pCut = Math.round((waitCut.length / nTotal) * 100);
+  const pPrint = Math.round((waitPrint.length / nTotal) * 100);
+  const pErr = Math.max(0, 100 - pDone - pCut - pPrint);
+  const grad = `conic-gradient(#15803d 0% ${pDone}%, #0f5ea8 ${pDone}% ${pDone+pCut}%, #d97706 ${pDone+pCut}% ${pDone+pCut+pPrint}%, #dc2626 ${pDone+pCut+pPrint}% 100%)`;
+  if ($('ctDoneRatePill')) $('ctDoneRatePill').textContent = `Hoàn tất cắt ${pDone}%`;
+  if ($('ctDonutWrap')) {
+    $('ctDonutWrap').innerHTML = `
+      <div class="ct-donut" style="background:${grad}"><div class="ct-donut-hole"><span>${items.length}</span><span style="font-size:9.5px;color:var(--muted)">LÔ</span></div></div>
+      <div class="ct-legend">
+        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#15803d"></i>Đã cắt</span><b>${doneItems.length}</b></div>
+        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#0f5ea8"></i>Chờ Cắt</span><b>${waitCut.length}</b></div>
+        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#d97706"></i>Chờ In UV</span><b>${waitPrint.length}</b></div>
+        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#dc2626"></i>Lỗi / Bù</span><b>${errItems.length}</b></div>
+      </div>`;
+  }
+
+  // Material summary table
+  const matMap = new Map();
+  items.forEach(b => {
+    const m = b.material || 'KHÁC';
+    if (!matMap.has(m)) matMap.set(m, { mat:m, cnt:0, area:0, waitPrint:0, waitCut:0, done:0, err:0 });
+    const g = matMap.get(m);
+    g.cnt += 1; g.area += Number(b.area_num || 0);
+    const st = normStatus(b.status);
+    if (st === 'CHỜ_IN_UV') g.waitPrint += 1;
+    else if (st === 'CHỜ_CẮT') g.waitCut += 1;
+    else if (st === 'ĐÃ_CẮT_XONG') g.done += 1;
+    else if (st === 'LỖI_TÁI_NESTING') g.err += 1;
+  });
+  const matRows = Array.from(matMap.values()).sort((a,b) => b.area - a.area);
+  if ($('ctMatCountPill')) $('ctMatCountPill').textContent = `${matRows.length} nhóm`;
+  if ($('ctMatTbody')) {
+    $('ctMatTbody').innerHTML = matRows.map(g => `<tr>
+      <td><b>${g.mat}</b></td><td>${g.cnt}</td><td>${g.area.toFixed(2)} m²</td>
+      <td>${g.waitPrint}</td><td>${g.waitCut}</td><td>${g.done}</td><td>${g.err}</td>
+    </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Không có dữ liệu vật liệu.</td></tr>';
+  }
+
   const stages = [
     { name:'Chờ In UV', cnt:waitPrint.length, cls:'warn' },
     { name:'Chờ Cắt', cnt:waitCut.length, cls:'' },
@@ -2870,10 +2961,9 @@ function renderControlTower() {
     <td><span class="pill ${pillClass(b.status)}">${b.status}</span></td>
     <td>${b.cut_station || b.print_station || '-'}</td>
     <td>${Number(b.aging_h||0)}h</td>
-    <td><button type="button" class="ghost sm" onclick="openNestPreview('${String(b.drive_folder_url||'').replace(/'/g,"\\'")}','${b.batch_id}')">Soi file</button></td>
+    <td><button type="button" class="ghost sm" onclick="openNestPreview('${String(b.drive_folder_url||'').replace(/'/g,"\'")}','${b.batch_id}')">Soi file</button></td>
   </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có lô quá hạn hoặc lỗi nổi bật.</td></tr>';
 }
-
 function renderActiveViewsFast() {
   const activeNav = document.querySelector('.nav-btn.active')?.dataset.view || 'viectoi';
   if (activeNav === 'controltower') renderControlTower();
