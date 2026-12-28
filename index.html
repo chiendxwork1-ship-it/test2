@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v58.5-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v58.6-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1188,7 +1188,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.5-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.6-FULL</span></div>
       </div>
     </div>
 
@@ -1632,6 +1632,14 @@
         </div>
 
         <div class="exec-kpi-strip" id="vtKpiStrip"></div>
+        <div class="bar" id="vtStageTabs" style="margin-bottom:8px;background:#f8fafc;gap:5px">
+          <button type="button" class="tl-chip active" data-vt-tab="ACTIVE">Đang làm</button>
+          <button type="button" class="tl-chip" data-vt-tab="DONE_PRINT">Đã in</button>
+          <button type="button" class="tl-chip" data-vt-tab="DONE_CUT">Đã cắt</button>
+          <button type="button" class="tl-chip" data-vt-tab="DONE_QC">Đã xong (QC)</button>
+          <button type="button" class="tl-chip" data-vt-tab="ALL">Tất cả</button>
+          <span id="vtStageMeta" class="tl-meta"></span>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px">
           <div class="card" style="background:var(--panel2)">
             <div class="card-top"><div class="card-title">1. Lô giao riêng cho tôi</div><span class="pill warn" id="vtMineCnt">0</span></div>
@@ -2299,7 +2307,7 @@ function renderViecToiCard(b, isMine, isUpcoming = false) {
     <div class="vt-anchor-hdr">
       <span class="vt-anchor-code" style="cursor:pointer;text-decoration:underline" onclick="openBatchDetailModal('${b.batch_id}')">${b.batch_id}</span>
       <div class="vt-anchor-right">
-        <span class="vt-anchor-stage">${st}</span>
+        <span class="vt-anchor-stage">${st}</span>${getDoneStageBadge(b)?`<span class="pill ok" style="font-size:10px">${getDoneStageBadge(b)}</span>`:``}
         <span class="vt-anchor-scope">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
         <span class="vt-anchor-dl">${dlTxt}</span>
       </div>
@@ -2393,6 +2401,25 @@ function renderQcBoard() {
     </div>`;
   }, { emptyText: rows.length ? 'Không có lô khớp.' : (waitCnt === 0 && errCnt === 0 ? 'Hiện chưa có lô chờ QC hoặc báo lỗi (đổi bộ lọc sang "Tất cả lô liên quan" để xem lô đã ĐẠT_QC).' : 'Không có lô khớp bộ lọc.'), showClusterBar: false });
 }
+let VT_STAGE_TAB = 'ACTIVE';
+function getDoneStageBadge(b) {
+  const st = normStatus(b.status);
+  if (st === 'ĐẠT_QC' || st === 'PASS_QC' || st === 'ĐÃ_GIAO' || st === 'HOÀN_THÀNH') return 'Đã xong (QC)';
+  if (st === 'ĐÃ_CẮT_XONG' || st === 'CUT_DONE') return 'Đã cắt';
+  if (st === 'CHỜ_CẮT' && b.need_print) return 'Đã in';
+  return '';
+}
+function matchVtStageTab(b, tab) {
+  const st = normStatus(b.status);
+  const isQcDone = ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(st);
+  const isCutDone = ['ĐÃ_CẮT_XONG','CUT_DONE'].includes(st);
+  const isPrintDone = Boolean(b.need_print) && (st === 'CHỜ_CẮT' || isCutDone || isQcDone);
+  if (tab === 'ACTIVE') return !isQcDone && !isCutDone;
+  if (tab === 'DONE_PRINT') return isPrintDone;
+  if (tab === 'DONE_CUT') return isCutDone;
+  if (tab === 'DONE_QC') return isQcDone;
+  return true;
+}
 function renderViecToiBoard() {
   if (!$('vtMineList')) return;
   const me = String(AUTH?.staff || '').trim();
@@ -2401,8 +2428,7 @@ function renderViecToiBoard() {
   const q = ($('vtSearch')?.value || '').trim().toLowerCase();
   const as = getAssign();
 
-  const termSet = new Set((CATALOG.config?.terminal_statuses || ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH']).map(s => normStatus(s)));
-  const released = state.items.filter(isReleasedToShop).filter(b => !termSet.has(normStatus(b.status))).filter(b => {
+  const baseReleased = state.items.filter(isReleasedToShop).filter(b => {
     if (q) {
       const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.print_station, b.cut_station].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
@@ -2410,14 +2436,31 @@ function renderViecToiBoard() {
     return true;
   });
 
-  const eligible = released.filter(b => isStageEligibleForWorker(b, mach));
+  const cActive = baseReleased.filter(b => matchVtStageTab(b, 'ACTIVE')).length;
+  const cPrint = baseReleased.filter(b => matchVtStageTab(b, 'DONE_PRINT')).length;
+  const cCut = baseReleased.filter(b => matchVtStageTab(b, 'DONE_CUT')).length;
+  const cQc = baseReleased.filter(b => matchVtStageTab(b, 'DONE_QC')).length;
+  document.querySelectorAll('#vtStageTabs [data-vt-tab]').forEach(btn => {
+    const t = btn.dataset.vtTab;
+    const cnt = t === 'ACTIVE' ? cActive : t === 'DONE_PRINT' ? cPrint : t === 'DONE_CUT' ? cCut : t === 'DONE_QC' ? cQc : baseReleased.length;
+    btn.classList.toggle('active', t === VT_STAGE_TAB);
+    const lblMap = { ACTIVE:'Đang làm', DONE_PRINT:'Đã in', DONE_CUT:'Đã cắt', DONE_QC:'Đã xong (QC)', ALL:'Tất cả' };
+    btn.textContent = `${lblMap[t] || t} (${cnt})`;
+  });
+
+  const tabFiltered = baseReleased.filter(b => matchVtStageTab(b, VT_STAGE_TAB));
+  const eligible = VT_STAGE_TAB === 'ACTIVE'
+    ? tabFiltered.filter(b => isStageEligibleForWorker(b, mach))
+    : tabFiltered;
+
   const mine = eligible.filter(b => {
-    const who = b.assigned_worker || as[b.batch_id]?.worker || '';
-    return me ? who === me : Boolean(who);
+    const who = b.assigned_worker || b.cutter_user || b.printer_user || as[b.batch_id]?.worker || '';
+    return me ? who.toLowerCase() === me.toLowerCase() : Boolean(who);
   });
   const mineIds = new Set(mine.map(b => b.batch_id));
   const common = eligible.filter(b => !mineIds.has(b.batch_id));
 
+  if ($('vtStageMeta')) $('vtStageMeta').textContent = `Tab: ${VT_STAGE_TAB} · ${eligible.length} lô`;
   $('vtMineCnt').textContent = mine.length;
   $('vtCommonCnt').textContent = common.length;
   if ($('vtKpiStrip')) {
@@ -2425,19 +2468,11 @@ function renderViecToiBoard() {
     $('vtKpiStrip').innerHTML = [
       { l:'Giao riêng', v:mine.length },
       { l:'Lô chung máy', v:common.length },
-      { l:'Tổng m² ca', v:areaAll.toFixed(2)+' m²' }
+      { l:'Tổng m² tab', v:areaAll.toFixed(2)+' m²' }
     ].map(x=>`<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
   }
-  $('vtMineList').innerHTML = buildBatchTreeHtml(mine, b => renderViecToiCard(b, true), { emptyText: 'Chưa có lô giao riêng cho bạn.', showClusterBar: false });
-  $('vtCommonList').innerHTML = buildBatchTreeHtml(common, b => renderViecToiCard(b, false), { emptyText: 'Không có lô chung trên máy này.', showClusterBar: false });
-  const upcoming = released.filter(b => {
-    if (!mach || mach === 'ALL' || mach.startsWith('IN_')) return false;
-    return Boolean(b.need_print) && getCurrentFlowStage(b) === 'IN' && (b.cut_station === mach || b.cut_station === 'LINH_HOẠT' || (me && (b.assigned_worker === me || b.cutter_user === me)));
-  });
-  if (upcoming.length && $('vtCommonList')) {
-    $('vtCommonList').innerHTML += `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);font-size:11.5px;font-weight:700;color:var(--warn)">⏳ Dự kiến sắp tới (${upcoming.length} lô chờ In UV xong)</div>` +
-      upcoming.map(b => `<div style="opacity:.75">${renderViecToiCard(b, false, true)}</div>`).join('');
-  }
+  $('vtMineList').innerHTML = buildBatchTreeHtml(mine, b => renderViecToiCard(b, true), { emptyText: 'Chưa có lô giao riêng trong tab này.', showClusterBar: false });
+  $('vtCommonList').innerHTML = buildBatchTreeHtml(common, b => renderViecToiCard(b, false), { emptyText: 'Không có lô chung trong tab này.', showClusterBar: false });
 }
 
 const GATE_APPROVERS = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
@@ -3134,7 +3169,7 @@ function buildBatchTreeHtml(items, renderLeafFn, opts = {}) {
     const hasErr = grp.some(x => normStatus(x.status) === 'LỖI_TÁI_NESTING');
     const allDone = grp.every(x => normStatus(x.status) === 'ĐÃ_CẮT_XONG');
     const rootCls = hasErr ? 'err' : (allDone ? 'ok' : '');
-    const isDefaultCollapsed = (allDone || (!hasErr && Number(first.aging_h||0) < 6 && grp.length > 1));
+    const isDefaultCollapsed = false;
     const isCollapsed = COLLAPSED_BATCH_GROUPS.has(key) ? !isDefaultCollapsed : isDefaultCollapsed;
     const safeKey = key.replace(/'/g, "\\'");
     const mats = Array.from(new Set(grp.map(x => x.material).filter(Boolean))).join(', ');
@@ -5045,5 +5080,8 @@ document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
   }, 8000);
 })();
 </script>
+<script>document.querySelectorAll('#vtStageTabs [data-vt-tab]').forEach(btn => {
+  btn.addEventListener('click', () => { VT_STAGE_TAB = btn.dataset.vtTab; renderViecToiBoard(); });
+});</script>
 </body>
 </html>
