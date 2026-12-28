@@ -4899,5 +4899,70 @@ document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
   showToast(`Đã copy ${CURRENT_MODAL_ORDERS.length} mã đơn`, 'ok');
 });
 </script>
+<script>
+(function initNthFastSyncV583(){
+  const MES_CHAN = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('nth_mes_sync_v1') : null;
+  let LOCAL_REV = 0;
+
+  function broadcastMesSync(type, payload = {}) {
+    try { MES_CHAN?.postMessage({ type, payload, at: Date.now() }); } catch (_) {}
+  }
+
+  MES_CHAN?.addEventListener('message', ev => {
+    const msg = ev.data || {};
+    if (msg.type === 'AUTH_CHANGED') {
+      AUTH = msg.payload.auth || null;
+      if (AUTH) localStorage.setItem(LS.auth, JSON.stringify(AUTH)); else localStorage.removeItem(LS.auth);
+      applyRoleNavigation(false); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
+    }
+    if (msg.type === 'REV_UPDATED') {
+      const rev = Number(msg.payload?.rev || 0);
+      if (rev > LOCAL_REV) { LOCAL_REV = rev; loadBoard(true); }
+    }
+  });
+
+  if (typeof window.sendClusterEv === 'function') {
+    window.sendClusterEv = async function(key, station, action) {
+      const grp = getClusterItems(key);
+      if (!grp.length) return;
+      const nextSt = action === 'XONG_IN' ? 'CHỜ_CẮT' : (action === 'XONG_CẮT' ? 'ĐÃ_CẮT_XONG' : 'ĐẠT_QC');
+      for (const b of grp) { b.status = nextSt; }
+      renderActiveViewsFast();
+      showToast(`Đang đồng bộ ${action} cho ${grp.length} lệnh · ${key}`, 'ok');
+
+      const updates = grp.map(b => ({
+        batch_id: b.batch_id,
+        station: action === 'XONG_IN' ? (b.print_station || station || 'IN_1') : (b.cut_station || station || 'CẮT_1'),
+        action
+      }));
+      const res = await postJson({
+        op: 'ghi_quet_lo_nhieu',
+        request_id: 'CLUS_' + Date.now() + '_' + key.replace(/\W+/g, ''),
+        actor: actor(),
+        updates
+      });
+      if (res?.data?.rev) {
+        LOCAL_REV = Number(res.data.rev);
+        broadcastMesSync('REV_UPDATED', { rev: LOCAL_REV });
+      }
+    };
+  }
+
+  if (typeof liveTimer !== 'undefined' && liveTimer) clearInterval(liveTimer);
+  setInterval(async () => {
+    if (document.hidden || $('liveSel')?.value === '0') return;
+    try {
+      const r = await fetch(`${API_URL}?op=rev`, { cache: 'no-store' });
+      const d = await r.json();
+      const srvRev = Number(d?.rev || 0);
+      if (srvRev > LOCAL_REV) {
+        LOCAL_REV = srvRev;
+        await loadBoard(true);
+        broadcastMesSync('REV_UPDATED', { rev: LOCAL_REV });
+      }
+    } catch (_) {}
+  }, 8000);
+})();
+</script>
 </body>
 </html>
