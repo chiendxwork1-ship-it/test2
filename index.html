@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v58.8-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v58.9-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1177,39 +1177,130 @@
     }
 
   
-    /* v58.7 Trello-style Kanban & Sheet-driven config */
+    /* v58.9 Signal-First Kanban (To Do -> Doing -> Done) + WIP Limit */
     .vt-trello-board {
       display:grid;
-      grid-template-columns:repeat(3, minmax(260px, 1fr));
-      gap:12px;
+      grid-template-columns:minmax(240px, 0.92fr) minmax(300px, 1.24fr) minmax(230px, 0.84fr);
+      gap:14px;
       align-items:start;
     }
     .vt-col {
-      background:#f1f5f9;
+      background:#f8fafc;
       border:1px solid var(--line2);
       border-radius:12px;
       padding:10px;
       display:flex;
       flex-direction:column;
       gap:8px;
-      min-height:240px;
+      min-height:260px;
+      transition:border-color .15s ease, background .15s ease;
+    }
+    .vt-col.col-todo {
+      background:#f8fafc;
+      border-color:#cbd5e1;
+      opacity:.88;
+    }
+    .vt-col.col-doing {
+      background:#eff6ff;
+      border:2px solid #2563eb;
+      box-shadow:0 12px 28px rgba(37,99,235,.12) !important;
+    }
+    .vt-col.col-doing.wip-over {
+      background:#fef2f2;
+      border-color:#dc2626;
+      box-shadow:0 12px 28px rgba(220,38,38,.14) !important;
+    }
+    .vt-col.col-done {
+      background:#f1f5f9;
+      border-color:#e2e8f0;
+      opacity:.72;
     }
     .vt-col-hdr {
       display:flex;
       justify-content:space-between;
       align-items:center;
       gap:6px;
-      padding:6px 8px;
+      padding:8px 10px;
       background:#ffffff;
       border:1px solid var(--line);
       border-radius:8px;
       font-weight:800;
       font-size:12px;
     }
+    .vt-col.col-doing .vt-col-hdr {
+      background:#0f2744;
+      color:#ffffff;
+      border-color:#0f2744;
+    }
+    .vt-col.col-doing.wip-over .vt-col-hdr {
+      background:#991b1b;
+      border-color:#991b1b;
+    }
+    .vt-col-meta {
+      display:flex;
+      align-items:center;
+      gap:5px;
+      font-size:10.5px;
+    }
+    .wip-pill {
+      display:inline-flex;
+      align-items:center;
+      padding:2px 7px;
+      border-radius:999px;
+      font-size:10.5px;
+      font-weight:800;
+      background:#dbeafe;
+      color:#1e3a8a;
+    }
+    .wip-pill.over {
+      background:#fee2e2;
+      color:#991b1b;
+    }
+    .wip-banner {
+      font-size:11px;
+      font-weight:700;
+      padding:6px 9px;
+      border-radius:8px;
+      background:#fee2e2;
+      color:#991b1b;
+      border:1px solid #fca5a5;
+    }
     .vt-col-body {
       display:flex;
       flex-direction:column;
       gap:8px;
+    }
+    .vt-col.col-done .tm-card {
+      background:#f8fafc !important;
+      border-color:#cbd5e1 !important;
+      opacity:.86;
+    }
+    .vt-col.col-doing .tm-card {
+      border-color:#93c5fd !important;
+      border-left:4px solid #2563eb !important;
+    }
+    .vt-col.col-todo .tm-card {
+      border-left:3px solid #94a3b8 !important;
+    }
+    .vt-col.col-done .tm-card {
+      border-left:3px solid #16a34a !important;
+    }
+    .vt-col.col-done.collapsed .vt-col-body {
+      display:none;
+    }
+    .vt-wip-ctrl {
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      font-size:11px;
+      color:var(--muted);
+      font-weight:700;
+    }
+    .vt-wip-ctrl input {
+      width:52px;
+      padding:3px 6px;
+      font-size:11.5px;
+      text-align:center;
     }
     @media (max-width:1100px) {
       .vt-trello-board { grid-template-columns:1fr; }
@@ -1227,7 +1318,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.8-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.9-FULL</span></div>
       </div>
     </div>
 
@@ -1671,17 +1762,25 @@
 
         <div class="exec-kpi-strip" id="vtKpiStrip"></div>
 
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div class="vt-wip-ctrl">
+            <span>WIP Limit (Đang làm):</span>
+            <input id="vtWipLimitInp" type="number" min="1" max="50" value="5" title="Giới hạn số lô đang làm đồng thời" />
+            <button type="button" class="ghost sm" id="btnVtToggleDone">Thu gọn Đã làm</button>
+          </div>
+          <div id="vtWipAlert" class="wip-banner hide"></div>
+        </div>
         <div class="vt-trello-board" id="vtTrelloBoard">
-          <div class="vt-col">
-            <div class="vt-col-hdr"><span>⏳ SẮP LÀM (CHỜ TỚI LƯỢT)</span><span class="pill warn" id="vtTodoCnt">0</span></div>
+          <div class="vt-col col-todo" id="vtColTodo">
+            <div class="vt-col-hdr"><span>1. CHUẨN BỊ / SẮP LÀM</span><div class="vt-col-meta"><span class="pill warn" id="vtTodoCnt">0</span></div></div>
             <div class="vt-col-body" id="vtTodoList"></div>
           </div>
-          <div class="vt-col">
-            <div class="vt-col-hdr"><span>🔥 ĐANG LÀM (ĐẾN LƯỢT VỊ TRÍ)</span><span class="pill info" id="vtDoingCnt">0</span></div>
+          <div class="vt-col col-doing" id="vtColDoing">
+            <div class="vt-col-hdr"><span>2. ĐANG LÀM (TRỌNG TÂM)</span><div class="vt-col-meta"><span class="wip-pill" id="vtWipBadge">WIP 0/5</span><span class="pill info" id="vtDoingCnt">0</span></div></div>
             <div class="vt-col-body" id="vtDoingList"></div>
           </div>
-          <div class="vt-col">
-            <div class="vt-col-hdr"><span>✅ ĐÃ LÀM (QUA CÔNG ĐOẠN)</span><span class="pill ok" id="vtDoneCnt">0</span></div>
+          <div class="vt-col col-done" id="vtColDone">
+            <div class="vt-col-hdr"><span>3. ĐÃ LÀM</span><div class="vt-col-meta"><span class="pill ok" id="vtDoneCnt">0</span></div></div>
             <div class="vt-col-body" id="vtDoneList"></div>
           </div>
         </div>
@@ -2548,16 +2647,35 @@ function renderViecToiBoard() {
     return me ? who.toLowerCase() === me.toLowerCase() : Boolean(who);
   };
 
+  const cfgWip = Number(CATALOG.config?.wip_limit || 5) || 5;
+  const wipInp = $('vtWipLimitInp');
+  if (wipInp && !wipInp.dataset.touched) wipInp.value = String(cfgWip);
+  const wipLimit = Math.max(1, Number(wipInp?.value || cfgWip) || cfgWip);
+  const wipOver = doing.length > wipLimit;
+
   if ($('vtTodoCnt')) $('vtTodoCnt').textContent = todo.length;
   if ($('vtDoingCnt')) $('vtDoingCnt').textContent = doing.length;
   if ($('vtDoneCnt')) $('vtDoneCnt').textContent = done.length;
+  if ($('vtWipBadge')) {
+    $('vtWipBadge').textContent = `WIP ${doing.length}/${wipLimit}`;
+    $('vtWipBadge').classList.toggle('over', wipOver);
+  }
+  if ($('vtColDoing')) $('vtColDoing').classList.toggle('wip-over', wipOver);
+  if ($('vtWipAlert')) {
+    if (wipOver) {
+      $('vtWipAlert').textContent = `⚠ Vượt WIP Limit (${doing.length}/${wipLimit} lô) — ưu tiên chốt xong lô đang chạy trước khi kéo thêm.`;
+      $('vtWipAlert').classList.remove('hide');
+    } else {
+      $('vtWipAlert').classList.add('hide');
+    }
+  }
 
   if ($('vtKpiStrip')) {
     const areaDoing = doing.reduce((s, x) => s + Number(x.area_num || 0), 0);
     $('vtKpiStrip').innerHTML = [
-      { l:'Sắp làm', v:todo.length },
-      { l:'Đang làm', v:doing.length },
-      { l:'Đã làm (m² đang làm)', v:done.length + ' · ' + areaDoing.toFixed(2) + ' m²' }
+      { l:'Chuẩn bị', v:todo.length },
+      { l:'Đang làm (WIP)', v:`${doing.length}/${wipLimit} · ${areaDoing.toFixed(2)} m²` },
+      { l:'Đã làm', v:done.length }
     ].map(x => `<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
   }
 
@@ -5228,5 +5346,16 @@ document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
 <script>['vtStageFilter','vtMachineSel','vtScopeSel'].forEach(id => document.getElementById(id)?.addEventListener('change', renderViecToiBoard));
 document.getElementById('vtSearch')?.addEventListener('input', renderViecToiBoard);
 document.getElementById('btnVtRefresh')?.addEventListener('click', () => loadBoard(true));</script>
+<script>document.getElementById('vtWipLimitInp')?.addEventListener('input', e => {
+  e.target.dataset.touched = '1';
+  renderViecToiBoard();
+});
+document.getElementById('btnVtToggleDone')?.addEventListener('click', () => {
+  const col = document.getElementById('vtColDone');
+  const btn = document.getElementById('btnVtToggleDone');
+  if (!col) return;
+  const isCollapsed = col.classList.toggle('collapsed');
+  if (btn) btn.textContent = isCollapsed ? 'Mở cột Đã làm' : 'Thu gọn Đã làm';
+});</script>
 </body>
 </html>
