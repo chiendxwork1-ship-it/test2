@@ -3016,7 +3016,8 @@ function renderTomayCard(b, isMine) {
 
 function renderTomayBoard() {
   if (!$('tomayMineList')) return;
-  const released = state.items.filter(isReleasedToShop);
+  const DONE_STATUSES = new Set(['ĐẠT_QC', 'PASS_QC', 'ĐÃ_GIAO', 'HOÀN_THÀNH']);
+  const released = state.items.filter(b => isReleasedToShop(b) && !DONE_STATUSES.has(normStatus(b.status)));
   const grp = $('tomayGroupFilter')?.value || 'ALL';
   const scp = $('tomayScopeFilter')?.value || 'ALL';
   const me = String(AUTH?.staff || '').trim();
@@ -3183,7 +3184,9 @@ async function sendClusterEv(key, station, action) {
     const st = action === 'XONG_IN' ? (b.print_station || station || 'IN_1') : (b.cut_station || station || 'CẮT_1');
     await sendEv(b.batch_id, '', st, action);
   }
+  localStorage.removeItem(LS.board);
   showToast(`Đã ghi ${action} cho ${grp.length} lệnh · ${key}`, 'ok');
+  setTimeout(() => loadBoard(true), 800);
 }
 
 function toggleBatchCluster(key) {
@@ -3565,6 +3568,7 @@ async function loadBoard(force=false) {
       const r = await fetch(`${API_URL}?op=hang_doi&tram=TAT_CA${qForce}`, { cache: 'no-store', signal: ctrl?.signal });
       const d = await r.json();
       state.items = enrich(d.items||[]);
+      if (force) { try { localStorage.removeItem(LS.board); } catch(_) {} }
       try { localStorage.setItem(LS.board, JSON.stringify({ ts: Date.now(), items: state.items })); } catch(_) {}
       renderActiveViewsFast();
       $('syncStatus').textContent = new Date().toLocaleTimeString('vi-VN');
