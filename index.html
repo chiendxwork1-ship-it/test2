@@ -4900,12 +4900,39 @@ document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
 });
 </script>
 <script>
-(function initNthFastSyncV583(){
+(function initNthInstantSyncV584(){
   const MES_CHAN = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('nth_mes_sync_v1') : null;
   let LOCAL_REV = 0;
 
   function broadcastMesSync(type, payload = {}) {
     try { MES_CHAN?.postMessage({ type, payload, at: Date.now() }); } catch (_) {}
+  }
+
+  const STAGE_FLOW = {
+    XONG_IN:    { nextStatus: 'CHỜ_CẮT',         stationKey: 'print_station' },
+    XONG_CẮT:   { nextStatus: 'ĐÃ_CẮT_XONG',     stationKey: 'cut_station' },
+    PASS_QC:    { nextStatus: 'ĐẠT_QC',          stationKey: null },
+    LỖI_QC:     { nextStatus: 'LỖI_TÁI_NESTING', stationKey: null },
+    GIAO_VIỆC:  { nextStatus: null,              stationKey: null }
+  };
+
+  function applyOptimisticFlow(batchId, station, action) {
+    const cur = state.items.find(x => x.batch_id === batchId);
+    if (!cur) return null;
+    const prev = {
+      status: cur.status,
+      print_station: cur.print_station,
+      cut_station: cur.cut_station,
+      updated_at: cur.updated_at
+    };
+    const rule = STAGE_FLOW[action];
+    if (rule?.nextStatus) cur.status = rule.nextStatus;
+    if (station && station !== 'QC') {
+      if (action === 'XONG_IN' || String(station).startsWith('IN_')) cur.print_station = station;
+      else cur.cut_station = station;
+    }
+    cur.updated_at = new Date().toISOString();
+    return prev;
   }
 
   MES_CHAN?.addEventListener('message', ev => {
@@ -4915,38 +4942,85 @@ document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
       if (AUTH) localStorage.setItem(LS.auth, JSON.stringify(AUTH)); else localStorage.removeItem(LS.auth);
       applyRoleNavigation(false); updateAuthUI(); updateGateBadge(); syncQuickDispatchControls(getWorkers());
     }
+    if (msg.type === 'OPTIMISTIC_EV') {
+      const p = msg.payload || {};
+      if (p.batchId) {
+        applyOptimisticFlow(p.batchId, p.station, p.action);
+        renderActiveViewsFast();
+      }
+    }
     if (msg.type === 'REV_UPDATED') {
       const rev = Number(msg.payload?.rev || 0);
-      if (rev > LOCAL_REV) { LOCAL_REV = rev; loadBoard(true); }
+      if (rev > LOCAL_REV) { LOCAL_REV = rev; loadBoard(false); }
     }
   });
 
-  if (typeof window.sendClusterEv === 'function') {
-    window.sendClusterEv = async function(key, station, action) {
-      const grp = getClusterItems(key);
-      if (!grp.length) return;
-      const nextSt = action === 'XONG_IN' ? 'CHỜ_CẮT' : (action === 'XONG_CẮT' ? 'ĐÃ_CẮT_XONG' : 'ĐẠT_QC');
-      for (const b of grp) { b.status = nextSt; }
-      renderActiveViewsFast();
-      showToast(`Đang đồng bộ ${action} cho ${grp.length} lệnh · ${key}`, 'ok');
+  window.sendEv = function(batchId, ord, station, action) {
+    const reqId = 'EV_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const prev = applyOptimisticFlow(batchId, station, action);
 
-      const updates = grp.map(b => ({
-        batch_id: b.batch_id,
-        station: action === 'XONG_IN' ? (b.print_station || station || 'IN_1') : (b.cut_station || station || 'CẮT_1'),
-        action
-      }));
-      const res = await postJson({
-        op: 'ghi_quet_lo_nhieu',
-        request_id: 'CLUS_' + Date.now() + '_' + key.replace(/\W+/g, ''),
-        actor: actor(),
-        updates
-      });
+    undoStack.unshift({ batchId, ord, station, action, prev: prev?.status || 'CHỜ_CẮT' });
+    if ($('btnUndo')) $('btnUndo').disabled = false;
+
+    renderActiveViewsFast();
+    pushHist(ord || batchId, action, action === 'LỖI_QC' ? 'err' : 'ok');
+    showToast(`Đã ghi ${action} · ${batchId}`, action === 'LỖI_QC' ? 'err' : 'ok');
+    broadcastMesSync('OPTIMISTIC_EV', { batchId, station, action });
+
+    postJson({
+      op: 'ghi_quet',
+      request_id: reqId,
+      target_type: 'LÔ',
+      target_id: batchId,
+      batch_id: batchId,
+      order_norm: ord || '',
+      station,
+      action,
+      actor: actor()
+    }, 1).then(res => {
       if (res?.data?.rev) {
-        LOCAL_REV = Number(res.data.rev);
+        LOCAL_REV = Math.max(LOCAL_REV, Number(res.data.rev));
         broadcastMesSync('REV_UPDATED', { rev: LOCAL_REV });
       }
-    };
-  }
+      if (res && res.ok === false && !res.queued && prev) {
+        const cur = state.items.find(x => x.batch_id === batchId);
+        if (cur) Object.assign(cur, prev);
+        renderActiveViewsFast();
+        showToast(`Lỗi ghi Sheet (${batchId}) — đã hoàn tác hiển thị`, 'err');
+      }
+    });
+  };
+
+  window.sendClusterEv = async function(key, station, action) {
+    const grp = getClusterItems(key);
+    if (!grp.length) return;
+    const snaps = grp.map(b => ({
+      b,
+      prev: applyOptimisticFlow(b.batch_id, station, action)
+    }));
+    renderActiveViewsFast();
+    showToast(`Đã ghi ${action} cho ${grp.length} lệnh · ${key}`, 'ok');
+
+    const updates = grp.map(b => ({
+      batch_id: b.batch_id,
+      station: action === 'XONG_IN' ? (b.print_station || station || 'IN_1') : (b.cut_station || station || 'CẮT_1'),
+      action
+    }));
+    const res = await postJson({
+      op: 'ghi_quet_lo_nhieu',
+      request_id: 'CLUS_' + Date.now() + '_' + key.replace(/\W+/g, ''),
+      actor: actor(),
+      updates
+    }, 1);
+    if (res?.data?.rev) {
+      LOCAL_REV = Math.max(LOCAL_REV, Number(res.data.rev));
+      broadcastMesSync('REV_UPDATED', { rev: LOCAL_REV });
+    } else if (res && res.ok === false && !res.queued) {
+      for (const s of snaps) { if (s.prev) Object.assign(s.b, s.prev); }
+      renderActiveViewsFast();
+      showToast(`Lỗi ghi cụm ${key} — đã hoàn tác hiển thị`, 'err');
+    }
+  };
 
   if (typeof liveTimer !== 'undefined' && liveTimer) clearInterval(liveTimer);
   setInterval(async () => {
@@ -4957,7 +5031,7 @@ document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
       const srvRev = Number(d?.rev || 0);
       if (srvRev > LOCAL_REV) {
         LOCAL_REV = srvRev;
-        await loadBoard(true);
+        await loadBoard(false);
         broadcastMesSync('REV_UPDATED', { rev: LOCAL_REV });
       }
     } catch (_) {}
