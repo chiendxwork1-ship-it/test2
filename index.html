@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v59.1-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v59.2-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1361,6 +1361,26 @@
       border:1px solid #bfdbfe;
     }
 
+
+    /* v59.2 Order Link Sync (DESIGNED / DELIVERED) */
+    .order-link-bar {
+      background:#eff6ff;
+      border:1px solid #93c5fd;
+      border-radius:10px;
+      padding:9px 12px;
+      margin-bottom:8px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+    }
+    .order-link-bar input {
+      min-width:240px;
+      flex:1;
+      font-size:12px;
+      padding:5px 8px;
+    }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1373,7 +1393,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.1-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.2-FULL</span></div>
       </div>
     </div>
 
@@ -1847,6 +1867,17 @@
             <button type="button" class="ok sm" id="btnGcAssignSelected">Giao việc đã chọn</button>
             <button type="button" class="ghost sm" id="btnGcSelectAll">Chọn tất cả</button>
             <button type="button" class="ghost sm" id="btnGcClearSel">Bỏ chọn</button>
+          </div>
+          <div class="order-link-bar" id="orderLinkSyncBar">
+            <b style="font-size:11.5px;color:var(--navy)">Link Order KH:</b>
+            <input id="customerOrderSheetUrl" placeholder="Dán Link Order khách hàng (Google Sheets) để đồng bộ 2 mốc..." />
+            <select id="orderSyncMilestone" style="font-size:11.5px;padding:4px 7px">
+              <option value="DESIGNED">Mốc 1: Đã thiết kế</option>
+              <option value="DELIVERED">Mốc 2: Đã giao hàng</option>
+            </select>
+            <button type="button" class="btn-update sm" id="btnSyncOrderDesigned">Đẩy mốc Đã thiết kế</button>
+            <button type="button" class="ok sm" id="btnSyncOrderDelivered">Đẩy mốc Đã giao hàng</button>
+            <span class="pill" id="orderLinkSyncStatus">Chưa đồng bộ</span>
           </div>
           <div id="gcOrderListArea" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px"></div>
         </div>
@@ -5661,6 +5692,90 @@ document.getElementById('btnVtToggleDone')?.addEventListener('click', () => {
     };
   }
   setTimeout(renderGcDispatchPanel, 250);
+})();
+</script>
+<script>
+(function initOrderLinkSyncV592(){
+  const LS_LINK_KEY = 'nth_customer_order_sheet_url_v1';
+  const inp = $('customerOrderSheetUrl');
+  if (inp) {
+    try { inp.value = localStorage.getItem(LS_LINK_KEY) || ''; } catch(_) {}
+    inp.addEventListener('change', () => {
+      try { localStorage.setItem(LS_LINK_KEY, inp.value.trim()); } catch(_) {}
+    });
+  }
+
+  function collectOrdersForSync() {
+    const out = [];
+    const seen = new Set();
+    (state.items || []).forEach(b => {
+      const ordList = Array.isArray(b.orders) && b.orders.length
+        ? b.orders
+        : String(b.order_norm || b.orders_text || '').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+      if (ordList.length) {
+        ordList.forEach(o => {
+          const key = `${b.batch_id}::${o}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push({ order_number: o, batch_id: b.batch_id, design_tag: b.design_tag || b.batch_id, customer: b.customer || '', status: b.status || '' });
+          }
+        });
+      } else {
+        const key = `${b.batch_id}::${b.batch_id}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push({ order_number: b.batch_id, batch_id: b.batch_id, design_tag: b.design_tag || b.batch_id, customer: b.customer || '', status: b.status || '' });
+        }
+      }
+    });
+    return out.slice(0, 200);
+  }
+
+  async function syncMilestone(milestone) {
+    const url = ($('customerOrderSheetUrl')?.value || '').trim();
+    if (!url) return showToast('Dán Link Order khách hàng trước khi đồng bộ', 'warn');
+    try { localStorage.setItem(LS_LINK_KEY, url); } catch(_) {}
+
+    const orders = collectOrdersForSync();
+    const reqId = `OL_${milestone}_${Date.now()}`;
+    const label = milestone === 'DESIGNED' ? 'Đã thiết kế' : 'Đã giao hàng';
+
+    if ($('orderLinkSyncStatus')) {
+      $('orderLinkSyncStatus').textContent = `Đang đẩy ${label}...`;
+      $('orderLinkSyncStatus').className = 'pill warn';
+    }
+
+    const res = await postJson({
+      op: 'dong_bo_link_order',
+      request_id: reqId,
+      milestone,
+      order_sheet_url: url,
+      actor: actor(),
+      orders
+    }, 1);
+
+    if (res && res.ok) {
+      if ($('orderLinkSyncStatus')) {
+        $('orderLinkSyncStatus').textContent = `Đã đồng bộ ${label} (${orders.length} mã)`;
+        $('orderLinkSyncStatus').className = 'pill ok';
+      }
+      pushHist('LINK ORDER', `${label} (${orders.length} mã)`, 'ok');
+      showToast(`Đã liên kết & đẩy mốc "${label}" sang Link Order KH`, 'ok');
+    } else if (res && res.queued) {
+      if ($('orderLinkSyncStatus')) {
+        $('orderLinkSyncStatus').textContent = `Chờ gửi lại (${label})`;
+        $('orderLinkSyncStatus').className = 'pill warn';
+      }
+    } else {
+      if ($('orderLinkSyncStatus')) {
+        $('orderLinkSyncStatus').textContent = `Lỗi đồng bộ ${label}`;
+        $('orderLinkSyncStatus').className = 'pill err';
+      }
+    }
+  }
+
+  $('btnSyncOrderDesigned')?.addEventListener('click', () => syncMilestone('DESIGNED'));
+  $('btnSyncOrderDelivered')?.addEventListener('click', () => syncMilestone('DELIVERED'));
 })();
 </script>
 </body>
