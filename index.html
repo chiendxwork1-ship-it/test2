@@ -2637,6 +2637,7 @@ async function approveAndReleaseBatch(batchId, btnEl) {
     print_station: isPrint ? station : (cur?.print_station || ''),
     cut_station: !isPrint ? station : (cur?.cut_station || ''),
     assigned_worker: (mode === 'PERSON' || mode === 'BOTH') ? worker : '',
+    actor: actor(),
   });
   (() => {
     const asMap = getAssign();
