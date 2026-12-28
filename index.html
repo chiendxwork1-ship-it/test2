@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu</title>
+  <title>NTH - Điều Độ & Tra Cứu (v58.1-FLEX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1188,7 +1188,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v57.2-2COL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.1-FLEX</span></div>
       </div>
     </div>
 
@@ -2287,7 +2287,7 @@ function renderBulkPanelHtml(b, dept) {
   </div>` : ''}`;
 }
 
-function renderViecToiCard(b, isMine) {
+function renderViecToiCard(b, isMine, isUpcoming = false) {
   const st = normStatus(b.status);
   const dept = getDeptAction(b);
   const route = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
@@ -2308,7 +2308,7 @@ function renderViecToiCard(b, isMine) {
     <div class="vt-specs-grid">
       <div class="vt-spec"><span class="k">Khách / Lô</span><span class="v">${b.customer} · ${b.design_tag || '-'}</span></div>
       <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
-      <div class="vt-spec"><span class="k">m² / File</span><span class="v">${fmtAreaDims(b)} · ${totalFiles}f</span></div>
+      <div class="vt-spec"><span class="k">Tấm / KT / m²</span><span class="v">${fmtAreaDims(b)}</span></div>
       <div class="vt-spec"><span class="k">Luồng / Bước</span><span class="v accent">${route} · ${stepStage}</span></div>
     </div>
 
@@ -2316,7 +2316,7 @@ function renderViecToiCard(b, isMine) {
 
     <div class="vt-act-row">
       <div class="vt-act-left">
-        <button type="button" class="${mainBtnCls}" onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">✓ ${dept.label}</button>
+        <button type="button" class="${mainBtnCls}" ${isUpcoming ? 'disabled title="Chờ công đoạn trước hoàn thành"' : ''} onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">${isUpcoming ? '⏳ ' : '✓ '}${dept.label}</button>
         <button type="button" class="btn-compact-err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Lỗi</button>
       </div>
       <div class="vt-act-right">
@@ -2435,7 +2435,7 @@ function renderViecToiBoard() {
   });
   if (upcoming.length && $('vtCommonList')) {
     $('vtCommonList').innerHTML += `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);font-size:11.5px;font-weight:700;color:var(--warn)">⏳ Dự kiến sắp tới (${upcoming.length} lô chờ In UV xong)</div>` +
-      upcoming.map(b => `<div style="opacity:.72">${renderViecToiCard(b, false)}</div>`).join('');
+      upcoming.map(b => `<div style="opacity:.75">${renderViecToiCard(b, false, true)}</div>`).join('');
   }
 }
 
@@ -2553,7 +2553,7 @@ function renderGateTable() {
     const wOpts = `<option value="">-- Mặc định tổ --</option>` + workers.map(w => `<option value="${w}" ${b.assigned_worker===w?'selected':''}>${w}</option>`).join('');
     const dis = canApp ? '' : 'disabled';
     return `<tr class="${ready?'row-ok':'row-warn'} ${canApp?'':'row-locked'}">
-      <td><b>${b.batch_id}</b><div style="font-size:11px;color:var(--muted)">${b.design_tag||''}</div></td>
+      <td><b style="cursor:pointer;text-decoration:underline;color:var(--accent)" onclick="openBatchDetailModal('${b.batch_id}')">${b.batch_id}</b><div style="font-size:11px;color:var(--muted)">${b.design_tag||''}</div></td>
       <td>${b.customer} · <b>${b.material||'-'}</b></td>
       <td>${fmtAreaDims(b)}</td>
       <td><span class="pill ${ready?'ok':'warn'}">${ready?'ĐÃ MỞ':'CHẶN CỬA'}</span></td>
@@ -2977,7 +2977,7 @@ function renderTomayCard(b, isMine) {
     <div class="vt-specs-grid">
       <div class="vt-spec"><span class="k">Khách / Lô</span><span class="v">${b.customer} · ${b.design_tag || '-'}</span></div>
       <div class="vt-spec"><span class="k">Vật liệu</span><span class="v">${b.material || '-'}</span></div>
-      <div class="vt-spec"><span class="k">m² / Tấm</span><span class="v">${fmtAreaDims(b)} · ${Number(b.qty_sheets||1)}f</span></div>
+      <div class="vt-spec"><span class="k">Tấm / KT / m²</span><span class="v">${fmtAreaDims(b)}</span></div>
       <div class="vt-spec"><span class="k">Luồng</span><span class="v accent">${route}</span></div>
     </div>
 
@@ -3224,7 +3224,7 @@ function renderBoard() {
       const cLbl = fmtStationLabel(b.cut_station||'CẮT_1');
       const stLabel = `${pLbl} → ${cLbl}`;
       return `<div class="tree-node tree-node-grid">
-        <div class="tn-col tn-code" title="${b.batch_id}"><b>${b.batch_id}</b></div>
+        <div class="tn-col tn-code" title="${b.batch_id}"><b style="cursor:pointer;text-decoration:underline;color:var(--accent)" onclick="openBatchDetailModal('${b.batch_id}')">${b.batch_id}</b></div>
         <div class="tn-col tn-status"><span class="pill ${pillClass(b.status)}">${b.status}</span></div>
         <div class="tn-col tn-cust">${b.customer}</div>
         <div class="tn-col tn-mat"><b>${b.material||'-'}</b></div>
