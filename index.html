@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v58.6-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v58.7-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1176,7 +1176,46 @@
       }
     }
 
-  </style>
+  
+    /* v58.7 Trello-style Kanban & Sheet-driven config */
+    .vt-trello-board {
+      display:grid;
+      grid-template-columns:repeat(3, minmax(260px, 1fr));
+      gap:12px;
+      align-items:start;
+    }
+    .vt-col {
+      background:#f1f5f9;
+      border:1px solid var(--line2);
+      border-radius:12px;
+      padding:10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      min-height:240px;
+    }
+    .vt-col-hdr {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:6px;
+      padding:6px 8px;
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:8px;
+      font-weight:800;
+      font-size:12px;
+    }
+    .vt-col-body {
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    @media (max-width:1100px) {
+      .vt-trello-board { grid-template-columns:1fr; }
+    }
+
+</style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 </head>
@@ -1188,7 +1227,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.6-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.7-FULL</span></div>
       </div>
     </div>
 
@@ -1611,43 +1650,39 @@
     <section id="view-viectoi" class="view">
       <div class="card">
         <div class="card-top">
-          <div class="card-title">VIỆC CỦA TÔI (MÀN THỢ VẬN HÀNH) <span class="pill info" id="vtUserBadge">Chưa đăng nhập</span></div>
+          <div class="card-title">VIỆC CỦA TÔI (TRELLO THEO VỊ TRÍ) <span class="pill info" id="vtUserBadge">Chưa đăng nhập</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <select id="vtMachineSel" title="Máy tôi đang đứng">
-              <option value="ALL">Tất cả máy</option>
-              <option value="IN_1">In 1</option>
-              <option value="IN_2">In 2</option>
-              <option value="CẮT_1">Cắt 1</option>
-              <option value="CẮT_2">Cắt 2</option>
-              <option value="CẮT_3">Cắt 3</option>
-              <option value="CẮT_4">Cắt 4</option>
-              <option value="CẮT_5">Cắt 5</option>
-              <option value="CẮT_6">Cắt 6</option>
-              <option value="CẮT_7">Cắt 7</option>
-              
+            <select id="vtStageFilter" title="Công đoạn (từ DM_CONG_DOAN)">
+              <option value="AUTO">Theo vị trí đăng nhập</option>
+              <option value="ALL">Mọi công đoạn</option>
             </select>
-            <input id="vtSearch" placeholder="Tìm mã lô / VL..." style="width:160px;padding:4px 8px;font-size:11.5px" />
+            <select id="vtMachineSel" title="Máy / trạm (từ DM_MAY_TRAM)">
+              <option value="ALL">Tất cả máy</option>
+            </select>
+            <select id="vtScopeSel" title="Phạm vi">
+              <option value="ALL">Giao riêng + Lô chung</option>
+              <option value="MINE">Chỉ giao riêng cho tôi</option>
+              <option value="COMMON">Chỉ lô chung</option>
+            </select>
+            <input id="vtSearch" placeholder="Tìm mã lô / VL..." style="width:150px;padding:4px 8px;font-size:11.5px" />
             <button type="button" class="ghost sm" id="btnVtRefresh">↻ Tải lại</button>
           </div>
         </div>
 
         <div class="exec-kpi-strip" id="vtKpiStrip"></div>
-        <div class="bar" id="vtStageTabs" style="margin-bottom:8px;background:#f8fafc;gap:5px">
-          <button type="button" class="tl-chip active" data-vt-tab="ACTIVE">Đang làm</button>
-          <button type="button" class="tl-chip" data-vt-tab="DONE_PRINT">Đã in</button>
-          <button type="button" class="tl-chip" data-vt-tab="DONE_CUT">Đã cắt</button>
-          <button type="button" class="tl-chip" data-vt-tab="DONE_QC">Đã xong (QC)</button>
-          <button type="button" class="tl-chip" data-vt-tab="ALL">Tất cả</button>
-          <span id="vtStageMeta" class="tl-meta"></span>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px">
-          <div class="card" style="background:var(--panel2)">
-            <div class="card-top"><div class="card-title">1. Lô giao riêng cho tôi</div><span class="pill warn" id="vtMineCnt">0</span></div>
-            <div id="vtMineList" style="display:flex;flex-direction:column;gap:8px"></div>
+
+        <div class="vt-trello-board" id="vtTrelloBoard">
+          <div class="vt-col">
+            <div class="vt-col-hdr"><span>⏳ SẮP LÀM (CHỜ TỚI LƯỢT)</span><span class="pill warn" id="vtTodoCnt">0</span></div>
+            <div class="vt-col-body" id="vtTodoList"></div>
           </div>
-          <div class="card" style="background:var(--panel2)">
-            <div class="card-top"><div class="card-title">2. Lô chung của máy tôi đang đứng</div><span class="pill info" id="vtCommonCnt">0</span></div>
-            <div id="vtCommonList" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div class="vt-col">
+            <div class="vt-col-hdr"><span>🔥 ĐANG LÀM (ĐẾN LƯỢT VỊ TRÍ)</span><span class="pill info" id="vtDoingCnt">0</span></div>
+            <div class="vt-col-body" id="vtDoingList"></div>
+          </div>
+          <div class="vt-col">
+            <div class="vt-col-hdr"><span>✅ ĐÃ LÀM (QUA CÔNG ĐOẠN)</span><span class="pill ok" id="vtDoneCnt">0</span></div>
+            <div class="vt-col-body" id="vtDoneList"></div>
           </div>
         </div>
       </div>
@@ -2401,78 +2436,127 @@ function renderQcBoard() {
     </div>`;
   }, { emptyText: rows.length ? 'Không có lô khớp.' : (waitCnt === 0 && errCnt === 0 ? 'Hiện chưa có lô chờ QC hoặc báo lỗi (đổi bộ lọc sang "Tất cả lô liên quan" để xem lô đã ĐẠT_QC).' : 'Không có lô khớp bộ lọc.'), showClusterBar: false });
 }
-let VT_STAGE_TAB = 'ACTIVE';
+function getSheetStatusMetaMap() {
+  const map = new Map();
+  (CATALOG.trang_thai || []).forEach(t => {
+    const code = normStatus(t.ma || t.status || '');
+    if (!code) return;
+    map.set(code, {
+      ma: code,
+      vai_tro: String(t.vai_tro || '').trim().toUpperCase(),
+      ket_thuc: parseBoolSheetFlag(t.ket_thuc)
+    });
+  });
+  return map;
+}
+function parseBoolSheetFlag(v) {
+  if (typeof v === 'boolean') return v;
+  const s = String(v === null || v === undefined ? '' : v).trim().toLowerCase();
+  return ['true','1','yes','x','có','co','ok','đúng','dung'].includes(s);
+}
+function getSheetTerminalSet() {
+  const metaMap = getSheetStatusMetaMap();
+  const fromMeta = Array.from(metaMap.values()).filter(x => x.ket_thuc).map(x => x.ma);
+  if (fromMeta.length) return new Set(fromMeta);
+  const fromCfg = (CATALOG.config?.terminal_statuses || []).map(normStatus).filter(Boolean);
+  return new Set(fromCfg.length ? fromCfg : ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH']);
+}
 function getDoneStageBadge(b) {
   const st = normStatus(b.status);
-  if (st === 'ĐẠT_QC' || st === 'PASS_QC' || st === 'ĐÃ_GIAO' || st === 'HOÀN_THÀNH') return 'Đã xong (QC)';
-  if (st === 'ĐÃ_CẮT_XONG' || st === 'CUT_DONE') return 'Đã cắt';
-  if (st === 'CHỜ_CẮT' && b.need_print) return 'Đã in';
+  const meta = getSheetStatusMetaMap().get(st);
+  if (meta?.ket_thuc || ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(st)) return 'Đã xong (QC)';
+  if (st === 'ĐÃ_CẮT_XONG' || st === 'CUT_DONE' || meta?.vai_tro === 'QC') return 'Đã cắt';
+  if (b.need_print && (st === 'CHỜ_CẮT' || meta?.vai_tro === 'CAT')) return 'Đã in';
   return '';
 }
-function matchVtStageTab(b, tab) {
+function classifyTrelloBucketForRole(b, roleStageText) {
   const st = normStatus(b.status);
-  const isQcDone = ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(st);
+  const termSet = getSheetTerminalSet();
+  const role = String(roleStageText || AUTH?.stage || '').toLowerCase();
+  const isQcDone = termSet.has(st);
   const isCutDone = ['ĐÃ_CẮT_XONG','CUT_DONE'].includes(st);
-  const isPrintDone = Boolean(b.need_print) && (st === 'CHỜ_CẮT' || isCutDone || isQcDone);
-  if (tab === 'ACTIVE') return !isQcDone && !isCutDone;
-  if (tab === 'DONE_PRINT') return isPrintDone;
-  if (tab === 'DONE_CUT') return isCutDone;
-  if (tab === 'DONE_QC') return isQcDone;
-  return true;
+  const isPrintDone = Boolean(b.need_print) && st === 'CHỜ_CẮT';
+
+  if (role.includes('qc')) {
+    if (isQcDone) return 'DONE';
+    if (isCutDone) return 'DOING';
+    return 'TODO';
+  }
+  if (role.includes('in')) {
+    if (isPrintDone || isCutDone || isQcDone) return 'DONE';
+    if (b.need_print && st === 'CHỜ_IN_UV') return 'DOING';
+    return 'DONE';
+  }
+  if (role.includes('thiết kế') || role.includes('thiet ke')) {
+    if (isQcDone) return 'DONE';
+    if (st === 'CHỜ_DUYỆT') return 'DOING';
+    return 'DONE';
+  }
+  // Mặc định: Tổ máy / Cắt Laser / Gia công
+  if (isCutDone || isQcDone) return 'DONE';
+  if (st === 'CHỜ_CẮT' || st === 'LỖI_TÁI_NESTING' || !b.need_print) return 'DOING';
+  if (b.need_print && st === 'CHỜ_IN_UV') return 'TODO';
+  return 'DOING';
 }
 function renderViecToiBoard() {
-  if (!$('vtMineList')) return;
+  if (!$('vtDoingList')) return;
   const me = String(AUTH?.staff || '').trim();
-  if ($('vtUserBadge')) $('vtUserBadge').textContent = me ? `${me} · ${AUTH.stage || 'Thợ máy'}` : 'Chưa đăng nhập (xem mẫu)';
-  const mach = $('vtMachineSel')?.value || 'ALL';
+  const roleStage = ($('vtStageFilter')?.value && $('vtStageFilter').value !== 'AUTO' && $('vtStageFilter').value !== 'ALL')
+    ? $('vtStageFilter').value
+    : (AUTH?.stage || 'Cắt Laser');
+  if ($('vtUserBadge')) $('vtUserBadge').textContent = me ? `${me} · ${roleStage}` : `Chưa đăng nhập · ${roleStage}`;
+
+  const mach = String($('vtMachineSel')?.value || 'ALL').toUpperCase().replace(/\s+/g, '_');
+  const scope = $('vtScopeSel')?.value || 'ALL';
   const q = ($('vtSearch')?.value || '').trim().toLowerCase();
   const as = getAssign();
 
-  const baseReleased = state.items.filter(isReleasedToShop).filter(b => {
+  const base = state.items.filter(isReleasedToShop).filter(b => {
     if (q) {
-      const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.print_station, b.cut_station].join(' ').toLowerCase();
+      const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.print_station, b.cut_station, b.assigned_worker].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
+    if (mach && mach !== 'ALL') {
+      const pSt = String(b.print_station || '').toUpperCase().replace(/\s+/g, '_');
+      const cSt = String(b.cut_station || '').toUpperCase().replace(/\s+/g, '_');
+      if (pSt !== mach && cSt !== mach) return false;
+    }
+    const who = String(b.assigned_worker || b.cutter_user || b.printer_user || as[b.batch_id]?.worker || '').trim();
+    const isMine = me ? who.toLowerCase() === me.toLowerCase() : Boolean(who);
+    if (scope === 'MINE' && !isMine) return false;
+    if (scope === 'COMMON' && isMine) return false;
     return true;
   });
 
-  const cActive = baseReleased.filter(b => matchVtStageTab(b, 'ACTIVE')).length;
-  const cPrint = baseReleased.filter(b => matchVtStageTab(b, 'DONE_PRINT')).length;
-  const cCut = baseReleased.filter(b => matchVtStageTab(b, 'DONE_CUT')).length;
-  const cQc = baseReleased.filter(b => matchVtStageTab(b, 'DONE_QC')).length;
-  document.querySelectorAll('#vtStageTabs [data-vt-tab]').forEach(btn => {
-    const t = btn.dataset.vtTab;
-    const cnt = t === 'ACTIVE' ? cActive : t === 'DONE_PRINT' ? cPrint : t === 'DONE_CUT' ? cCut : t === 'DONE_QC' ? cQc : baseReleased.length;
-    btn.classList.toggle('active', t === VT_STAGE_TAB);
-    const lblMap = { ACTIVE:'Đang làm', DONE_PRINT:'Đã in', DONE_CUT:'Đã cắt', DONE_QC:'Đã xong (QC)', ALL:'Tất cả' };
-    btn.textContent = `${lblMap[t] || t} (${cnt})`;
-  });
-
-  const tabFiltered = baseReleased.filter(b => matchVtStageTab(b, VT_STAGE_TAB));
-  const eligible = VT_STAGE_TAB === 'ACTIVE'
-    ? tabFiltered.filter(b => isStageEligibleForWorker(b, mach))
-    : tabFiltered;
-
-  const mine = eligible.filter(b => {
-    const who = b.assigned_worker || b.cutter_user || b.printer_user || as[b.batch_id]?.worker || '';
-    return me ? who.toLowerCase() === me.toLowerCase() : Boolean(who);
-  });
-  const mineIds = new Set(mine.map(b => b.batch_id));
-  const common = eligible.filter(b => !mineIds.has(b.batch_id));
-
-  if ($('vtStageMeta')) $('vtStageMeta').textContent = `Tab: ${VT_STAGE_TAB} · ${eligible.length} lô`;
-  $('vtMineCnt').textContent = mine.length;
-  $('vtCommonCnt').textContent = common.length;
-  if ($('vtKpiStrip')) {
-    const areaAll = [...mine, ...common].reduce((s,x)=>s+Number(x.area_num||0),0);
-    $('vtKpiStrip').innerHTML = [
-      { l:'Giao riêng', v:mine.length },
-      { l:'Lô chung máy', v:common.length },
-      { l:'Tổng m² tab', v:areaAll.toFixed(2)+' m²' }
-    ].map(x=>`<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
+  const todo = [], doing = [], done = [];
+  for (const b of base) {
+    const bucket = classifyTrelloBucketForRole(b, roleStage);
+    if (bucket === 'TODO') todo.push(b);
+    else if (bucket === 'DONE') done.push(b);
+    else doing.push(b);
   }
-  $('vtMineList').innerHTML = buildBatchTreeHtml(mine, b => renderViecToiCard(b, true), { emptyText: 'Chưa có lô giao riêng trong tab này.', showClusterBar: false });
-  $('vtCommonList').innerHTML = buildBatchTreeHtml(common, b => renderViecToiCard(b, false), { emptyText: 'Không có lô chung trong tab này.', showClusterBar: false });
+
+  const isMineItem = b => {
+    const who = String(b.assigned_worker || b.cutter_user || b.printer_user || as[b.batch_id]?.worker || '').trim();
+    return me ? who.toLowerCase() === me.toLowerCase() : Boolean(who);
+  };
+
+  if ($('vtTodoCnt')) $('vtTodoCnt').textContent = todo.length;
+  if ($('vtDoingCnt')) $('vtDoingCnt').textContent = doing.length;
+  if ($('vtDoneCnt')) $('vtDoneCnt').textContent = done.length;
+
+  if ($('vtKpiStrip')) {
+    const areaDoing = doing.reduce((s, x) => s + Number(x.area_num || 0), 0);
+    $('vtKpiStrip').innerHTML = [
+      { l:'Sắp làm', v:todo.length },
+      { l:'Đang làm', v:doing.length },
+      { l:'Đã làm (m² đang làm)', v:done.length + ' · ' + areaDoing.toFixed(2) + ' m²' }
+    ].map(x => `<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
+  }
+
+  if ($('vtTodoList')) $('vtTodoList').innerHTML = buildBatchTreeHtml(todo, b => renderViecToiCard(b, isMineItem(b), true), { emptyText: 'Không có lô sắp tới.', showClusterBar: false });
+  if ($('vtDoingList')) $('vtDoingList').innerHTML = buildBatchTreeHtml(doing, b => renderViecToiCard(b, isMineItem(b), false), { emptyText: 'Không có lô đang làm.', showClusterBar: false });
+  if ($('vtDoneList')) $('vtDoneList').innerHTML = buildBatchTreeHtml(done, b => renderViecToiCard(b, isMineItem(b), false), { emptyText: 'Chưa có lô đã qua công đoạn.', showClusterBar: false });
 }
 
 const GATE_APPROVERS = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
@@ -4611,6 +4695,18 @@ function applyCatalogToUI() {
     }));
   }
 
+  if ($('vtMachineSel')) {
+    const curM = $('vtMachineSel').value || 'ALL';
+    const stList = stations.filter(s => s !== 'QC');
+    $('vtMachineSel').innerHTML = '<option value="ALL">Tất cả máy</option>' + stList.map(s => `<option value="${s}">${fmtStationLabel(s)}</option>`).join('');
+    if (Array.from($('vtMachineSel').options).some(o => o.value === curM)) $('vtMachineSel').value = curM;
+  }
+  if ($('vtStageFilter')) {
+    const curS = $('vtStageFilter').value || 'AUTO';
+    const stgList = (CATALOG.stages && CATALOG.stages.length) ? CATALOG.stages : ['In UV','Cắt Laser','QC Kiểm tra'];
+    $('vtStageFilter').innerHTML = '<option value="AUTO">Theo vị trí đăng nhập</option><option value="ALL">Mọi công đoạn</option>' + stgList.map(s => `<option value="${String(s).replace(/"/g,'&quot;')}">${s}</option>`).join('');
+    if (Array.from($('vtStageFilter').options).some(o => o.value === curS)) $('vtStageFilter').value = curS;
+  }
   syncQuickDispatchControls(workers);
   renderWorkload();
   renderBoard();
@@ -5083,5 +5179,8 @@ document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
 <script>document.querySelectorAll('#vtStageTabs [data-vt-tab]').forEach(btn => {
   btn.addEventListener('click', () => { VT_STAGE_TAB = btn.dataset.vtTab; renderViecToiBoard(); });
 });</script>
+<script>['vtStageFilter','vtMachineSel','vtScopeSel'].forEach(id => document.getElementById(id)?.addEventListener('change', renderViecToiBoard));
+document.getElementById('vtSearch')?.addEventListener('input', renderViecToiBoard);
+document.getElementById('btnVtRefresh')?.addEventListener('click', () => loadBoard(true));</script>
 </body>
 </html>
