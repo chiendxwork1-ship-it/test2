@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v58.1-FLEX)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v58.2-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1188,7 +1188,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.1-FLEX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.2-FULL</span></div>
       </div>
     </div>
 
@@ -3715,15 +3715,56 @@ async function autoBalanceAll() {
   pushHist('TỰ CHIA TẢI', `${updates.length} lô`, 'ok');
 }
 async function sendEv(batchId, ord, station, action) {
-  const k = batchId+'|'+action; if(inflight.has(k)) return; inflight.add(k);
-  const cur = state.items.find(x=>x.batch_id===batchId);
-  undoStack.unshift({batchId,ord,station,action,prev:cur?cur.status:'CHỜ_CẮT'});
+  const k = batchId + '|' + action;
+  if (inflight.has(k)) return;
+  inflight.add(k);
+  const cur = state.items.find(x => x.batch_id === batchId);
+  const prevStatus = cur ? cur.status : 'CHỜ_CẮT';
+  undoStack.unshift({ batchId, ord, station, action, prev: prevStatus });
   $('btnUndo').disabled = false;
+
+  // Cập nhật tạm trên UI để phản hồi ngay lập tức
+  if (cur) {
+    if (action === 'XONG_IN') {
+      cur.status = 'CHỜ_CẮT';
+      if (station && station.startsWith('IN_')) cur.print_station = station;
+    } else if (action === 'XONG_CẮT') {
+      cur.status = 'ĐÃ_CẮT_XONG';
+      if (station && station !== 'QC') cur.cut_station = station;
+    } else if (action === 'PASS_QC') {
+      cur.status = 'ĐẠT_QC';
+    } else if (action === 'LỖI_QC') {
+      cur.status = 'LỖI_TÁI_NESTING';
+    }
+    renderActiveViewsFast();
+  }
+
   try {
-    await postJson({op:'ghi_quet',request_id:'QK_'+Date.now(),target_type:'LÔ',target_id:batchId,batch_id:batchId,order_norm:ord,station,action,actor:actor()});
-    pushHist(ord||batchId,action,action==='LỖI_QC'?'err':'ok');
-    localStorage.removeItem(LS.board); setTimeout(()=>loadBoard(true),1200);
-  } finally { setTimeout(()=>inflight.delete(k),1200); }
+    const res = await postJson({
+      op: 'ghi_quet',
+      request_id: 'QK_' + Date.now(),
+      target_type: 'LÔ',
+      target_id: batchId,
+      batch_id: batchId,
+      order_norm: ord,
+      station,
+      action,
+      actor: actor()
+    });
+    if (res && res.ok) {
+      pushHist(ord || batchId, action, action === 'LỖI_QC' ? 'err' : 'ok');
+      showToast(`Đã ghi ${action} · ${batchId}`, action === 'LỖI_QC' ? 'err' : 'ok');
+      localStorage.removeItem(LS.board);
+      setTimeout(() => loadBoard(true), 1500);
+    } else if (res && res.queued) {
+      pushHist(ord || batchId, action + ' (OUTBOX)', 'warn');
+    } else if (cur) {
+      cur.status = prevStatus;
+      renderActiveViewsFast();
+    }
+  } finally {
+    setTimeout(() => inflight.delete(k), 1200);
+  }
 }
 async function undoLast() {
   const top = undoStack.shift(); $('btnUndo').disabled = !undoStack.length; if(!top) return;
