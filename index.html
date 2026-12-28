@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v58.2-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v58.5-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1188,7 +1188,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.2-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.5-FULL</span></div>
       </div>
     </div>
 
@@ -2401,7 +2401,8 @@ function renderViecToiBoard() {
   const q = ($('vtSearch')?.value || '').trim().toLowerCase();
   const as = getAssign();
 
-  const released = state.items.filter(isReleasedToShop).filter(b => normStatus(b.status) !== 'ĐÃ_CẮT_XONG').filter(b => {
+  const termSet = new Set((CATALOG.config?.terminal_statuses || ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH']).map(s => normStatus(s)));
+  const released = state.items.filter(isReleasedToShop).filter(b => !termSet.has(normStatus(b.status))).filter(b => {
     if (q) {
       const hay = [b.batch_id, b.design_tag, b.material, b.customer, b.print_station, b.cut_station].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
@@ -2886,35 +2887,35 @@ function getCurrentFlowStage(b) {
 
 function isStageEligibleForWorker(b, machFilter) {
   const st = normStatus(b.status);
-  if (st === 'ĐÃ_CẮT_XONG' || st === 'ĐÃ_GIAO') return false;
+  const termSet = new Set((CATALOG.config?.terminal_statuses || ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH']).map(s => normStatus(s)));
+  if (termSet.has(st)) return false;
+
+  const me = String(AUTH?.staff || '').trim().toLowerCase();
+  const as = getAssign();
+  const who = String(b.assigned_worker || b.cutter_user || b.printer_user || as[b.batch_id]?.worker || '').trim().toLowerCase();
+  if (me && who && who === me) return true;
+
   const needPrint = Boolean(b.need_print);
   const flowStage = getCurrentFlowStage(b);
-  const pSt = String(b.print_station || '').toUpperCase();
-  const cSt = String(b.cut_station || '').toUpperCase();
+  const pSt = String(b.print_station || '').toUpperCase().replace(/\s+/g, '_');
+  const cSt = String(b.cut_station || '').toUpperCase().replace(/\s+/g, '_');
+  const mNorm = String(machFilter || 'ALL').toUpperCase().replace(/\s+/g, '_');
 
-  // Nếu có chọn máy cụ thể ở "Việc của tôi"
-  if (machFilter && machFilter !== 'ALL') {
-    if (machFilter.startsWith('IN_')) {
-      // Chỉ lô cần in và đang ở bước IN (hoặc chưa in xong)
-      if (!needPrint || flowStage !== 'IN') return false;
-      return !pSt || pSt === machFilter;
+  if (mNorm && mNorm !== 'ALL') {
+    if (mNorm.startsWith('IN_')) {
+      return needPrint && (!pSt || pSt === mNorm);
     }
-    // Máy cắt / cắt tay: chỉ nhận lô đã đạt điều kiện vào CẮT
-    // (nếu cần in thì bắt buộc phải qua IN trước, tức flowStage === 'CẮT')
-    if (flowStage !== 'CẮT') return false;
-    return cSt === machFilter;
+    return cSt === mNorm || cSt === mNorm.replace('CẮT_', 'CUT_');
   }
 
-  // Khi chọn "Tất cả máy" ở Việc của tôi:
-  // Nếu theo công đoạn đăng nhập là Cắt/Gia công -> chỉ lấy lô đã đạt bước CẮT
   const stageAuth = String(AUTH?.stage || '').toLowerCase();
   if (stageAuth.includes('cắt') || stageAuth.includes('gia công')) {
-    return flowStage === 'CẮT';
+    return flowStage === 'CẮT' || flowStage === 'QC' || st === 'ĐÃ_CẮT_XONG';
   }
   if (stageAuth.includes('in')) {
     return needPrint && flowStage === 'IN';
   }
-  return flowStage === 'IN' || flowStage === 'CẮT';
+  return true;
 }
 
 function isReleasedToShop(b) {
@@ -4602,7 +4603,13 @@ async function syncCatalogFromBackend() {
         stations: stations.length ? stations : FALLBACK_CATALOG.stations,
         notes: notes.length ? notes : FALLBACK_CATALOG.notes,
         stages: stages.length ? stages : FALLBACK_CATALOG.stages,
-        config: Object.assign({}, FALLBACK_CATALOG.config, d.cau_hinh || {})
+        config: Object.assign({}, FALLBACK_CATALOG.config, d.cau_hinh || {}, {
+          terminal_statuses: (d.cau_hinh && Array.isArray(d.cau_hinh.terminal_statuses) && d.cau_hinh.terminal_statuses.length)
+            ? d.cau_hinh.terminal_statuses
+            : ((d.trang_thai || []).filter(x => x.ket_thuc).map(x => x.ma).length
+                ? (d.trang_thai || []).filter(x => x.ket_thuc).map(x => x.ma)
+                : FALLBACK_CATALOG.config.terminal_statuses)
+        })
       };
       if (CATALOG.config.heavy_guard_mb && $('nestGuard')) {
         $('nestGuard').parentElement.lastChild.textContent = ` Chặn >${CATALOG.config.heavy_guard_mb}MB`;
