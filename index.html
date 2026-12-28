@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v58.7-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v58.8-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1227,7 +1227,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.7-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.8-FULL</span></div>
       </div>
     </div>
 
@@ -2330,9 +2330,10 @@ function renderBulkPanelHtml(b, dept) {
   </div>` : ''}`;
 }
 
-function renderViecToiCard(b, isMine, isUpcoming = false) {
+function renderViecToiCard(b, isMine, isUpcoming = false, roleStageText = '') {
   const st = normStatus(b.status);
-  const dept = getDeptAction(b);
+  const roleCat = getRoleCategory(roleStageText);
+  const dept = getDeptAction(b, roleStageText);
   const route = `${b.need_print ? (b.print_station || 'IN_1') : 'NO_IN'} → ${b.cut_station || 'CẮT_1'}`;
   const dlTxt = String(b.deadline_at || '').trim() ? String(b.deadline_at).replace('T', ' ').slice(0, 16) : 'Chưa đặt hạn';
   const totalFiles = Math.max(1, Number(b.qty_sheets || 1));
@@ -2359,8 +2360,8 @@ function renderViecToiCard(b, isMine, isUpcoming = false) {
 
     <div class="vt-act-row">
       <div class="vt-act-left">
-        <button type="button" class="${mainBtnCls}" ${isUpcoming ? 'disabled title="Chờ công đoạn trước hoàn thành"' : ''} onclick="sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')">${isUpcoming ? '⏳ ' : '✓ '}${dept.label}</button>
-        <button type="button" class="btn-compact-err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Lỗi</button>
+        <button type="button" class="${mainBtnCls}" ${(isUpcoming || dept.disabled) ? `disabled title="${dept.hint||'Chờ công đoạn trước'}"` : `title="${dept.hint||''}" onclick="${dept.action==='DUYỆT_CỬA'?`switchView('dieuphoi')`:`sendEv('${b.batch_id}','','${dept.station}','${dept.action}');showToast('Đã ghi ${dept.label} · ${b.batch_id}','ok')`}"`} >${dept.disabled ? '✓ ' : (isUpcoming ? '⏳ ' : '✓ ')}${dept.label}</button>
+        ${(roleCat === 'DESIGN' || roleCat === 'PLAN') ? '' : `<button type="button" class="btn-compact-err sm" onclick="sendEv('${b.batch_id}','','QC','LỖI_QC');showToast('Đã báo lỗi · ${b.batch_id}','err')">Lỗi</button>`}
       </div>
       <div class="vt-act-right">
         ${quickScanBtnHtml(b)}
@@ -2472,27 +2473,33 @@ function getDoneStageBadge(b) {
 function classifyTrelloBucketForRole(b, roleStageText) {
   const st = normStatus(b.status);
   const termSet = getSheetTerminalSet();
-  const role = String(roleStageText || AUTH?.stage || '').toLowerCase();
+  const cat = getRoleCategory(roleStageText);
   const isQcDone = termSet.has(st);
   const isCutDone = ['ĐÃ_CẮT_XONG','CUT_DONE'].includes(st);
   const isPrintDone = Boolean(b.need_print) && st === 'CHỜ_CẮT';
 
-  if (role.includes('qc')) {
+  if (cat === 'DESIGN' || cat === 'PLAN') {
+    if (!isReleasedToShop(b)) return 'DOING';
     if (isQcDone) return 'DONE';
-    if (isCutDone) return 'DOING';
     return 'TODO';
   }
-  if (role.includes('in')) {
+  if (cat === 'PRINT') {
+    if (!b.need_print) return 'DONE';
+    if (st === 'CHỜ_IN_UV') return 'DOING';
     if (isPrintDone || isCutDone || isQcDone) return 'DONE';
-    if (b.need_print && st === 'CHỜ_IN_UV') return 'DOING';
-    return 'DONE';
+    return 'TODO';
   }
-  if (role.includes('thiết kế') || role.includes('thiet ke')) {
+  if (cat === 'QC') {
     if (isQcDone) return 'DONE';
-    if (st === 'CHỜ_DUYỆT') return 'DOING';
-    return 'DONE';
+    if (isCutDone || st === 'LỖI_TÁI_NESTING') return 'DOING';
+    return 'TODO';
   }
-  // Mặc định: Tổ máy / Cắt Laser / Gia công
+  if (cat === 'PACK') {
+    if (st === 'ĐÃ_GIAO' || st === 'HOÀN_THÀNH') return 'DONE';
+    if (st === 'ĐẠT_QC' || st === 'PASS_QC') return 'DOING';
+    return 'TODO';
+  }
+  // CUT / Tổ máy
   if (isCutDone || isQcDone) return 'DONE';
   if (st === 'CHỜ_CẮT' || st === 'LỖI_TÁI_NESTING' || !b.need_print) return 'DOING';
   if (b.need_print && st === 'CHỜ_IN_UV') return 'TODO';
@@ -2554,9 +2561,9 @@ function renderViecToiBoard() {
     ].map(x => `<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
   }
 
-  if ($('vtTodoList')) $('vtTodoList').innerHTML = buildBatchTreeHtml(todo, b => renderViecToiCard(b, isMineItem(b), true), { emptyText: 'Không có lô sắp tới.', showClusterBar: false });
-  if ($('vtDoingList')) $('vtDoingList').innerHTML = buildBatchTreeHtml(doing, b => renderViecToiCard(b, isMineItem(b), false), { emptyText: 'Không có lô đang làm.', showClusterBar: false });
-  if ($('vtDoneList')) $('vtDoneList').innerHTML = buildBatchTreeHtml(done, b => renderViecToiCard(b, isMineItem(b), false), { emptyText: 'Chưa có lô đã qua công đoạn.', showClusterBar: false });
+  if ($('vtTodoList')) $('vtTodoList').innerHTML = buildBatchTreeHtml(todo, b => renderViecToiCard(b, isMineItem(b), true, roleStage), { emptyText: 'Không có lô sắp tới.', showClusterBar: false });
+  if ($('vtDoingList')) $('vtDoingList').innerHTML = buildBatchTreeHtml(doing, b => renderViecToiCard(b, isMineItem(b), false, roleStage), { emptyText: 'Không có lô đang làm.', showClusterBar: false });
+  if ($('vtDoneList')) $('vtDoneList').innerHTML = buildBatchTreeHtml(done, b => renderViecToiCard(b, isMineItem(b), false, roleStage), { emptyText: 'Chưa có lô đã qua công đoạn.', showClusterBar: false });
 }
 
 const GATE_APPROVERS = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
@@ -3042,23 +3049,62 @@ function isReleasedToShop(b) {
   const dl = String(b.deadline_at || '').trim();
   return (gs === 'ĐÃ_DUYỆT' || gs === 'APPROVED' || gs === 'OPEN');
 }
-function getDeptAction(b) {
+function getRoleCategory(roleStageText) {
+  const r = String(roleStageText || AUTH?.stage || '').toLowerCase();
+  if (r.includes('thiết kế') || r.includes('thiet ke')) return 'DESIGN';
+  if (r.includes('in')) return 'PRINT';
+  if (r.includes('qc') || r.includes('kiểm tra')) return 'QC';
+  if (r.includes('gia công') || r.includes('đóng gói') || r.includes('xuất kho') || r.includes('kho')) return 'PACK';
+  if (r.includes('điều hành') || r.includes('kế hoạch') || r.includes('ban điều hành')) return 'PLAN';
+  return 'CUT';
+}
+
+function getDeptAction(b, roleStageText) {
   const st = normStatus(b.status);
+  const roleCat = getRoleCategory(roleStageText);
+  const isQcDone = getSheetTerminalSet().has(st);
+
+  if (roleCat === 'DESIGN') {
+    if (!isReleasedToShop(b)) return { station: 'TK', action: 'DUYỆT_CỬA', label: 'DUYỆT & ĐẨY LÔ', cls: 'btn-update', hint: 'Mở cửa cho Tổ máy' };
+    return { station: 'TK', action: 'XONG_TK', label: 'ĐÃ ĐẨY LÔ', cls: 'ghost', hint: 'Lô đã chuyển xuống sản xuất', disabled: true };
+  }
+  if (roleCat === 'PRINT') {
+    if (st === 'CHỜ_IN_UV') return { station: b.print_station || 'IN_1', action: 'XONG_IN', label: 'IN XONG', cls: 'ok', hint: 'Chuyển sang Chờ Cắt' };
+    return { station: b.print_station || 'IN_1', action: 'XONG_IN', label: 'ĐÃ IN', cls: 'ghost', hint: 'Đã hoàn tất công đoạn In', disabled: true };
+  }
+  if (roleCat === 'QC') {
+    if (st === 'ĐÃ_CẮT_XONG' || st === 'CUT_DONE' || st === 'LỖI_TÁI_NESTING') {
+      return { station: 'QC', action: 'PASS_QC', label: 'PASS QC', cls: 'btn-update', hint: 'Chốt đạt QC' };
+    }
+    if (isQcDone) return { station: 'QC', action: 'PASS_QC', label: 'ĐÃ ĐẠT QC', cls: 'ghost', hint: 'Đã qua QC', disabled: true };
+    return { station: 'QC', action: 'PASS_QC', label: 'CHỜ CẮT XONG', cls: 'ghost', hint: 'Chờ cắt xong mới kiểm tra QC', disabled: true };
+  }
+  if (roleCat === 'PACK') {
+    if (st === 'ĐÃ_GIAO' || st === 'HOÀN_THÀNH') return { station: 'KHO', action: 'XUAT_KHO', label: 'ĐÃ XUẤT KHO', cls: 'ghost', hint: 'Đã giao/xuất kho', disabled: true };
+    if (st === 'ĐẠT_QC' || st === 'PASS_QC') return { station: 'KHO', action: 'XUAT_KHO', label: 'ĐÓNG GÓI / XUẤT KHO', cls: 'ok', hint: 'Chốt xuất kho' };
+    return { station: 'KHO', action: 'XONG_GIA_CONG', label: 'XONG GIA CÔNG', cls: 'ok', hint: 'Ghi nhận gia công/hoàn thiện' };
+  }
+  if (roleCat === 'PLAN') {
+    if (!isReleasedToShop(b)) return { station: 'ĐH', action: 'DUYỆT_CỬA', label: 'DUYỆT CỬA', cls: 'btn-update', hint: 'Mở cửa điều tiết' };
+    return { station: 'ĐH', action: 'PASS_QC', label: 'ĐÃ MỞ CỬA', cls: 'ghost', hint: 'Đã điều phối', disabled: true };
+  }
+
+  // CUT / Tổ máy mặc định
   if (st === 'CHỜ_IN_UV') {
-    return { station: b.print_station || 'IN_1', action: 'XONG_IN', label: 'IN XONG', cls: 'ok', hint: 'Chuyển sang Chờ Cắt' };
+    return { station: b.print_station || 'IN_1', action: 'XONG_IN', label: 'CHỜ IN XONG', cls: 'ghost', hint: 'Đang chờ In UV hoàn tất', disabled: Boolean(b.need_print) };
   }
   if (st === 'CHỜ_CẮT') {
     const cutSt = b.cut_station || 'CẮT_1';
     const isHand = cutSt === 'CẮT_TAY';
     return { station: cutSt, action: 'XONG_CẮT', label: isHand ? 'CẮT TAY XONG' : 'CẮT XONG', cls: 'ok', hint: 'Chuyển sang Đã Cắt / Chờ QC' };
   }
-  if (st === 'ĐÃ_CẮT_XONG') {
-    return { station: 'QC', action: 'PASS_QC', label: 'PASS QC', cls: 'btn-update', hint: 'Hoàn tất kiểm tra' };
-  }
   if (st === 'LỖI_TÁI_NESTING') {
     return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'CẮT LẠI XONG', cls: 'ok', hint: 'Xử lý xong lô lỗi' };
   }
-  return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'HOÀN THÀNH', cls: 'ok', hint: '' };
+  if (st === 'ĐÃ_CẮT_XONG' || isQcDone) {
+    return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'ĐÃ CẮT', cls: 'ghost', hint: 'Đã hoàn tất cắt', disabled: true };
+  }
+  return { station: b.cut_station || 'CẮT_1', action: 'XONG_CẮT', label: 'CẮT XONG', cls: 'ok', hint: '' };
 }
 
 function tomayQuickScan(station, action) {
