@@ -2297,7 +2297,7 @@ function renderViecToiCard(b, isMine) {
   const mainBtnCls = dept.cls === 'btn-update' ? 'btn-update sm' : 'btn-compact-ok sm';
   return `<div class="tm-card ${isMine?'assigned':'common'}">
     <div class="vt-anchor-hdr">
-      <span class="vt-anchor-code">${b.batch_id}</span>
+      <span class="vt-anchor-code" style="cursor:pointer;text-decoration:underline" onclick="openBatchDetailModal('${b.batch_id}')">${b.batch_id}</span>
       <div class="vt-anchor-right">
         <span class="vt-anchor-stage">${st}</span>
         <span class="vt-anchor-scope">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
@@ -2367,7 +2367,7 @@ function renderQcBoard() {
     const route = `${b.need_print ? fmtStationLabel(b.print_station || 'IN_1') : 'Không in'} → ${fmtStationLabel(b.cut_station || 'CẮT_1')}`;
     return `<div class="tm-card ${isErr ? 'urgent' : 'common'}">
       <div class="vt-anchor-hdr">
-        <span class="vt-anchor-code">${b.batch_id}</span>
+        <span class="vt-anchor-code" style="cursor:pointer;text-decoration:underline" onclick="openBatchDetailModal('${b.batch_id}')">${b.batch_id}</span>
         <div class="vt-anchor-right">
           <span class="vt-anchor-stage">${st}</span>
           <span class="vt-anchor-scope">${b.customer}</span>
@@ -2429,6 +2429,14 @@ function renderViecToiBoard() {
   }
   $('vtMineList').innerHTML = buildBatchTreeHtml(mine, b => renderViecToiCard(b, true), { emptyText: 'Chưa có lô giao riêng cho bạn.', showClusterBar: false });
   $('vtCommonList').innerHTML = buildBatchTreeHtml(common, b => renderViecToiCard(b, false), { emptyText: 'Không có lô chung trên máy này.', showClusterBar: false });
+  const upcoming = released.filter(b => {
+    if (!mach || mach === 'ALL' || mach.startsWith('IN_')) return false;
+    return Boolean(b.need_print) && getCurrentFlowStage(b) === 'IN' && (b.cut_station === mach || b.cut_station === 'LINH_HOẠT' || (me && (b.assigned_worker === me || b.cutter_user === me)));
+  });
+  if (upcoming.length && $('vtCommonList')) {
+    $('vtCommonList').innerHTML += `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);font-size:11.5px;font-weight:700;color:var(--warn)">⏳ Dự kiến sắp tới (${upcoming.length} lô chờ In UV xong)</div>` +
+      upcoming.map(b => `<div style="opacity:.72">${renderViecToiCard(b, false)}</div>`).join('');
+  }
 }
 
 const GATE_APPROVERS = ['BOD', 'Đỗ Xuân Chiến', 'Vũ Thị Thu', 'Vũ Thị Thu Hoài', 'Trần Quang Đức'];
@@ -2541,7 +2549,7 @@ function renderGateTable() {
     const ready = isGateReady(b);
     const mode = b.assign_mode || 'DEFAULT';
     const dl = String(b.deadline_at || '').slice(0, 16);
-    const stOpts = `<option value="">-- Lô chung / Không gán máy --</option>` + stations.filter(s => !isHandCutStation(s)).map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${fmtStationLabel(s)}</option>`).join('');
+    const stOpts = `<option value="LINH_HOẠT" ${(!b.cut_station||b.cut_station==='LINH_HOẠT')?'selected':''}>LINH_HOẠT (trống tại hiện trường)</option>` + stations.filter(s => !isHandCutStation(s)).map(s => `<option value="${s}" ${(b.cut_station===s||b.print_station===s)?'selected':''}>${fmtStationLabel(s)}</option>`).join('');
     const wOpts = `<option value="">-- Mặc định tổ --</option>` + workers.map(w => `<option value="${w}" ${b.assigned_worker===w?'selected':''}>${w}</option>`).join('');
     const dis = canApp ? '' : 'disabled';
     return `<tr class="${ready?'row-ok':'row-warn'} ${canApp?'':'row-locked'}">
@@ -2669,9 +2677,10 @@ function fmtDims(b) {
   return m ? `${m[1]}×${m[2]}mm` : '';
 }
 function fmtAreaDims(b) {
+  const qty = Math.max(1, Number(b.qty_sheets || 1));
   const area = Number(b.area_num ?? b.area_m2 ?? 0).toFixed(2) + ' m²';
   const dims = fmtDims(b);
-  return dims ? `${area} (${dims})` : area;
+  return dims ? `${qty} tấm · ${dims} · ${area}` : `${qty} tấm · ${area}`;
 }
 function isHandCutStation(st) {
   const u = String(st || '').toUpperCase().replace(/\s+/g, '_');
@@ -2957,7 +2966,7 @@ function renderTomayCard(b, isMine) {
 
   return `<div class="tm-card ${cardCls}">
     <div class="vt-anchor-hdr">
-      <span class="vt-anchor-code">${b.batch_id}</span>
+      <span class="vt-anchor-code" style="cursor:pointer;text-decoration:underline" onclick="openBatchDetailModal('${b.batch_id}')">${b.batch_id}</span>
       <div class="vt-anchor-right">
         <span class="vt-anchor-stage">${st}</span>
         <span class="vt-anchor-scope">${isMine?'GIAO RIÊNG':'CHUNG'}</span>
@@ -3658,16 +3667,42 @@ async function assignBatch(batchId, ord, overrideMachine = '', overrideWorker = 
   pushHist(batchId, `Giao ${worker}@${machine}`, 'ok');
 }
 
+function pickLeastLoadedBySheet(stationsMeta, fieldName, material, items) {
+  const matUp = String(material || '').trim().toUpperCase();
+  const eligible = (stationsMeta || []).filter(s => {
+    if (String(s.trang_thai || 'HOAT_DONG').toUpperCase() !== 'HOAT_DONG') return false;
+    if (String(s.che_do_mac_dinh || 'AUTO').toUpperCase() !== 'AUTO') return false;
+    const allow = String(s.vat_lieu_ho_tro || 'ALL').toUpperCase();
+    if (!allow || allow === 'ALL') return true;
+    return allow.split(',').map(x => x.trim()).includes(matUp);
+  });
+  if (!eligible.length) return 'LINH_HOẠT';
+  const load = new Map(eligible.map(s => [String(s.ma_tram || '').toUpperCase(), 0]));
+  for (const it of items) {
+    if (normStatus(it.status) === 'ĐÃ_CẮT_XONG') continue;
+    const st = String(it[fieldName] || '').toUpperCase();
+    if (load.has(st)) load.set(st, load.get(st) + Number(it.area_num || it.area_m2 || 0));
+  }
+  eligible.sort((a, b) => {
+    const rA = (load.get(String(a.ma_tram || '').toUpperCase()) || 0) / Math.max(1, Number(a.max_m2_ca || 10));
+    const rB = (load.get(String(b.ma_tram || '').toUpperCase()) || 0) / Math.max(1, Number(b.max_m2_ca || 10));
+    return (rA - rB) || (Number(a.uu_tien || 1) - Number(b.uu_tien || 1));
+  });
+  return String(eligible[0].ma_tram || 'LINH_HOẠT').toUpperCase();
+}
 async function autoBalanceAll() {
   const pending = state.items.filter(b => b.status !== 'ĐÃ_CẮT_XONG');
   if (!pending.length) return;
+  const stMeta = CATALOG.stationsMeta || [];
+  const prints = stMeta.filter(s => String(s.loai || '').toUpperCase() === 'IN');
+  const cuts = stMeta.filter(s => String(s.loai || '').toUpperCase() !== 'IN' && String(s.ma_tram || '').toUpperCase() !== 'QC');
   const sorted = pending.slice().sort((a, b) => (a.status==='LỖI_TÁI_NESTING'?0:1) - (b.status==='LỖI_TÁI_NESTING'?0:1) || b.area_num - a.area_num);
   const m = getAssign();
   const updates = [];
   for (const b of sorted) {
     const needPrint = Boolean(b.need_print);
-    const pSt = needPrint ? pickLeastLoaded(getPrinters(), 'print_station', state.items) : '';
-    const cSt = (b.cut_station === 'CẮT_TAY') ? 'CẮT_TAY' : pickLeastLoaded(getCutters().filter(s => s !== 'CẮT_TAY'), 'cut_station', state.items);
+    const pSt = needPrint ? (prints.length ? pickLeastLoadedBySheet(prints, 'print_station', b.material, state.items) : pickLeastLoaded(getPrinters(), 'print_station', state.items)) : '';
+    const cSt = (b.cut_station === 'CẮT_TAY') ? 'CẮT_TAY' : (cuts.length ? pickLeastLoadedBySheet(cuts, 'cut_station', b.material, state.items) : pickLeastLoaded(getCutters().filter(s => s !== 'CẮT_TAY'), 'cut_station', state.items));
     if (needPrint) b.print_station = pSt;
     b.cut_station = cSt;
     const prev = m[b.batch_id] || {};
@@ -4492,6 +4527,7 @@ async function syncCatalogFromBackend() {
       const stages = (d.cong_doan || []).map(x => String(x.ten || x).trim()).filter(Boolean);
 
       CATALOG = {
+        stationsMeta: d.may_tram || [],
         staffMeta: d.nhan_su || [],
         workers: workers.length ? workers : FALLBACK_CATALOG.workers,
         printers: printers.length ? printers : FALLBACK_CATALOG.printers,
@@ -4752,5 +4788,49 @@ liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') l
   </div>
 </div>
 
+
+<div id="batchDetailModal" class="modal hide" onclick="if(event.target===this)this.classList.add('hide')">
+  <div class="modal-card" style="max-width:720px">
+    <div class="modal-hdr">
+      <div>
+        <div id="bdTitle" style="font-weight:800">Chi tiết lô</div>
+        <div id="bdSub" style="font-size:11px;color:var(--muted)"></div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="ghost sm" id="btnCopyAllOrders">Copy tất cả đơn</button>
+        <button type="button" class="ghost sm" onclick="document.getElementById('batchDetailModal').classList.add('hide')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="bdBody"></div>
+  </div>
+</div>
+<script>
+let CURRENT_MODAL_ORDERS = [];
+async function openBatchDetailModal(batchId) {
+  const b = state.items.find(x => x.batch_id === batchId) || { batch_id: batchId };
+  $('batchDetailModal')?.classList.remove('hide');
+  if ($('bdTitle')) $('bdTitle').textContent = `Chi tiết lô · ${batchId}`;
+  if ($('bdSub')) $('bdSub').textContent = `${fmtAreaDims(b)} · VL: ${b.material || '-'} · ${b.status || ''}`;
+  if ($('bdBody')) $('bdBody').innerHTML = 'Đang tải danh sách mã đơn từ ÁNH_XẠ_LÔ_ĐƠN...';
+  CURRENT_MODAL_ORDERS = [];
+  try {
+    const r = await fetch(`${API_URL}?op=chi_tiet_lo&ma_lo=${encodeURIComponent(batchId)}`, { cache: 'no-store' });
+    const d = await r.json();
+    CURRENT_MODAL_ORDERS = Array.isArray(d?.orders) ? d.orders : [];
+    $('bdBody').innerHTML = CURRENT_MODAL_ORDERS.length
+      ? `<table><thead><tr><th>Mã đơn</th><th>Tấm</th><th>Khách</th><th>Ghi chú</th><th></th></tr></thead><tbody>` +
+        CURRENT_MODAL_ORDERS.map(o => `<tr><td><b>${o.order_norm || o.order_raw}</b></td><td>${o.sheet_no || '-'}</td><td>${o.customer || '-'}</td><td>${o.note || ''}</td><td><button type="button" class="ghost sm" onclick="navigator.clipboard?.writeText('${o.order_norm || o.order_raw}');showToast('Đã copy','ok')">Copy</button></td></tr>`).join('') +
+        `</tbody></table>`
+      : `<div style="color:var(--muted)">Chưa có dòng ánh xạ đơn cho lô <b>${batchId}</b> trong tab ÁNH_XẠ_LÔ_ĐƠN.</div>`;
+  } catch (_) {
+    if ($('bdBody')) $('bdBody').innerHTML = '<div style="color:var(--err)">Lỗi tải chi tiết lô.</div>';
+  }
+}
+document.getElementById('btnCopyAllOrders')?.addEventListener('click', () => {
+  const txt = CURRENT_MODAL_ORDERS.map(o => o.order_norm || o.order_raw).filter(Boolean).join('\n');
+  navigator.clipboard?.writeText(txt);
+  showToast(`Đã copy ${CURRENT_MODAL_ORDERS.length} mã đơn`, 'ok');
+});
+</script>
 </body>
 </html>
