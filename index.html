@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v58.9-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v59.0-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1318,7 +1318,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v58.9-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.0-FULL</span></div>
       </div>
     </div>
 
@@ -3177,10 +3177,35 @@ function getRoleCategory(roleStageText) {
   return 'CUT';
 }
 
+function findStageMeta(roleStageText) {
+  const target = String(roleStageText || AUTH?.stage || '').trim().toLowerCase();
+  const list = CATALOG.stagesMeta || [];
+  if (!target || !list.length) return null;
+  return list.find(s => s.ten.toLowerCase() === target)
+    || list.find(s => target.includes(s.ten.toLowerCase()) || s.ten.toLowerCase().includes(target))
+    || null;
+}
+
 function getDeptAction(b, roleStageText) {
   const st = normStatus(b.status);
   const roleCat = getRoleCategory(roleStageText);
   const isQcDone = getSheetTerminalSet().has(st);
+  const sm = findStageMeta(roleStageText);
+
+  if (sm && sm.action_code) {
+    const label = sm.button_label || sm.action_code;
+    const station = sm.station_default || (roleCat === 'PRINT' ? (b.print_station || 'IN_1') : (roleCat === 'CUT' ? (b.cut_station || 'CẮT_1') : 'QC'));
+    const bucket = classifyTrelloBucketForRole(b, roleStageText);
+    const isDone = bucket === 'DONE' || isQcDone;
+    const isTodo = bucket === 'TODO';
+    if (isDone) {
+      return { station, action: sm.action_code, label: 'ĐÃ ' + sm.ten.toUpperCase(), cls: 'ghost', hint: 'Đã hoàn tất công đoạn', disabled: true };
+    }
+    if (isTodo) {
+      return { station, action: sm.action_code, label: 'CHỜ ' + sm.ten.toUpperCase(), cls: 'ghost', hint: 'Chờ công đoạn trước', disabled: true };
+    }
+    return { station, action: sm.action_code, label, cls: (roleCat === 'QC' || roleCat === 'DESIGN' || roleCat === 'PLAN') ? 'btn-update' : 'ok', hint: sm.next_status ? ('Chuyển → ' + sm.next_status) : '' };
+  }
 
   if (roleCat === 'DESIGN') {
     if (!isReleasedToShop(b)) return { station: 'TK', action: 'DUYỆT_CỬA', label: 'DUYỆT & ĐẨY LÔ', cls: 'btn-update', hint: 'Mở cửa cho Tổ máy' };
@@ -4887,7 +4912,19 @@ async function syncCatalogFromBackend() {
       const cutters = stationsRows.filter(x => String(x.loai || '').toUpperCase() !== 'IN' && String(x.ma_tram).toUpperCase() !== 'QC').map(x => String(x.ma_tram).toUpperCase());
       const stations = stationsRows.map(x => String(x.ma_tram).toUpperCase());
       const notes = (d.luu_y || []).map(x => String(x.noi_dung || x).trim()).filter(Boolean);
-      const stages = (d.cong_doan || []).map(x => String(x.ten || x).trim()).filter(Boolean);
+      const stagesMeta = (d.cong_doan || []).map((x, idx) => {
+        if (typeof x === 'string') return { ten: x.trim(), trang_thai: 'HOAT_DONG', thu_tu: idx + 1 };
+        return {
+          ten: String(x.ten || x.name || '').trim(),
+          trang_thai: String(x.trang_thai || 'HOAT_DONG').trim().toUpperCase(),
+          thu_tu: Number(x.thu_tu || (idx + 1)),
+          button_label: String(x.button_label || '').trim(),
+          action_code: String(x.action_code || '').trim().toUpperCase(),
+          next_status: String(x.next_status || '').trim().toUpperCase(),
+          station_default: String(x.station_default || '').trim().toUpperCase()
+        };
+      }).filter(x => x.ten && x.trang_thai !== 'NGUNG').sort((a,b) => a.thu_tu - b.thu_tu);
+      const stages = stagesMeta.map(x => x.ten);
 
       CATALOG = {
         stationsMeta: d.may_tram || [],
@@ -4898,6 +4935,7 @@ async function syncCatalogFromBackend() {
         stations: stations.length ? stations : FALLBACK_CATALOG.stations,
         notes: notes.length ? notes : FALLBACK_CATALOG.notes,
         stages: stages.length ? stages : FALLBACK_CATALOG.stages,
+        stagesMeta: stagesMeta,
         config: Object.assign({}, FALLBACK_CATALOG.config, d.cau_hinh || {}, {
           terminal_statuses: (d.cau_hinh && Array.isArray(d.cau_hinh.terminal_statuses) && d.cau_hinh.terminal_statuses.length)
             ? d.cau_hinh.terminal_statuses
