@@ -1944,7 +1944,7 @@
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbyEWB48NK9ErbyKBAMn_98H4D0zAfI5IcsJCWdVBgR7hMm0M1nkQrK08HuG0ot5_4lF6w/exec';
+const API_URL = 'https://nth-mes-gateway.chiendx-work1.workers.dev';
 const LS = { board:'nth_b_v5', auth:'nth_a_v5', assign:'nth_as_v5', workers:'nth_w_v5', hist:'nth_h_v5', sheets:'nth_s_v5', outbox:'nth_o_v5' };
 let CATALOG = {
   workers: [],
@@ -3339,22 +3339,43 @@ function renderLookupCard(b, ord) {
 function updateOutboxBtn(q) {
   const btn = $('btnRetry'); btn.disabled = !q.length; btn.textContent = `Gửi lại (${q.length})`;
 }
-async function postJson(payload) {
-  const reqPayload = Object.assign({ request_id: 'REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2,6) }, payload);
-  try {
-    const r = await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(reqPayload)});
-    const txt = await r.text();
-    let d = null;
-    try { d = JSON.parse(txt); } catch(_){}
-    if (d && d.ok === false) {
-      showToast('BE từ chối: ' + (d.loi || d.error || 'KHONG_HOP_LE'), 'err');
-      return { ok:false, data:d };
+async function postJson(payload, retries = 2) {
+  const reqPayload = Object.assign(
+    { request_id: payload.request_id || ('REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2,6)) },
+    payload
+  );
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(reqPayload)
+      });
+      const txt = await r.text();
+      let d = null;
+      try { d = JSON.parse(txt); } catch (_) {}
+      if (d && d.ok === false) {
+        const errCode = String(d.loi || d.error || '').toUpperCase();
+        if ((errCode.includes('LOCK') || errCode.includes('BAN')) && attempt < retries) {
+          await new Promise(res => setTimeout(res, 450 + attempt * 350));
+          continue;
+        }
+        showToast('BE từ chối: ' + (d.loi || d.error || 'KHONG_HOP_LE'), 'err');
+        return { ok: false, data: d };
+      }
+      return { ok: true, data: d };
+    } catch (_) {
+      if (attempt < retries) {
+        await new Promise(res => setTimeout(res, 500 + attempt * 400));
+        continue;
+      }
+      const q = getOutbox();
+      q.push(reqPayload);
+      localStorage.setItem(LS.outbox, JSON.stringify(q));
+      updateOutboxBtn(q);
+      showToast('Đã lưu vào hàng đợi gửi lại (Outbox)', 'warn');
+      return { ok: false, queued: true };
     }
-    return { ok:true, data:d };
-  } catch(_) {
-    const q = getOutbox(); q.push(reqPayload); localStorage.setItem(LS.outbox,JSON.stringify(q)); updateOutboxBtn(q);
-    showToast('Đã lưu vào hàng đợi gửi lại (Outbox)', 'warn');
-    return { ok:false, queued:true };
   }
 }
 async function retryOutbox() {
