@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v59.0-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v59.1-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1306,6 +1306,61 @@
       .vt-trello-board { grid-template-columns:1fr; }
     }
 
+
+    /* v59.1 OrderNumber Dispatch for Check don - Gia cong - Dong goi */
+    .gc-dispatch-bar {
+      background:#f8fafc;
+      border:1px solid var(--line2);
+      border-radius:10px;
+      padding:10px 12px;
+      margin-bottom:10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .gc-dispatch-row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+    }
+    .gc-order-card {
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:10px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .gc-order-head {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .gc-order-code {
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-weight:900;
+      font-size:13px;
+      color:var(--navy);
+    }
+    .gc-chips {
+      display:flex;
+      gap:4px;
+      flex-wrap:wrap;
+    }
+    .gc-chip {
+      font-size:10.5px;
+      font-weight:700;
+      padding:2px 7px;
+      border-radius:999px;
+      background:#eff6ff;
+      color:var(--accent);
+      border:1px solid #bfdbfe;
+    }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1318,7 +1373,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.0-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.1-FULL</span></div>
       </div>
     </div>
 
@@ -1769,6 +1824,31 @@
             <button type="button" class="ghost sm" id="btnVtToggleDone">Thu gọn Đã làm</button>
           </div>
           <div id="vtWipAlert" class="wip-banner hide"></div>
+        </div>
+        <div class="gc-dispatch-bar hide" id="gcDispatchPanel">
+          <div class="gc-dispatch-row">
+            <b style="font-size:12px;color:var(--navy)">Điều phối Check đơn → Gia công → Đóng gói (theo OrderNumber)</b>
+            <span class="pill info" id="gcSelectedCount">Đã chọn: 0 đơn</span>
+            <span class="pill" id="gcBatchSummary">0 lô · 0 tấm</span>
+          </div>
+          <div class="gc-dispatch-row">
+            <select id="gcDispatchMode" style="font-size:11.5px;padding:4px 7px">
+              <option value="SINGLE_ORDER">1. Theo từng OrderNumber</option>
+              <option value="BATCH_ORDERS">2. Theo lô (nhiều OrderNumber)</option>
+              <option value="QTY_SPLIT">3. Chia theo số lượng (đơn loạt)</option>
+            </select>
+            <select id="gcTargetType" style="font-size:11.5px;padding:4px 7px">
+              <option value="PERSON">Giao cho 1 người</option>
+              <option value="GROUP">Giao cho 1 nhóm người</option>
+            </select>
+            <select id="gcSingleWorker" style="font-size:11.5px;padding:4px 7px"></select>
+            <input id="gcGroupWorkers" placeholder="Nhóm người (vd: Trang, Chi, Huy)..." style="min-width:190px;font-size:11.5px;padding:4px 8px" class="hide" />
+            <input id="gcSplitQty" type="number" min="1" value="10" style="width:76px;font-size:11.5px;padding:4px 6px" title="Số lượng mỗi phần chia (nếu đơn loạt)" />
+            <button type="button" class="ok sm" id="btnGcAssignSelected">Giao việc đã chọn</button>
+            <button type="button" class="ghost sm" id="btnGcSelectAll">Chọn tất cả</button>
+            <button type="button" class="ghost sm" id="btnGcClearSel">Bỏ chọn</button>
+          </div>
+          <div id="gcOrderListArea" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px"></div>
         </div>
         <div class="vt-trello-board" id="vtTrelloBoard">
           <div class="vt-col col-todo" id="vtColTodo">
@@ -5395,5 +5475,193 @@ document.getElementById('btnVtToggleDone')?.addEventListener('click', () => {
   const isCollapsed = col.classList.toggle('collapsed');
   if (btn) btn.textContent = isCollapsed ? 'Mở cột Đã làm' : 'Thu gọn Đã làm';
 });</script>
+<script>
+(function initOrderNumberDispatchV591(){
+  const GC_SELECTED = new Set();
+  const GC_ASSIGN_KEY = 'nth_gc_order_assign_v1';
+  function getGcAssign() { try { return JSON.parse(localStorage.getItem(GC_ASSIGN_KEY)||'{}'); } catch(_) { return {}; } }
+  function saveGcAssign(m) { try { localStorage.setItem(GC_ASSIGN_KEY, JSON.stringify(m)); } catch(_) {} }
+
+  function isGcStageActive() {
+    const sel = ($('vtStageFilter')?.value || 'AUTO').toLowerCase();
+    const authSt = String(AUTH?.stage || '').toLowerCase();
+    const cur = sel === 'auto' ? authSt : sel;
+    return cur.includes('check') || cur.includes('gia công') || cur.includes('đóng gói') || cur.includes('xuất kho');
+  }
+
+  function buildOrderRowsFromState() {
+    const rows = [];
+    (state.items || []).forEach(b => {
+      const ordList = Array.isArray(b.orders) && b.orders.length
+        ? b.orders
+        : String(b.order_norm || b.orders_text || '').split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
+      const qtyTotal = Math.max(1, Number(b.qty_sheets || ordList.length || 1));
+      if (ordList.length) {
+        ordList.forEach((o, i) => {
+          rows.push({
+            key: `${b.batch_id}::${o}`,
+            batch_id: b.batch_id,
+            design_tag: b.design_tag || b.batch_id,
+            order_number: o,
+            qty: Math.max(1, Math.round(qtyTotal / ordList.length)),
+            status: b.status || 'CHỜ_CHECK_DON',
+            customer: b.customer || '',
+            material: b.material || ''
+          });
+        });
+      } else {
+        rows.push({
+          key: `${b.batch_id}::${b.batch_id}`,
+          batch_id: b.batch_id,
+          design_tag: b.design_tag || b.batch_id,
+          order_number: b.batch_id,
+          qty: qtyTotal,
+          status: b.status || 'CHỜ_CHECK_DON',
+          customer: b.customer || '',
+          material: b.material || ''
+        });
+      }
+    });
+    return rows;
+  }
+
+  function syncGcWorkersSelect() {
+    const sel = $('gcSingleWorker');
+    if (!sel) return;
+    const workers = getWorkers();
+    const cur = sel.value;
+    sel.innerHTML = workers.map(w => `<option value="${String(w).replace(/"/g,'&quot;')}">${w}</option>`).join('');
+    if (cur && workers.includes(cur)) sel.value = cur;
+  }
+
+  function renderGcDispatchPanel() {
+    const panel = $('gcDispatchPanel');
+    if (!panel) return;
+    const active = isGcStageActive();
+    panel.classList.toggle('hide', !active);
+    if (!active) return;
+
+    syncGcWorkersSelect();
+    const targetType = $('gcTargetType')?.value || 'PERSON';
+    $('gcSingleWorker')?.classList.toggle('hide', targetType !== 'PERSON');
+    $('gcGroupWorkers')?.classList.toggle('hide', targetType !== 'GROUP');
+
+    const rows = buildOrderRowsFromState().slice(0, 30);
+    const assignMap = getGcAssign();
+    const selectedRows = rows.filter(r => GC_SELECTED.has(r.key));
+    const batchSet = new Set(selectedRows.map(r => r.batch_id));
+    const qtySum = selectedRows.reduce((s, r) => s + Number(r.qty || 1), 0);
+
+    if ($('gcSelectedCount')) $('gcSelectedCount').textContent = `Đã chọn: ${selectedRows.length} đơn`;
+    if ($('gcBatchSummary')) $('gcBatchSummary').textContent = `${batchSet.size} lô · ${qtySum} tấm`;
+
+    const area = $('gcOrderListArea');
+    if (!area) return;
+    if (!rows.length) {
+      area.innerHTML = '<div style="font-size:12px;color:var(--muted)">Chưa có OrderNumber trong dữ liệu lô hiện tại.</div>';
+      return;
+    }
+
+    area.innerHTML = rows.map(r => {
+      const checked = GC_SELECTED.has(r.key) ? 'checked' : '';
+      const curAs = assignMap[r.key];
+      const asText = curAs
+        ? (curAs.mode === 'GROUP' ? `Nhóm: ${(curAs.workers||[]).join(', ')}` : `Người: ${curAs.worker || ''}`) + (curAs.split_qty ? ` · ${curAs.split_qty}/phần` : '')
+        : 'Chưa giao';
+      return `<div class="gc-order-card">
+        <div class="gc-order-head">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0">
+            <input type="checkbox" class="gc-chk" data-key="${r.key}" ${checked} />
+            <span class="gc-order-code">${r.order_number}</span>
+          </label>
+          <span class="pill">${r.batch_id}</span>
+        </div>
+        <div class="gc-chips">
+          <span class="gc-chip">SL: ${r.qty}</span>
+          <span class="gc-chip">${r.material || '-'}</span>
+          <span class="gc-chip">${r.status}</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">${asText}</div>
+      </div>`;
+    }).join('');
+
+    area.querySelectorAll('.gc-chk').forEach(chk => {
+      chk.addEventListener('change', () => {
+        const k = chk.dataset.key;
+        if (chk.checked) GC_SELECTED.add(k); else GC_SELECTED.delete(k);
+        renderGcDispatchPanel();
+      });
+    });
+  }
+
+  $('gcDispatchMode')?.addEventListener('change', renderGcDispatchPanel);
+  $('gcTargetType')?.addEventListener('change', renderGcDispatchPanel);
+  $('btnGcSelectAll')?.addEventListener('click', () => {
+    buildOrderRowsFromState().slice(0, 30).forEach(r => GC_SELECTED.add(r.key));
+    renderGcDispatchPanel();
+  });
+  $('btnGcClearSel')?.addEventListener('click', () => { GC_SELECTED.clear(); renderGcDispatchPanel(); });
+
+  $('btnGcAssignSelected')?.addEventListener('click', async () => {
+    const mode = $('gcDispatchMode')?.value || 'SINGLE_ORDER';
+    const targetType = $('gcTargetType')?.value || 'PERSON';
+    const splitQty = Math.max(1, Number($('gcSplitQty')?.value || 10));
+    const singleWorker = ($('gcSingleWorker')?.value || '').trim();
+    const groupWorkers = String($('gcGroupWorkers')?.value || '').split(/[,;]+/).map(s=>s.trim()).filter(Boolean);
+    const workers = targetType === 'GROUP' ? groupWorkers : (singleWorker ? [singleWorker] : []);
+    if (!workers.length) return showToast('Chọn người nhận hoặc nhập nhóm người trước', 'warn');
+
+    const rows = buildOrderRowsFromState().filter(r => GC_SELECTED.has(r.key));
+    if (!rows.length) return showToast('Chọn ít nhất 1 OrderNumber để giao việc', 'warn');
+
+    const map = getGcAssign();
+    const updates = [];
+    rows.forEach((r, idx) => {
+      const assigned = targetType === 'GROUP' ? workers : [workers[idx % workers.length]];
+      const parts = mode === 'QTY_SPLIT' ? Math.max(1, Math.ceil(Number(r.qty || 1) / splitQty)) : 1;
+      map[r.key] = {
+        mode: targetType,
+        dispatch_mode: mode,
+        worker: assigned[0],
+        workers: assigned,
+        split_qty: mode === 'QTY_SPLIT' ? splitQty : 0,
+        parts,
+        at: Date.now()
+      };
+      updates.push({
+        batch_id: r.batch_id,
+        order_number: r.order_number,
+        dispatch_mode: mode,
+        target_type: targetType,
+        assigned_worker: assigned.join(', '),
+        split_qty: mode === 'QTY_SPLIT' ? splitQty : r.qty
+      });
+    });
+    saveGcAssign(map);
+    renderGcDispatchPanel();
+    pushHist('GIAO GC', `${rows.length} đơn (${mode}/${targetType})`, 'ok');
+    showToast(`Đã giao ${rows.length} OrderNumber cho ${targetType === 'GROUP' ? 'nhóm ' + workers.join(', ') : workers[0]}`, 'ok');
+
+    await postJson({
+      op: 'giao_viec_hang_loat',
+      request_id: 'GC_' + Date.now(),
+      actor: actor(),
+      stage: 'Gia công',
+      dispatch_mode: mode,
+      target_type: targetType,
+      updates
+    }, 1);
+  });
+
+  const prevRender = window.renderViecToiBoard;
+  if (typeof prevRender === 'function') {
+    window.renderViecToiBoard = function() {
+      prevRender();
+      renderGcDispatchPanel();
+    };
+  }
+  setTimeout(renderGcDispatchPanel, 250);
+})();
+</script>
 </body>
 </html>
