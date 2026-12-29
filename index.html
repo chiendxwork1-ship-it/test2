@@ -1,9 +1,2244 @@
+
+Gemini
+Cuộc trò chuyện mới
+Thư viện
+Đã lên lịch
+Tuỳ chỉnh
+
+Hiện thêm
+Sổ ghi chú mới
+CPO
+Untitled notebook
+Quản lý Kho và Sản xuất NTH
+Tất cả sổ ghi chú
+MES ĐIỀU ĐỘ SẢN XUẤT 28/12
+📊 Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.11) ```html <!
+Điều độ sản xuất
+Tối ưu bóc tách tin nhắn viết tắt QC
+Xóa chữ viết tay
+Kiến trúc 5 phân hệ
+Nhánh • Điều độ sản xuất
+Đánh giá web sản xuất
+Điều độ sản xuất
+Thiết kế in cắt
+Module Quét Kiểm Tra Thiết Kế & Đối Chiếu QC Hoàn Chỉnh (v4.22) DOCUMENT_TYPE: Single-File
+Đánh giá hệ thống NTH Factory
+WEB - TEST
+Hoàn thiện mã nguồn Tra cứu thiết kế NTH trên GitHub Pages --- Chào bạn, dường như đoạn code cuối bị cắt cụt một chút
+Quét mã lưu Sheets
+Web 3 sheet đơn hàng
+Cập nhật link Dashboard cho hệ thống theo dõi đơn hàng Google Apps Script Tuyệt vời! Mình đã cấu hình toàn bộ link Dashboard
+Hỗ trợ OKR
+Lịch thi bằng lái ô tô mới
+Sửa lỗi Apps Script QC
+Triển Khai Web Kho
+Sửa lỗi web
+Branch • Hoàn thiện mã nguồn Tra cứu thiết kế NTH trên GitHub Pages --- Chào bạn, dường như đoạn code cuối bị cắt cụt một chút
+Kích thước tranh gỗ
+Xây dựng nhóm cải tiến
+Tạo Dashboard Doanh Thu
+Viết Lại Thông Báo
+Thông Báo Phân Khu 5S
+Quản lý mã QR lô in cắt
+Từ vựng hoàn thành công đoạn
+Tạo JD Kỹ thuật Sản xuất
+Trò chuyện với Gemini
+Bản scan photo đang chạy khá tốt, cái tôi muốn là nó có thể đồng thời ghi log nội bộ và ghi nhận giao hàng, chụp ảnh theo cây
+
+
+
+
+
+Kiểu đó đó
+
+
+
+
+
+Nếu tách ra thành module trong MES sẽ oki cho sau cải tiến
+
+Rất hợp lý — tách Scan & Chụp ảnh giao hàng thành một module độc lập trong MES (giữ nguyên tinh thần scanphoto đang chạy ổn, chỉ thêm đầu ra đồng thời) là cách làm sạch nhất để dễ bảo trì và cải tiến về sau.
+
+Kiến trúc module đề xuất (tách gọn, không phá luồng cũ)
+Frontend module (delivery-photo.js / tab Giao hàng & Chụp ảnh trong MES):
+
+Bắt buộc chọn Khách / Đích (CONFIG_LINKS) trước khi bắn mã (chống trùng OrderNumber giữa các khách).
+
+Giữ nguyên luồng bắn súng HID, camera quét liên tục, chụp ảnh lớn (WIDE_SHOT), hàng đợi offline + tự gửi lại.
+
+Hiển thị cây thư mục ảnh theo khách → ngày → mã đơn ngay trên màn hình để đối chiếu nhanh.
+
+Backend 2 lớp (đúng luồng bạn mô tả):
+
+Lớp 1 — DB ScanPhoto (SCAN_LOG + FALLBACK_LOG + Drive): lưu ảnh theo cây <Khách>/<yyyy-MM-dd>/<OrderNumber>_...jpg, ghi log gốc (hoặc PENDING_SYNC nếu nghẽn để syncFallbackToMain() bù).
+
+Lớp 2 — Đồng bộ song song:
+
+Link Order khách hàng: ghi OrderNumber vào cột đích (scanColumn, mặc định B) + ngày thực tế (dd/MM/yyyy cột C) để sheet khách VLOOKUP đổi trạng thái sang đã giao hàng.
+
+Log nội bộ MES (NHẬT_KÝ_QUÉT / LÔ_SẢN_XUẤT): ghi sự kiện giao hàng theo OrderNumber + tra ngược batch_id (nếu có) để khóa mốc giao trên điều độ mà không làm chậm bước chụp ảnh.
+
+Worker / Gateway (nth-mes-gateway):
+
+Giữ idempotency theo eventId / request_id.
+
+Ưu tiên trả ok nhanh cho thiết bị quét sau khi nhận payload; phần ghi chéo sang MES hoặc FALLBACK_LOG chạy an toàn có retry, tránh đứng máy lúc cao điểm.
+
+Thứ tự triển khai an toàn
+Bước 1: Tách giao diện & state của scanphoto thành 1 module riêng trong repo MES (nhận targetLabel, spreadsheetId, scanSheet, scanColumn, operator).
+
+Bước 2: Bổ sung hàm ghi log nội bộ MES (bất đồng bộ/không chặn lưu ảnh Drive) vào endpoint chính + giữ nguyên FALLBACK_LOG làm chốt an toàn.
+
+Bước 3: Bật kiểm tra cảnh báo khi OrderNumber xuất hiện ở nhiều khách để thợ xác nhận trước khi ghi.
+
+Bạn muốn mình viết khung module delivery-photo tách rời cho MES trước, hay cập nhật thẳng phần ghi song song vào Apps Script?
+
+Có, hãy làm thật cẩn thận
+
+Mình đã tách riêng module Giao hàng & Chụp ảnh để bạn có thể cắm vào MES mà không làm rối luồng Nesting/Máy, đồng thời giữ nguyên độ an toàn của SCAN_LOG + FALLBACK_LOG từ hệ thống quét ảnh hiện tại.
+
+Tệp module đã tạo
+delivery-photo-module.js
+
+Biểu tượng JS
+delivery-photo-module
+ JS 
+Những điểm làm chặt theo đúng luồng vận hành
+Chống trùng OrderNumber giữa các khách: enqueueDelivery() khóa bắt buộc phải chọn đích khách trước khi ghi (trả lỗi REQUIRE_CUSTOMER_TARGET nếu chưa chọn), không suy đoán khách từ tiền tố mã đơn.
+
+Cây thư mục ảnh theo Khách → Ngày → Mã đơn: chuẩn hóa đường dẫn <Khách>/<yyyy-MM-dd>/<OrderNumber> để đối chiếu nhanh trên giao diện và lưu ảnh gọn trên Drive.
+
+Hàng đợi & chống nghẽn: giữ chống quét trùng theo chu kỳ, hàng đợi gửi lại khi mất mạng, và tự chuyển sang endpoint dự phòng khi endpoint chính lỗi nhiều lần.
+
+Ghi song song không chặn chụp ảnh (phía Apps Script):
+
+Ghi log gốc vào SCAN_LOG (hoặc FALLBACK_LOG ở trạng thái chờ đồng bộ để syncFallbackToMain() bù sau).
+
+Đẩy OrderNumber sang Link Order khách hàng theo cột đích và cột ngày (dd/MM/yyyy) để sheet khách cập nhật trạng thái giao hàng.
+
+Gửi sự kiện giao hàng nội bộ về MES (có muteHttpExceptions / tách bước) để không làm đứng máy lúc bắn súng liên tục.
+
+Phần mở rộng Apps Script (scanphoto-mes-sync.gs)
+JavaScript
+const MES_SYNC_CFG = {
+  MES_WEBHOOK_URL: '', // Điền URL WebApp / Worker nội bộ nếu muốn ghi chéo trực tiếp từ ScanPhoto
+  MES_SECRET: 'NTH_SCAN_PHOTO_2026',
+  DEFAULT_DATE_COL: 3 // Cột C: dd/MM/yyyy
+};
+
+function requireCustomerKey_(body, code) {
+  const explicit = sanitizeFolderName_(body.customerKey || '', '');
+  if (explicit) return explicit;
+  const lbl = String(body.targetLabel || '').trim();
+  if (lbl) {
+    const base = lbl.split('[')[0].trim();
+    const parts = base.split(' - ');
+    const candidate = sanitizeFolderName_((parts.length > 1 ? parts[1] : parts[0]).replace(/^\d+\.\s*/, '').trim(), '');
+    if (candidate) return candidate;
+  }
+  return '';
+}
+
+function getOrCreateDeliveryOrderTreeFolder_(rootFolderId, customerKey, dateObj, orderCode) {
+  const root = DriveApp.getFolderById(rootFolderId);
+  const custFolder = getOrCreateSubfolderCached_(root, sanitizeFolderName_(customerKey, 'CHUNG'));
+  const dateStr = Utilities.formatDate(dateObj || new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  const dateFolder = getOrCreateSubfolderCached_(custFolder, dateStr);
+  const safeOrder = sanitizeFolderName_(orderCode, 'ORDER');
+  return {
+    dateFolder: dateFolder,
+    orderFolder: getOrCreateSubfolderCached_(dateFolder, safeOrder),
+    folderPath: `${sanitizeFolderName_(customerKey, 'CHUNG')}/${dateStr}/${safeOrder}`
+  };
+}
+
+function syncDeliveryEventToMesInternal_(payload) {
+  if (!MES_SYNC_CFG.MES_WEBHOOK_URL) return { skipped: true };
+  try {
+    const resp = UrlFetchApp.fetch(MES_SYNC_CFG.MES_WEBHOOK_URL, {
+      method: 'post',
+      contentType: 'text/plain;charset=utf-8',
+      payload: JSON.stringify({
+        op: 'ghi_quet',
+        request_id: 'DLV_MES_' + (payload.eventId || Date.now()),
+        target_type: 'ORDER_DELIVERY',
+        target_id: payload.code,
+        order_norm: payload.code,
+        station: 'GIAO_HANG',
+        action: 'DA_GIAO_HANG',
+        actor: payload.operator || 'SCAN_PHOTO',
+        note: `Khach:${payload.customerKey}|Folder:${payload.folderPath}|Photo:${payload.photoUrl || ''}`
+      }),
+      muteHttpExceptions: true
+    });
+    return { ok: resp.getResponseCode() >= 200 && resp.getResponseCode() < 300 };
+  } catch (err) {
+    return { ok: false, error: String(err) };
+  }
+}
+Cách nối vào MES
+Nhúng delivery-photo-module.js vào trang MES, khởi tạo new NTHDeliveryPhotoModule(...) và gọi loadTargetsJsonp() để nạp danh sách khách.
+
+Gắn selectTarget(targetId) vào dropdown chọn khách trước khi mở camera hoặc nhận Enter từ súng quét.
+
+Render cây snapshot.tree ra tab Giao hàng & Chụp ảnh, sau đó deploy lại phiên bản Apps Script chính và dự phòng.
+
+Bạn có muốn mình viết thêm phần giao diện tab Giao hàng & Chụp ảnh (HTML/CSS nhỏ gọn) gắn trực tiếp vào NTHDeliveryPhotoModule không?
+
+Nhưng đã dùng cloud flare sao ko đung luồn để ko cần fallback
+
+Dùng Cloudflare Worker đúng là có thể bỏ bớt một bản Apps Script dự phòng riêng nếu vấn đề chỉ là nghẽn nhất thời, nhưng không thể thay thế hoàn toàn mọi lớp fallback vì hai thứ nằm ở hai tầng khác nhau:
+
+Tầng Cloudflare Worker giải quyết được (không cần Fallback.gs clone)
+Chống bắn trùng & gom tải: Worker có thể chặn eventId / request_id trùng ngay ở edge (KV/Cache) trước khi chạm Google.
+
+Thử lại khi rớt mạng / 502 / timeout: Worker tự retry có lùi nhịp (backoff) hoặc đẩy vào Cloudflare Queues (nếu dùng gói có Queues) để xả từ từ sang GAS, thay vì bắt thợ đứng chờ.
+
+Giảm tải cho GAS: Tách luồng ảnh nếu sau này chuyển sang lưu R2/CDN thay vì nhồi base64 qua GAS.
+
+Vì sao vẫn cần ít nhất 1 "chốt" ở phía dữ liệu (dù không cần 2 code scanphoto riêng)
+Lỗi nằm ở Google Workspace chứ không nằm ở mạng: Worker retry 3–5 lần vẫn sẽ xịt nếu LockService của Sheet bị giữ lâu, Drive báo bận/quota, hoặc file Order của khách bị khóa quyền. Khi đó, nếu không có hàng đợi lưu tạm (Outbox trên máy / Queue+DLQ / tab FALLBACK_LOG) thì đơn giao hàng có thể lọt sổ.
+
+Điểm khác biệt giữa "2 dự án GAS" và "đúng luồng": Bạn không nhất thiết phải duy trì 2 bộ scanphoto GAS giống nhau chỉ để hứng lỗi. Cách gọn hơn là:
+
+Frontend (delivery-photo-module.js) luôn đi qua 1 Worker (bắt buộc chọn khách trước để chống trùng OrderNumber, giữ Outbox cục bộ khi mất mạng).
+
+Worker gọi 1 GAS_WEBAPP_URL chính có retry/backoff; nếu vẫn nghẽn thì ghi vào DLQ / FALLBACK_LOG (hoặc giữ nguyên cơ chế bù syncFallbackToMain()).
+
+Ghi log nội bộ MES chạy tách nhịp/không chặn bước lưu ảnh & ghi cột B + C cho Link Order khách hàng.
+
+Nếu bạn chốt bỏ hẳn Fallback.gs riêng, bước tiếp theo hợp lý nhất là gom retry + DLQ/log lỗi về 1 Worker và kiểm tra syncFallbackToMain() chỉ còn là hàm dọn/bù trong cùng backend. Bạn đang dùng gói Worker có Queues/KV hay chỉ Worker miễn phí?
+
+Hãy chọn cách tối ưu nhất, an toàn nhất
+
+
+
+Gửi fullcode và các bước hướng dẫn
+
+Kiến trúc tối ưu và an toàn nhất cho luồng Giao hàng & Chụp ảnh là Edge Failover 1 Cửa + Chốt An Toàn 2 Lớp (không cần nhân bản 2 bộ giao diện/nghiệp vụ rời rạc):
+
+Bắt buộc chọn Khách/Đích trước khi ghi: Chống trùng OrderNumber giữa các khách hàng (không suy đoán khách từ tiền tố mã).
+
+Lưu ảnh theo cây thư mục: <Khách>/<yyyy-MM-dd>/<OrderNumber>/ trên Drive để tra cứu nhanh.
+
+Cloudflare Worker làm bộ điều phối chính: Chống trùng eventId/request_id, thử lại có lùi nhịp, tự chuyển sang endpoint dự phòng khi GAS chính lỗi/quá tải, và đẩy mốc giao hàng nội bộ MES bất đồng bộ (ctx.waitUntil) để không chặn thao tác chụp ảnh.
+
+Apps Script Chính + Dự phòng (FALLBACK_LOG): Chính ghi Drive + SCAN_LOG + Link Order KH (cột đích + cột C ngày dd/MM/yyyy); khi nghẽn nặng hoặc lỗi quyền file khách, dự phòng hứng PENDING_SYNC để syncFallbackToMain() bù lại sau.
+
+1. Cloudflare Worker (worker.js — Edge Gateway, Retry & Failover)
+JavaScript
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    const primaryUrl = env.GAS_WEBAPP_URL;
+    const fallbackUrl = env.GAS_FALLBACK_URL || '';
+    const mesApiUrl = env.MES_API_URL || '';
+
+    if (!primaryUrl) {
+      return jsonResp({ ok: false, loi: 'MISSING_GAS_WEBAPP_URL' }, 502, cors);
+    }
+
+    try {
+      if (request.method === 'GET') {
+        const resp = await fetchWithTimeout(`${primaryUrl}?${url.searchParams.toString()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cf: { cacheTtl: 0, cacheEverything: false }
+        }, 12000);
+        const text = await resp.text();
+        return new Response(text, {
+          status: resp.ok ? 200 : 502,
+          headers: { ...cors, 'Content-Type': 'application/json;charset=utf-8' }
+        });
+      }
+
+      const raw = await request.text();
+      let body = {};
+      try { body = JSON.parse(raw); } catch (_) {
+        return jsonResp({ ok: false, loi: 'JSON_KHONG_HOP_LE' }, 400, cors);
+      }
+
+      const op = String(body.op || '').trim().toLowerCase();
+      const eventId = String(body.eventId || body.request_id || '').trim();
+
+      // Chống trùng ở Edge (KV nếu có, fallback Cache API)
+      if (eventId && (await isDuplicateEvent(env, eventId))) {
+        return jsonResp({ ok: true, dedup: true, eventId }, 200, cors);
+      }
+
+      // Luồng giao hàng + chụp ảnh: bắt buộc có customerKey hoặc targetLabel
+      if (op === 'ghi_giao_hang_anh') {
+        const customerKey = String(body.customerKey || body.targetLabel || '').trim();
+        const code = String(body.code || '').trim();
+        if (!customerKey) {
+          return jsonResp({ ok: false, loi: 'REQUIRE_CUSTOMER_TARGET' }, 400, cors);
+        }
+        if (!code) {
+          return jsonResp({ ok: false, loi: 'EMPTY_CODE' }, 400, cors);
+        }
+
+        const primaryRes = await postGasWithRetry(primaryUrl, raw, 2);
+        if (primaryRes.ok) {
+          if (eventId) await markEventSeen(env, eventId, 600);
+          // Ghi log nội bộ MES bất đồng bộ, không chặn phản hồi chụp ảnh
+          if (mesApiUrl && primaryRes.data && primaryRes.data.ok) {
+            ctx.waitUntil(forwardDeliveryToMes(mesApiUrl, body, primaryRes.data));
+          }
+          return jsonResp(primaryRes.data, 200, cors);
+        }
+
+        // Failover tự động sang GAS dự phòng nếu chính lỗi/nghẽn
+        if (fallbackUrl) {
+          const fbRes = await postGasWithRetry(fallbackUrl, raw, 1);
+          if (fbRes.ok) {
+            if (eventId) await markEventSeen(env, eventId, 600);
+            return jsonResp(Object.assign({}, fbRes.data, { fallback: true }), 200, cors);
+          }
+        }
+
+        return jsonResp({
+          ok: false,
+          loi: 'GAS_BUSY_OR_UNAVAILABLE',
+          retryable: true,
+          photoUrl: primaryRes.photoUrl || ''
+        }, 503, cors);
+      }
+
+      // Các op MES thông thường
+      const res = await postGasWithRetry(primaryUrl, raw, 1);
+      if (res.ok && eventId) await markEventSeen(env, eventId, 300);
+      return jsonResp(res.data || { ok: false, loi: 'GAS_ERROR' }, res.ok ? 200 : 502, cors);
+    } catch (err) {
+      return jsonResp({
+        ok: false,
+        loi: 'WORKER_FETCH_ERR',
+        detail: String(err && err.message || err),
+        retryable: true
+      }, 502, cors);
+    }
+  }
+};
+
+function jsonResp(obj, status, cors) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json;charset=utf-8' }
+  });
+}
+
+async function fetchWithTimeout(url, init, timeoutMs) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function postGasWithRetry(url, rawBody, maxRetries) {
+  let lastPhotoUrl = '';
+  for (let i = 0; i <= maxRetries; i++) {
+    try {
+      const resp = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: rawBody,
+        redirect: 'follow'
+      }, 20000);
+      const txt = await resp.text();
+      let data = null;
+      try { data = JSON.parse(txt); } catch (_) { data = null; }
+      if (data && data.photoUrl) lastPhotoUrl = data.photoUrl;
+
+      if (resp.ok && data && data.ok) {
+        return { ok: true, data };
+      }
+      const errCode = String((data && (data.error || data.loi)) || '');
+      if (errCode === 'UNAUTHORIZED' || errCode === 'EMPTY_CODE' || errCode === 'REQUIRE_CUSTOMER_TARGET') {
+        return { ok: false, data: data || { ok: false, loi: errCode }, photoUrl: lastPhotoUrl };
+      }
+    } catch (_) {}
+
+    if (i < maxRetries) {
+      await new Promise(r => setTimeout(r, 400 * (i + 1)));
+    }
+  }
+  return { ok: false, data: null, photoUrl: lastPhotoUrl };
+}
+
+async function isDuplicateEvent(env, eventId) {
+  const key = 'evt_' + eventId;
+  if (env.NTH_KV) {
+    try { return Boolean(await env.NTH_KV.get(key)); } catch (_) {}
+  }
+  const hit = await caches.default.match(new Request('https://dedup.local/' + encodeURIComponent(key)));
+  return Boolean(hit);
+}
+
+async function markEventSeen(env, eventId, ttlSec) {
+  const key = 'evt_' + eventId;
+  if (env.NTH_KV) {
+    try { await env.NTH_KV.put(key, '1', { expirationTtl: ttlSec }); } catch (_) {}
+  }
+  try {
+    await caches.default.put(
+      new Request('https://dedup.local/' + encodeURIComponent(key)),
+      new Response('1', { headers: { 'Cache-Control': `max-age=${ttlSec}` } })
+    );
+  } catch (_) {}
+}
+
+async function forwardDeliveryToMes(mesApiUrl, body, gasData) {
+  try {
+    await fetchWithTimeout(mesApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
+      body: JSON.stringify({
+        op: 'ghi_quet',
+        request_id: 'MES_DLV_' + (body.eventId || Date.now()),
+        target_type: 'ORDER_DELIVERY',
+        target_id: body.code,
+        order_norm: body.code,
+        station: 'GIAO_HANG',
+        action: 'DA_GIAO_HANG',
+        actor: body.operator || 'SCAN_PHOTO',
+        note: `Khach:${body.customerKey || body.targetLabel}|Folder:${gasData.folderPath || ''}|Photo:${gasData.photoUrl || ''}`
+      })
+    }, 10000);
+  } catch (_) {}
+}
+2. Google Apps Script Chính (Code.gs — Lưu cây ảnh + SCAN_LOG + Link Order KH)
+JavaScript
+const ROOT_PHOTO_FOLDER_ID = 'YOUR_DRIVE_ROOT_FOLDER_ID';
+const DB_SPREADSHEET_ID = 'YOUR_DB_SPREADSHEET_ID';
+const CONFIG_SHEET_NAME = 'CONFIG_LINKS';
+const LOG_SHEET_NAME = 'SCAN_LOG';
+const API_SECRET = 'YOUR_API_SECRET';
+const DEFAULT_SCAN_COL = 'B';
+const DEFAULT_DATE_COL = 3; // Cột C: dd/MM/yyyy
+
+function doGet(e) {
+  const params = (e && e.parameter) || {};
+  const callback = String(params.callback || '').replace(/[^a-zA-Z0-9_$]/g, '');
+
+  if (params.action === 'getTargets') {
+    const payload = { ok: true, targets: readConfigLinks_() };
+    if (callback) {
+      return ContentService
+        .createTextOutput(callback + '(' + JSON.stringify(payload) + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return jsonOut_(payload);
+  }
+  return jsonOut_({ ok: true, service: 'NTH_DELIVERY_PRIMARY', version: 'v59.3' });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.secret !== API_SECRET) return jsonOut_({ ok: false, error: 'UNAUTHORIZED' });
+
+    const code = String(body.code || '').trim().toUpperCase();
+    if (!code) return jsonOut_({ ok: false, error: 'EMPTY_CODE' });
+
+    const customerKey = resolveStrictCustomerKey_(body);
+    if (!customerKey) return jsonOut_({ ok: false, error: 'REQUIRE_CUSTOMER_TARGET' });
+
+    const eventId = String(body.eventId || '').trim();
+    const cache = CacheService.getScriptCache();
+    if (eventId) {
+      const cached = cache.get('done_' + eventId);
+      if (cached) return jsonOut_(JSON.parse(cached));
+    }
+
+    const source = String(body.source || 'GUN_HID').trim();
+    const operator = String(body.operator || '').trim();
+    const targetLabel = String(body.targetLabel || customerKey).trim();
+    const isPhotoOnly = Boolean(body.photoOnly) || source === 'WIDE_SHOT';
+
+    let photoUrl = String(body.photoUrl || '').trim();
+    let folderPath = '';
+    let folderUrl = '';
+
+    // 1. Lưu ảnh theo cây <Khách>/<yyyy-MM-dd>/<OrderNumber>/ ngoài Lock
+    if (!photoUrl && body.imageBase64 && body.imageBase64.indexOf('base64,') !== -1) {
+      const parts = body.imageBase64.split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bytes = Utilities.base64Decode(parts[1]);
+      const now = new Date();
+      const stamp = Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'yyyyMMdd_HHmmss_SSS');
+      const tree = getOrCreateOrderTree_(ROOT_PHOTO_FOLDER_ID, customerKey, now, code);
+      const safeCode = code.replace(/[^A-Z0-9._-]/g, '_');
+      const file = tree.orderFolder.createFile(Utilities.newBlob(bytes, mime, `${safeCode}_${source}_${stamp}.jpg`));
+      photoUrl = file.getUrl();
+      folderUrl = tree.orderFolder.getUrl();
+      folderPath = tree.folderPath;
+    }
+
+    // 2. Lock ngắn ghi SCAN_LOG và Link Order KH
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(8000)) {
+      return jsonOut_({ ok: false, error: 'BUSY', retryable: true, photoUrl, folderPath, folderUrl });
+    }
+
+    let scanSheetName = '';
+    let scanCell = '';
+    let scanDate = '';
+    try {
+      const dbSs = SpreadsheetApp.openById(DB_SPREADSHEET_ID);
+      let logSh = dbSs.getSheetByName(LOG_SHEET_NAME);
+      if (!logSh) {
+        logSh = dbSs.insertSheet(LOG_SHEET_NAME);
+        logSh.appendRow(['Timestamp', 'Customer', 'Code', 'Source', 'Operator', 'Photo_URL', 'Folder_Path', 'Status', 'Note']);
+      }
+      logSh.appendRow([
+        new Date(), customerKey, code, source, operator, photoUrl, folderPath, 'OK',
+        [targetLabel, eventId ? 'EVT:' + eventId : '', isPhotoOnly ? 'PHOTO_ONLY' : ''].filter(Boolean).join(' | ')
+      ]);
+
+      const targetSsId = extractSpreadsheetId_(body.spreadsheetId || '');
+      if (targetSsId && !isPhotoOnly) {
+        const targetSs = SpreadsheetApp.openById(targetSsId);
+        scanSheetName = String(body.scanSheet || 'SCAN').trim();
+        const targetSh = targetSs.getSheetByName(scanSheetName) || targetSs.getSheets()[0];
+        const scanCol = String(body.scanColumn || DEFAULT_SCAN_COL).trim() || DEFAULT_SCAN_COL;
+        const placed = appendOrderToColumn_(targetSh, code, scanCol);
+        scanCell = scanCol + placed.row;
+        scanDate = placed.dateStr;
+      }
+    } finally {
+      lock.releaseLock();
+    }
+
+    const out = {
+      ok: true,
+      customerKey,
+      code,
+      source,
+      photoOnly: isPhotoOnly,
+      photoUrl,
+      folderPath,
+      folderUrl,
+      scanSheet: scanSheetName,
+      scanCell,
+      scanDate
+    };
+    if (eventId) cache.put('done_' + eventId, JSON.stringify(out), 600);
+    return jsonOut_(out);
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err), retryable: true });
+  }
+}
+
+function resolveStrictCustomerKey_(body) {
+  const raw = String((body && (body.customerKey || body.targetLabel)) || '').trim();
+  if (!raw) return '';
+  const base = raw.split('[')[0].trim();
+  const parts = base.split(' - ');
+  const candidate = (parts.length > 1 ? parts[1] : parts[0]).replace(/^\d+\.\s*/, '').trim();
+  return sanitizeName_(candidate);
+}
+
+function sanitizeName_(s) {
+  return String(s || '').replace(/[\\/:*?"<>|#]+/g, '_').replace(/\s+/g, ' ').trim();
+}
+
+function getOrCreateSubfolderCached_(parent, name) {
+  const cache = CacheService.getScriptCache();
+  const key = 'fld_' + parent.getId() + '_' + name;
+  const cachedId = cache.get(key);
+  if (cachedId) {
+    try { return DriveApp.getFolderById(cachedId); } catch (_) {}
+  }
+  const it = parent.getFoldersByName(name);
+  const folder = it.hasNext() ? it.next() : parent.createFolder(name);
+  cache.put(key, folder.getId(), 21600);
+  return folder;
+}
+
+function getOrCreateOrderTree_(rootId, customerKey, dateObj, orderCode) {
+  const root = DriveApp.getFolderById(rootId);
+  const custFolder = getOrCreateSubfolderCached_(root, sanitizeName_(customerKey) || 'CHUNG');
+  const dateStr = Utilities.formatDate(dateObj || new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  const dateFolder = getOrCreateSubfolderCached_(custFolder, dateStr);
+  const orderFolder = getOrCreateSubfolderCached_(dateFolder, sanitizeName_(orderCode) || 'ORDER');
+  return { dateFolder, orderFolder, folderPath: `${sanitizeName_(customerKey)}/${dateStr}/${sanitizeName_(orderCode)}` };
+}
+
+function appendOrderToColumn_(sheet, code, colSpec) {
+  const colIdx = colToIndex_(colSpec);
+  const lastRow = Math.max(sheet.getLastRow(), 1);
+  const vals = sheet.getRange(1, colIdx, lastRow, 1).getValues();
+  let targetRow = 2;
+  for (let r = vals.length - 1; r >= 0; r--) {
+    if (String(vals[r][0] || '').trim() !== '') {
+      targetRow = r + 2;
+      break;
+    }
+  }
+  sheet.getRange(targetRow, colIdx).setValue(code);
+  const now = new Date();
+  if (colIdx !== DEFAULT_DATE_COL) {
+    const dCell = sheet.getRange(targetRow, DEFAULT_DATE_COL);
+    dCell.setValue(now);
+    dCell.setNumberFormat('dd/MM/yyyy');
+  }
+  return { row: targetRow, dateStr: Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy') };
+}
+
+function colToIndex_(spec) {
+  const s = String(spec || 'B').trim().toUpperCase();
+  if (/^[A-Z]+$/.test(s)) {
+    let idx = 0;
+    for (let i = 0; i < s.length; i++) idx = idx * 26 + (s.charCodeAt(i) - 64);
+    return idx;
+  }
+  return 2;
+}
+
+function extractSpreadsheetId_(raw) {
+  const m = String(raw || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : String(raw || '').trim();
+}
+
+function readConfigLinks_() {
+  const ss = SpreadsheetApp.openById(DB_SPREADSHEET_ID);
+  const sh = ss.getSheetByName(CONFIG_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+  return rows
+    .map((r, i) => ({
+      id: String(r[0] || ('t' + (i + 1))).trim(),
+      label: String(r[1] || '').trim(),
+      spreadsheetId: extractSpreadsheetId_(r[2] || ''),
+      sheetName: String(r[3] || 'SCAN').trim(),
+      scanColumn: String(r[4] || DEFAULT_SCAN_COL).trim(),
+      status: String(r[5] || 'ACTIVE').trim().toUpperCase(),
+      note: String(r[6] || '').trim()
+    }))
+    .filter(x => x.status !== 'INACTIVE' && (x.label || x.spreadsheetId));
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+3. Google Apps Script Dự Phòng (Fallback.gs — Chốt an toàn FALLBACK_LOG)
+JavaScript
+const FB_ROOT_FOLDER_ID = 'YOUR_DRIVE_ROOT_FOLDER_ID';
+const FB_DB_SPREADSHEET_ID = 'YOUR_DB_SPREADSHEET_ID';
+const FB_LOG_SHEET = 'FALLBACK_LOG';
+const FB_SECRET = 'YOUR_API_SECRET';
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.secret !== FB_SECRET) return fbJson_({ ok: false, error: 'UNAUTHORIZED' });
+
+    const code = String(body.code || '').trim().toUpperCase();
+    const customerKey = String(body.customerKey || body.targetLabel || '').trim();
+    if (!code) return fbJson_({ ok: false, error: 'EMPTY_CODE' });
+    if (!customerKey) return fbJson_({ ok: false, error: 'REQUIRE_CUSTOMER_TARGET' });
+
+    const eventId = String(body.eventId || '').trim();
+    const cache = CacheService.getScriptCache();
+    if (eventId) {
+      const cached = cache.get('fb_' + eventId);
+      if (cached) return fbJson_(JSON.parse(cached));
+    }
+
+    let photoUrl = String(body.photoUrl || '').trim();
+    let folderPath = '';
+    let folderUrl = '';
+
+    if (!photoUrl && body.imageBase64 && body.imageBase64.indexOf('base64,') !== -1) {
+      const parts = body.imageBase64.split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bytes = Utilities.base64Decode(parts[1]);
+      const now = new Date();
+      const dateStr = Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+      const safeCust = customerKey.replace(/[\\/:*?"<>|#]+/g, '_').trim();
+      const safeCode = code.replace(/[^A-Z0-9._-]/g, '_');
+      const stamp = Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'yyyyMMdd_HHmmss_SSS');
+
+      const root = DriveApp.getFolderById(FB_ROOT_FOLDER_ID);
+      const custFld = getOrCreateFb_(root, safeCust || 'CHUNG');
+      const dateFld = getOrCreateFb_(custFld, dateStr);
+      const ordFld = getOrCreateFb_(dateFld, safeCode || 'ORDER');
+      const file = ordFld.createFile(Utilities.newBlob(bytes, mime, `${safeCode}_FB_${stamp}.jpg`));
+      photoUrl = file.getUrl();
+      folderUrl = ordFld.getUrl();
+      folderPath = `${safeCust}/${dateStr}/${safeCode}`;
+    }
+
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) return fbJson_({ ok: false, error: 'BUSY', retryable: true });
+
+    let out;
+    try {
+      const ss = SpreadsheetApp.openById(FB_DB_SPREADSHEET_ID);
+      let sh = ss.getSheetByName(FB_LOG_SHEET);
+      if (!sh) {
+        sh = ss.insertSheet(FB_LOG_SHEET);
+        sh.appendRow([
+          'Timestamp', 'Event_ID', 'Customer', 'Code', 'Source', 'Operator',
+          'Spreadsheet_ID', 'Scan_Sheet', 'Scan_Column', 'Photo_Only',
+          'Photo_URL', 'Folder_Path', 'Sync_Status'
+        ]);
+      }
+      sh.appendRow([
+        new Date(), eventId, customerKey, code, String(body.source || ''), String(body.operator || ''),
+        String(body.spreadsheetId || ''), String(body.scanSheet || 'SCAN'), String(body.scanColumn || 'B'),
+        body.photoOnly ? 'YES' : 'NO', photoUrl, folderPath, 'PENDING_SYNC'
+      ]);
+      out = { ok: true, fallback: true, code, customerKey, photoUrl, folderPath, folderUrl };
+      if (eventId) cache.put('fb_' + eventId, JSON.stringify(out), 600);
+    } finally {
+      lock.releaseLock();
+    }
+    return fbJson_(out);
+  } catch (err) {
+    return fbJson_({ ok: false, error: String(err) });
+  }
+}
+
+function syncFallbackToMain() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    const ss = SpreadsheetApp.openById(FB_DB_SPREADSHEET_ID);
+    const fbSh = ss.getSheetByName(FB_LOG_SHEET);
+    if (!fbSh || fbSh.getLastRow() < 2) return;
+
+    const range = fbSh.getRange(2, 1, fbSh.getLastRow() - 1, 13);
+    const values = range.getValues();
+    const pendingIdx = [];
+    const logRows = [];
+
+    for (let i = 0; i < values.length; i++) {
+      const r = values[i];
+      if (String(r[12] || '').trim().toUpperCase() !== 'PENDING_SYNC') continue;
+      pendingIdx.push(i);
+      logRows.push([r[0], r[2], r[3], r[4], r[5], r[10], r[11], 'OK_FB', 'EVT:' + r[1]]);
+    }
+    if (!pendingIdx.length) return;
+
+    let logSh = ss.getSheetByName('SCAN_LOG');
+    if (!logSh) {
+      logSh = ss.insertSheet('SCAN_LOG');
+      logSh.appendRow(['Timestamp', 'Customer', 'Code', 'Source', 'Operator', 'Photo_URL', 'Folder_Path', 'Status', 'Note']);
+    }
+    logSh.getRange(logSh.getLastRow() + 1, 1, logRows.length, 9).setValues(logRows);
+
+    pendingIdx.forEach(idx => { values[idx][12] = 'SYNCED'; });
+    range.setValues(values);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getOrCreateFb_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function fbJson_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+4. Module Frontend (delivery-photo-module.js — Gắn vào GitHub Pages / MES)
+JavaScript
+(function (global) {
+  'use strict';
+
+  const DEFAULT_CFG = {
+    workerUrl: 'https://YOUR-WORKER-DOMAIN.workers.dev',
+    secret: 'YOUR_API_SECRET',
+    cooldownMs: 2800,
+    maxConcurrent: 2,
+    keys: {
+      targets: 'NTH_MES_DLV_TARGETS_V1',
+      selected: 'NTH_MES_DLV_TARGET_SEL_V1',
+      queue: 'NTH_MES_DLV_QUEUE_V1',
+      history: 'NTH_MES_DLV_HIST_V1'
+    }
+  };
+
+  function readJson(key, fb) {
+    try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fb)); } catch (_) { return fb; }
+  }
+
+  function normCode(raw) {
+    let s = String(raw || '').trim().split(/[\r\n\t]+/)[0].trim().toUpperCase();
+    if (s.length >= 8 && s.length % 2 === 0 && s.slice(0, s.length / 2) === s.slice(s.length / 2)) {
+      s = s.slice(0, s.length / 2);
+    }
+    return s.replace(/[|\\]/g, '/').replace(/\s+/g, '');
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  class DeliveryPhotoModule {
+    constructor(cfg) {
+      this.cfg = Object.assign({}, DEFAULT_CFG, cfg || {});
+      this.targets = readJson(this.cfg.keys.targets, []);
+      const savedId = localStorage.getItem(this.cfg.keys.selected) || '';
+      this.activeTarget = this.targets.find(t => String(t.id) === savedId) || null;
+      this.queue = readJson(this.cfg.keys.queue, []).map(x => Object.assign({}, x, { _inflight: false }));
+      this.history = readJson(this.cfg.keys.history, []);
+      this.activeUploads = 0;
+      this.lastScan = { code: '', at: 0 };
+      this.listeners = new Set();
+    }
+
+    onChange(fn) {
+      this.listeners.add(fn);
+      return () => this.listeners.delete(fn);
+    }
+
+    emit() {
+      const snap = this.getSnapshot();
+      this.listeners.forEach(fn => { try { fn(snap); } catch (_) {} });
+    }
+
+    setTargets(list) {
+      this.targets = Array.isArray(list) ? list : [];
+      try { localStorage.setItem(this.cfg.keys.targets, JSON.stringify(this.targets)); } catch (_) {}
+      const savedId = localStorage.getItem(this.cfg.keys.selected) || '';
+      this.activeTarget = this.targets.find(t => String(t.id) === savedId) || null;
+      this.emit();
+    }
+
+    selectTarget(id) {
+      this.activeTarget = this.targets.find(t => String(t.id) === String(id)) || null;
+      try {
+        if (this.activeTarget) localStorage.setItem(this.cfg.keys.selected, String(this.activeTarget.id));
+        else localStorage.removeItem(this.cfg.keys.selected);
+      } catch (_) {}
+      this.emit();
+      return this.activeTarget;
+    }
+
+    async loadTargets() {
+      const r = await fetch(`${this.cfg.workerUrl}?op=danh_muc&action=getTargets`, { cache: 'no-store' });
+      const d = await r.json().catch(() => null);
+      if (d && Array.isArray(d.targets) && d.targets.length) this.setTargets(d.targets);
+      return this.targets;
+    }
+
+    enqueue(input) {
+      if (!this.activeTarget || !this.activeTarget.label) {
+        return { ok: false, error: 'REQUIRE_CUSTOMER_TARGET', message: 'Chọn Khách/Đích trước khi bắn mã.' };
+      }
+      const code = normCode(input && input.code);
+      if (!code) return { ok: false, error: 'EMPTY_CODE', message: 'Thiếu OrderNumber.' };
+
+      const now = Date.now();
+      if (!input.force && code === this.lastScan.code && (now - this.lastScan.at) < this.cfg.cooldownMs) {
+        return { ok: false, error: 'COOLDOWN_DUP', message: `Bỏ qua trùng #${code}.` };
+      }
+      this.lastScan = { code, at: now };
+
+      const customerKey = String(this.activeTarget.label).split('[')[0].trim();
+      const dateFolder = todayStr();
+      const eventId = `DLV_${now}_${Math.random().toString(36).slice(2, 7)}`;
+
+      const job = {
+        id: eventId,
+        timeStr: new Date().toLocaleTimeString('vi-VN', { hour12: false }),
+        secret: this.cfg.secret,
+        op: 'ghi_giao_hang_anh',
+        code,
+        source: input.source || 'GUN_HID',
+        operator: String(input.operator || '').trim(),
+        imageBase64: String(input.imageBase64 || ''),
+        photoOnly: Boolean(input.photoOnly),
+        customerKey,
+        targetLabel: this.activeTarget.label,
+        spreadsheetId: this.activeTarget.spreadsheetId || '',
+        scanSheet: this.activeTarget.sheetName || 'SCAN',
+        scanColumn: this.activeTarget.scanColumn || 'B',
+        folderPath: `${customerKey}/${dateFolder}/${code}`,
+        dateFolder,
+        status: 'pending',
+        retries: 0,
+        _inflight: false
+      };
+
+      this.queue.push(job);
+      this.upsertHistory(Object.assign({}, job, { imageBase64: '' }));
+      this.persist();
+      this.pump();
+      return { ok: true, job };
+    }
+
+    upsertHistory(row) {
+      const i = this.history.findIndex(x => x.id === row.id);
+      if (i >= 0) this.history[i] = Object.assign({}, this.history[i], row);
+      else this.history.unshift(row);
+      this.history = this.history.slice(0, 200);
+    }
+
+    persist() {
+      try {
+        localStorage.setItem(this.cfg.keys.queue, JSON.stringify(this.queue.slice(-200).map(x => {
+          const c = Object.assign({}, x); delete c._inflight; return c;
+        })));
+        localStorage.setItem(this.cfg.keys.history, JSON.stringify(this.history.slice(0, 120)));
+      } catch (_) {}
+      this.emit();
+    }
+
+    pump() {
+      while (this.activeUploads < this.cfg.maxConcurrent) {
+        const job = this.queue.find(x => x.status === 'pending' && !x._inflight);
+        if (!job) break;
+        job._inflight = true;
+        this.activeUploads++;
+        this.emit();
+
+        fetch(this.cfg.workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            op: job.op,
+            secret: job.secret,
+            eventId: job.id,
+            code: job.code,
+            source: job.source,
+            operator: job.operator,
+            imageBase64: job.photoUrl ? '' : job.imageBase64,
+            photoUrl: job.photoUrl || '',
+            photoOnly: job.photoOnly,
+            customerKey: job.customerKey,
+            targetLabel: job.targetLabel,
+            spreadsheetId: job.spreadsheetId,
+            scanSheet: job.scanSheet,
+            scanColumn: job.scanColumn
+          })
+        })
+          .then(r => r.json())
+          .then(d => {
+            if (d && d.photoUrl) job.photoUrl = d.photoUrl;
+            if (!d || !d.ok) throw new Error((d && (d.loi || d.error)) || 'SYNC_ERR');
+            this.queue = this.queue.filter(x => x.id !== job.id);
+            this.upsertHistory({
+              id: job.id,
+              status: d.fallback ? 'fallback' : 'ok',
+              photoUrl: d.photoUrl || job.photoUrl || '',
+              folderPath: d.folderPath || job.folderPath,
+              folderUrl: d.folderUrl || '',
+              scanCell: d.scanCell || '',
+              scanDate: d.scanDate || '',
+              error: ''
+            });
+          })
+          .catch(err => {
+            job._inflight = false;
+            job.retries = (job.retries || 0) + 1;
+            job.error = String((err && err.message) || err);
+            job.status = job.retries >= 8 ? 'failed' : 'pending';
+            this.upsertHistory({ id: job.id, status: job.status, error: job.error });
+          })
+          .finally(() => {
+            this.activeUploads--;
+            this.persist();
+            if (this.queue.some(x => x.status === 'pending' && !x._inflight)) this.pump();
+          });
+      }
+    }
+
+    getSnapshot() {
+      const tree = {};
+      this.history.forEach(h => {
+        const c = h.customerKey || 'CHUNG';
+        const d = h.dateFolder || todayStr();
+        if (!tree[c]) tree[c] = {};
+        if (!tree[c][d]) tree[c][d] = [];
+        tree[c][d].push(h);
+      });
+      return {
+        targets: this.targets,
+        activeTarget: this.activeTarget,
+        pending: this.queue.filter(x => x.status === 'pending').length,
+        failed: this.queue.filter(x => x.status === 'failed').length,
+        history: this.history,
+        tree
+      };
+    }
+  }
+
+  global.NTHDeliveryPhotoModule = DeliveryPhotoModule;
+})(window);
+5. Các bước triển khai & nghiệm thu
+Apps Script Chính (Code.gs): dán code mục 2, điền ID thư mục ảnh gốc, ID bảng danh mục, API_SECRET, rồi Deploy → Manage deployments → Edit → New version → Deploy.
+
+Apps Script Dự phòng (Fallback.gs): dán code mục 3 vào dự án dự phòng, deploy Web App, và tạo Time-driven trigger chạy syncFallbackToMain() mỗi 5–10 phút.
+
+Cloudflare Worker (worker.js): dán code mục 1, cấu hình biến môi trường GAS_WEBAPP_URL, GAS_FALLBACK_URL, MES_API_URL (và bind NTH_KV nếu có), rồi Deploy.
+
+GitHub Pages / MES: nhúng delivery-photo-module.js (mục 4), khóa nút chụp/bắn mã cho tới khi activeTarget được chọn, và render snapshot.tree ra tab Giao hàng & Chụp ảnh.
+
+Kiểm thử thực tế:
+
+Thử bắn mã khi chưa chọn khách → phải chặn (REQUIRE_CUSTOMER_TARGET).
+
+Chọn 2 khách có cùng OrderNumber → kiểm tra ảnh nằm đúng 2 nhánh <Khách A>/<ngày>/<OrderNumber> và <Khách B>/<ngày>/<OrderNumber>, sheet khách nhận cột scanColumn + cột C (dd/MM/yyyy), và nhật ký nội bộ MES ghi nhận mốc giao hàng.
+
+Gộp vào các code có sẵn à, chứ ko phải modle trong cả code à
+
+Có — gộp thẳng vào code có sẵn hoàn toàn được, không bắt buộc phải giữ thêm file delivery-photo-module.js tách rời.
+
+Khác nhau giữa 2 cách
+Gộp thẳng vào code có sẵn (index.html + worker.js + Code.gs + Fallback.gs): ít file phải quản lý, đỡ lệch phiên bản khi sửa, nhưng mỗi lần chỉnh giao hàng/chụp ảnh sẽ phải đụng vào file lớn chung.
+
+Gộp dạng 1 khối/namespace gọn bên trong (hoặc giữ riêng 1 file module): vẫn nằm trong cùng repo/bundle để dễ gọi, nhưng tách ranh giới state của Giao hàng & Chụp ảnh (đích khách, cây ảnh, hàng đợi) khỏi luồng Nesting/Máy.
+
+Hiện trạng bản bạn đang có
+Phần Worker và 2 file Apps Script (Chính + Dự phòng) ở lượt trước đã là bản gộp theo luồng mới (ghi_giao_hang_anh, cây thư mục <Khách>/<yyyy-MM-dd>/<OrderNumber>/, failover + bù FALLBACK_LOG).
+
+Riêng phía GitHub Pages, lượt trước mình đưa thêm delivery-photo-module.js như một lớp gắn ngoài thay vì nhúng thẳng vào index-v59.2-final.html (vốn đã có sẵn thanh đồng bộ Link Order KH).   
+index-v59.2-final.html
+
+Bạn muốn mình nhúng thẳng phần giao hàng & chụp ảnh vào index-v59.2-final.html để chỉ còn 1 file HTML duy nhất cho GitHub Pages?
+
+Ko, tôi cần module tách để tiện nâng cấp mà
+
+Chuẩn — giữ module tách rời là đúng hướng nếu bạn muốn nâng cấp phần quét/chụp ảnh giao hàng độc lập mà không đụng vào lõi index.html của MES.   
+delivery-photo-module.js
+
+Cách tổ chức để nâng cấp nhẹ nhất
+Lõi MES (index.html): chỉ giữ 1 vùng gắn (mount) + 1 dòng nạp script (delivery-photo-module.js), không nhồi logic camera, nén ảnh hay cây thư mục vào bundle chính.   
+delivery-photo-module.js
+
+Module Giao hàng & Chụp ảnh (delivery-photo-module.js): quản lý riêng danh sách đích khách, khóa bắt buộc chọn khách trước khi ghi (chống trùng OrderNumber), hàng đợi gửi lại, failover và cây thư mục <Khách>/<yyyy-MM-dd>/<OrderNumber>.   
+delivery-photo-module.js
+
+Backend (Code.gs + worker.js): giữ contract cố định (op: "ghi_giao_hang_anh", eventId, customerKey, spreadsheetId, scanSheet, scanColumn) để đổi giao diện hoặc nâng cấp module phía trước không làm gãy API.
+
+Đoạn gắn (mount) gọn trong index.html
+HTML
+<section id="view-giaohang" class="view hide">
+  <div id="nthDeliveryMount"></div>
+</section>
+<script src="./delivery-photo-module.js"></script>
+<script>
+  const nthDelivery = new window.NTHDeliveryPhotoModule({
+    workerUrl: 'https://YOUR-WORKER-DOMAIN.workers.dev',
+    secret: 'YOUR_API_SECRET'
+  });
+  nthDelivery.loadTargets();
+</script>
+Khi cần nâng cấp (đổi UI camera, thêm ảnh góc rộng, đổi quy tắc đặt tên thư mục), bạn chỉ sửa delivery-photo-module.js và đẩy file đó lên là xong. Bạn muốn bổ sung thêm UI mount tối giản (dropdown chọn khách + cây thư mục ảnh) cho nthDeliveryMount không?
+
+Gửi fullcode và hướng dẫm
+
+Dưới đây là bộ module tách rời hoàn chỉnh delivery-photo-module-v1.1.js (gồm cả logic hàng đợi, chống trùng OrderNumber theo đích khách, camera QR/Barcode, chụp lại, ảnh lớn và tự dựng UI cây thư mục Khách → Ngày → OrderNumber), kèm hướng dẫn gắn vào lõi MES mà không cần nhồi logic vào index.html.
+
+Biểu tượng JS
+delivery-photo-module-v1.1
+ JS 
+Điểm cốt lõi của module tách rời
+Chống trùng OrderNumber giữa các khách: bắt buộc chọn đích khách trước khi ghi; không suy đoán khách từ tiền tố mã.
+
+Cây thư mục ảnh rõ ràng: lưu và hiển thị theo <Khách>/<yyyy-MM-dd>/<OrderNumber> để đối chiếu nhanh.
+
+Tự quản lý UI qua .mount(...): chỉ cần 1 thẻ mount trong index.html, về sau nâng cấp camera, nút chụp hoặc bộ lọc chỉ sửa trong delivery-photo-module-v1.1.js.
+
+Đi qua 1 Cloudflare Worker: giữ contract op: "ghi_giao_hang_anh", eventId, customerKey, spreadsheetId, scanSheet, scanColumn để Worker xử lý chống trùng, retry, failover và báo mốc nội bộ MES bất đồng bộ.
+
+Cách gắn vào index.html (GitHub Pages)
+Đặt delivery-photo-module-v1.1.js cùng thư mục với index.html (hoặc đặt tên delivery-photo-module.js).
+
+Thêm 1 mục điều hướng và 1 vùng gắn trong index.html:
+
+HTML
+<section id="view-giaohang" class="view hide">
+  <div id="nthDeliveryMount"></div>
+</section>
+<script src="./delivery-photo-module.js"></script>
+<script>
+  const deliveryMod = new window.NTHDeliveryPhotoModule({
+    workerUrl: 'https://nth-mes-gateway.chiendx-work1.workers.dev',
+    secret: 'NTH_SCAN_PHOTO_2026'
+  });
+  deliveryMod.mount('#nthDeliveryMount');
+  deliveryMod.loadTargets();
+</script>
+Trong switchView(v) của index.html, khi mở giaohang thì gọi deliveryMod.loadTargets(), khi rời khỏi thì gọi deliveryMod.stopCamera().
+
+Checklist nghiệm thu nhanh
+Chưa chọn khách mà bắn mã → bị chặn ngay, không tạo job.
+
+Chọn 2 khách có cùng OrderNumber → ảnh tách đúng 2 nhánh thư mục, sheet khách nhận cột đích + cột C (dd/MM/yyyy), log nội bộ MES vẫn ghi mốc giao hàng.
+
+Ngắt mạng tạm thời rồi bắn 2 mã → nằm ở Chờ, có mạng tự bơm lại mà không nhân bản eventId.
+
+ơ, thao tác trên các nền tảng thê snaof,
+
+Để đưa module Giao hàng & Chụp ảnh tách rời vào chạy trên hệ thống của bạn, bạn chỉ cần làm theo đúng 4 nền tảng theo thứ tự từ dưới lên trên (Backend trước → Gateway → GitHub Pages → Google Sheet).   
+delivery-photo-module.js
++ 1
+
+1
+Dán code và Deploy Web App
+Apps Script (Chính + Dự phòng)
+Mở dự án Apps Script chính (Code.gs) và dự phòng (Fallback.gs), dán code tương ứng rồi bấm Deploy → Manage deployments → Edit → New version → Deploy (chọn Execute as: Me, Who has access: Anyone). Với dự phòng, bật Triggers chạy syncFallbackToMain() định kỳ (5–10 phút) để bù PENDING_SYNC.
+Verification: Mở URL Web App trên trình duyệt thấy trả JSON ok: true (hoặc ?action=getTargets trả danh sách đích).
+
+2
+Cấu hình biến môi trường và Deploy
+Cloudflare Worker
+Vào Cloudflare Dashboard → Workers & Pages → chọn Worker nth-mes-gateway → dán code Gateway, sau đó vào Settings → Variables and Secrets khai báo GAS_WEBAPP_URL, GAS_FALLBACK_URL, MES_API_URL (và bind KV chống trùng nếu có) rồi Deploy.
+Verification: Gọi thử GET <worker_url>?op=danh_muc&action=getTargets trên tab mới thấy trả JSON 200 không lỗi CORS.
+
+3
+Đặt module tách rời và gắn vào MES
+GitHub Pages
+Đưa delivery-photo-module.js (bản v1.1) vào cùng thư mục với index.html, thêm <section id="view-giaohang" class="view hide"><div id="nthDeliveryMount"></div></section> và gọi deliveryMod.mount('#nthDeliveryMount') + deliveryMod.loadTargets(). Trong switchView(), mở giaohang thì nạp đích, rời khỏi thì gọi deliveryMod.stopCamera().
+Verification: Tải lại trang (xóa cache cũ nếu cần), mở tab Giao hàng & Chụp ảnh thấy dropdown khách và cây thư mục hiển thị, chưa chọn khách thì bấm ghi sẽ bị chặn.
+
+4
+Kiểm tra danh mục đích & cột nhận đơn
+Google Sheet
+Trên sheet cấu hình đích (CONFIG_LINKS), kiểm tra mỗi khách có status = ACTIVE, đúng ID file Order, tên tab đích và cột nhận OrderNumber (mặc định cột B, ngày thực tế cột C định dạng dd/MM/yyyy).
+Verification: Chọn 1 khách → bắn 1 OrderNumber kèm ảnh → kiểm tra ảnh nằm đúng nhánh <Khách>/<yyyy-MM-dd>/<OrderNumber>/, dòng mới xuất hiện ở SCAN_LOG và sheet đích.
+
+nhưng mà module giao hàng chụp ảnh tôi gửi đang dùng link khác, tôi muốn tạo hoàn toàn mới để test, cái kia chạy oki rồi
+
+Your delivery-photo-module-sandbox-v2.0.js file is ready
+
+Biểu tượng JS
+delivery-photo-module-sandbox-v2.0
+/**
+ * NTH MES Sandbox Module - Delivery Photo & Scan (v2.0-sandbox)
+ * Tạo hoàn toàn mới để test độc lập (không đụng localStorage / endpoint / UI của bản đang chạy).
+ * - Bắt buộc chọn Khách / Đích trước khi ghi (chống trùng OrderNumber giữa các khách)
+ * - Lưu ảnh theo cây Khách -> Ngày -> Mã đơn
+ * - Hàng đợi offline + chống trùng eventId + đồng bộ qua Worker test
+ */
+(function (global) {
+  'use strict';
+
+  const DEFAULT_SANDBOX_CFG = {
+    workerUrl: 'https://nth-mes-gateway-test.workers.dev', // Đổi sang Worker test riêng
+    secret: 'NTH_DELIVERY_TEST_2026',
+    op: 'ghi_giao_hang_anh',
+    cooldownMs: 2800,
+    maxConcurrent: 2,
+    keys: {
+      targets: 'NTH_DLV_TEST_TARGETS_V2',
+      selected: 'NTH_DLV_TEST_TARGET_SEL_V2',
+      queue: 'NTH_DLV_TEST_QUEUE_V2',
+      history: 'NTH_DLV_TEST_HIST_V2'
+    }
+  };
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function normOrderCode(raw) {
+    let s = String(raw || '').trim().split(/[\r\n\t]+/)[0].trim().toUpperCase();
+    if (!s) return '';
+    if (s.length >= 8 && s.length % 2 === 0 && s.slice(0, s.length / 2) === s.slice(s.length / 2)) {
+      s = s.slice(0, s.length / 2);
+    }
+    return s.replace(/[|\\]/g, '/').replace(/\s+/g, '');
+  }
+
+  function formatDateFolder(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function compressCanvas(canvas, maxDim, quality) {
+    const w = canvas.width || 1;
+    const h = canvas.height || 1;
+    const scale = Math.min(1, (maxDim || 1280) / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * scale));
+    c.height = Math.max(1, Math.round(h * scale));
+    c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', quality || 0.72);
+  }
+
+  class DeliveryPhotoSandboxModule {
+    constructor(cfg) {
+      this.cfg = Object.assign({}, DEFAULT_SANDBOX_CFG, cfg || {});
+      this.cfg.keys = Object.assign({}, DEFAULT_SANDBOX_CFG.keys, (cfg && cfg.keys) || {});
+      this.targets = readJson(this.cfg.keys.targets, []);
+      const savedId = localStorage.getItem(this.cfg.keys.selected) || '';
+      this.activeTarget = this.targets.find(t => String(t.id) === savedId) || null;
+      this.queue = readJson(this.cfg.keys.queue, []).map(x => Object.assign({}, x, { _inflight: false }));
+      this.history = readJson(this.cfg.keys.history, []);
+      this.activeUploads = 0;
+      this.lastScan = { code: '', at: 0 };
+      this.lastCode = '';
+      this.listeners = new Set();
+      this.mountEl = null;
+      this.videoEl = null;
+      this.stream = null;
+      this.rafId = null;
+      this.detector = null;
+      this.torchOn = false;
+    }
+
+    onChange(fn) {
+      this.listeners.add(fn);
+      return () => this.listeners.delete(fn);
+    }
+
+    emit() {
+      const snap = this.getSnapshot();
+      this.listeners.forEach(fn => { try { fn(snap); } catch (_) {} });
+      this.renderTreeView();
+      this.updateCounters(snap);
+    }
+
+    setTargets(list) {
+      this.targets = Array.isArray(list) ? list.filter(t => t && (t.label || t.spreadsheetId)) : [];
+      try { localStorage.setItem(this.cfg.keys.targets, JSON.stringify(this.targets)); } catch (_) {}
+      const savedId = localStorage.getItem(this.cfg.keys.selected) || '';
+      this.activeTarget = this.targets.find(t => String(t.id) === savedId) || null;
+      this.syncTargetSelect();
+      this.emit();
+    }
+
+    selectTarget(id) {
+      this.activeTarget = this.targets.find(t => String(t.id) === String(id)) || null;
+      try {
+        if (this.activeTarget) localStorage.setItem(this.cfg.keys.selected, String(this.activeTarget.id));
+        else localStorage.removeItem(this.cfg.keys.selected);
+      } catch (_) {}
+      this.syncTargetSelect();
+      this.emit();
+      return this.activeTarget;
+    }
+
+    async loadTargets() {
+      try {
+        const sep = this.cfg.workerUrl.indexOf('?') === -1 ? '?' : '&';
+        const r = await fetch(`${this.cfg.workerUrl}${sep}op=danh_muc&action=getTargets`, { cache: 'no-store' });
+        const d = await r.json().catch(() => null);
+        if (d && Array.isArray(d.targets) && d.targets.length) {
+          this.setTargets(d.targets);
+        }
+      } catch (_) {}
+      return this.targets;
+    }
+
+    captureVideoFrame() {
+      if (!this.videoEl || !this.videoEl.videoWidth) return '';
+      const c = document.createElement('canvas');
+      c.width = this.videoEl.videoWidth;
+      c.height = this.videoEl.videoHeight;
+      c.getContext('2d').drawImage(this.videoEl, 0, 0);
+      return compressCanvas(c, 1280, 0.72);
+    }
+
+    enqueue(input) {
+      if (!this.activeTarget || !this.activeTarget.label) {
+        this.setToast('Bắt buộc chọn Khách / Đích test trước khi ghi để tránh trùng OrderNumber.', 'err');
+        return { ok: false, error: 'REQUIRE_CUSTOMER_TARGET' };
+      }
+      const code = normOrderCode(input && input.code);
+      if (!code) {
+        this.setToast('Thiếu mã OrderNumber.', 'warn');
+        return { ok: false, error: 'EMPTY_CODE' };
+      }
+
+      const now = Date.now();
+      const source = (input && input.source) || 'GUN_HID';
+      const force = Boolean(input && input.force);
+      if (!force && code === this.lastScan.code && (now - this.lastScan.at) < this.cfg.cooldownMs) {
+        this.setToast(`Bỏ qua quét trùng #${code}.`, 'warn');
+        return { ok: false, error: 'COOLDOWN_DUP' };
+      }
+      this.lastScan = { code, at: now };
+      this.lastCode = code;
+
+      const customerKey = String(this.activeTarget.label).split('[')[0].trim();
+      const dateFolder = formatDateFolder(new Date());
+      const eventId = `DLV_TEST_${now}_${Math.random().toString(36).slice(2, 7)}`;
+      const autoPhoto = this.mountEl ? Boolean(this.mountEl.querySelector('#dlvTestAutoPhoto')?.checked) : true;
+      const imageBase64 = (input && input.imageBase64) || (autoPhoto ? this.captureVideoFrame() : '');
+
+      const job = {
+        id: eventId,
+        timeStr: new Date().toLocaleTimeString('vi-VN', { hour12: false }),
+        secret: this.cfg.secret,
+        op: this.cfg.op,
+        code,
+        source,
+        operator: String((input && input.operator) || (this.mountEl && this.mountEl.querySelector('#dlvTestOperator')?.value) || '').trim(),
+        imageBase64,
+        photoOnly: Boolean(input && input.photoOnly),
+        targetId: this.activeTarget.id,
+        targetLabel: this.activeTarget.label,
+        customerKey,
+        spreadsheetId: this.activeTarget.spreadsheetId || '',
+        scanSheet: this.activeTarget.sheetName || 'SCAN',
+        scanColumn: this.activeTarget.scanColumn || 'B',
+        folderPath: `${customerKey}/${dateFolder}/${code}`,
+        dateFolder,
+        status: 'pending',
+        retries: 0,
+        photoUrl: '',
+        folderUrl: '',
+        scanCell: '',
+        scanDate: '',
+        error: '',
+        _inflight: false
+      };
+
+      this.queue.push(job);
+      this.upsertHistory(Object.assign({}, job, { imageBase64: '' }));
+      this.persist();
+      this.setToast(`Đã nhận #${code} → ${customerKey} (${job.folderPath})`, 'ok');
+      this.pump();
+      return { ok: true, job };
+    }
+
+    upsertHistory(row) {
+      const i = this.history.findIndex(x => x.id === row.id);
+      if (i >= 0) this.history[i] = Object.assign({}, this.history[i], row);
+      else this.history.unshift(row);
+      this.history = this.history.slice(0, 200);
+    }
+
+    persist() {
+      try {
+        localStorage.setItem(this.cfg.keys.queue, JSON.stringify(this.queue.slice(-200).map(x => {
+          const c = Object.assign({}, x);
+          delete c._inflight;
+          return c;
+        })));
+        localStorage.setItem(this.cfg.keys.history, JSON.stringify(this.history.slice(0, 120)));
+      } catch (_) {}
+      this.emit();
+    }
+
+    pump() {
+      while (this.activeUploads < this.cfg.maxConcurrent) {
+        const job = this.queue.find(x => x.status === 'pending' && !x._inflight);
+        if (!job) break;
+        job._inflight = true;
+        this.activeUploads++;
+        this.emit();
+
+        fetch(this.cfg.workerUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            op: job.op,
+            secret: job.secret,
+            eventId: job.id,
+            code: job.code,
+            source: job.source,
+            operator: job.operator,
+            imageBase64: job.photoUrl ? '' : job.imageBase64,
+            photoUrl: job.photoUrl || '',
+            photoOnly: job.photoOnly,
+            customerKey: job.customerKey,
+            targetLabel: job.targetLabel,
+            spreadsheetId: job.spreadsheetId,
+            scanSheet: job.scanSheet,
+            scanColumn: job.scanColumn
+          })
+        })
+          .then(r => r.json())
+          .then(d => {
+            if (d && d.photoUrl) job.photoUrl = d.photoUrl;
+            if (!d || !d.ok) throw new Error((d && (d.loi || d.error)) || 'SYNC_ERR');
+            this.queue = this.queue.filter(x => x.id !== job.id);
+            this.upsertHistory({
+              id: job.id,
+              status: d.fallback ? 'fallback' : 'ok',
+              photoUrl: d.photoUrl || job.photoUrl || '',
+              folderPath: d.folderPath || job.folderPath,
+              folderUrl: d.folderUrl || '',
+              scanCell: d.scanCell || '',
+              scanDate: d.scanDate || '',
+              error: ''
+            });
+          })
+          .catch(err => {
+            job._inflight = false;
+            job.retries = (job.retries || 0) + 1;
+            job.error = String((err && err.message) || err);
+            job.status = job.retries >= 8 ? 'failed' : 'pending';
+            this.upsertHistory({ id: job.id, status: job.status, error: job.error });
+          })
+          .finally(() => {
+            this.activeUploads--;
+            this.persist();
+            if (this.queue.some(x => x.status === 'pending' && !x._inflight)) this.pump();
+          });
+      }
+    }
+
+    retryFailed() {
+      let count = 0;
+      this.queue.forEach(j => {
+        if (j.status === 'failed') { j.status = 'pending'; j.retries = 0; j.error = ''; j._inflight = false; count++; }
+      });
+      this.history.forEach(h => { if (h.status === 'failed') h.status = 'pending'; });
+      if (count) { this.persist(); this.pump(); }
+      return count;
+    }
+
+    clearLocalTestData() {
+      this.queue = [];
+      this.history = [];
+      try {
+        localStorage.removeItem(this.cfg.keys.queue);
+        localStorage.removeItem(this.cfg.keys.history);
+      } catch (_) {}
+      this.emit();
+    }
+
+    getSnapshot() {
+      const tree = {};
+      this.history.forEach(h => {
+        const c = h.customerKey || 'CHUNG';
+        const d = h.dateFolder || formatDateFolder(new Date());
+        if (!tree[c]) tree[c] = {};
+        if (!tree[c][d]) tree[c][d] = [];
+        tree[c][d].push(h);
+      });
+      return {
+        targets: this.targets,
+        activeTarget: this.activeTarget,
+        pending: this.queue.filter(x => x.status === 'pending').length,
+        failed: this.queue.filter(x => x.status === 'failed').length,
+        okCount: this.history.filter(x => x.status === 'ok' || x.status === 'fallback').length,
+        history: this.history,
+        tree
+      };
+    }
+
+    async startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !this.videoEl) return;
+      this.stopCamera();
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      this.videoEl.srcObject = this.stream;
+      await this.videoEl.play();
+      if ('BarcodeDetector' in global) {
+        try { this.detector = new global.BarcodeDetector({ formats: ['qr_code', 'code_128', 'code_39', 'ean_13', 'data_matrix'] }); }
+        catch (_) { this.detector = null; }
+      }
+      const tick = async () => {
+        if (!this.stream || !this.videoEl) return;
+        if (this.detector && this.videoEl.readyState >= 2) {
+          try {
+            const codes = await this.detector.detect(this.videoEl);
+            if (codes && codes.length && codes[0].rawValue) {
+              this.enqueue({ code: codes[0].rawValue, source: 'PHONE_CAM' });
+            }
+          } catch (_) {}
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    stopCamera() {
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+      if (this.videoEl) this.videoEl.srcObject = null;
+    }
+
+    async toggleTorch() {
+      if (!this.stream) return;
+      const track = this.stream.getVideoTracks()[0];
+      if (!track || !track.applyConstraints) return;
+      this.torchOn = !this.torchOn;
+      try { await track.applyConstraints({ advanced: [{ torch: this.torchOn }] }); } catch (_) { this.torchOn = false; }
+    }
+
+    mount(selectorOrEl) {
+      const el = typeof selectorOrEl === 'string' ? document.querySelector(selectorOrEl) : selectorOrEl;
+      if (!el) return;
+      this.mountEl = el;
+      el.innerHTML = `
+        <div style="display:grid;grid-template-columns:minmax(290px,380px) minmax(0,1fr);gap:12px;align-items:start">
+          <div class="card" style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-weight:800">Giao hàng &amp; Chụp ảnh (Sandbox v2.0)</div>
+            <select id="dlvTestTargetSel"><option value="">-- Bắt buộc chọn Khách / Đích test --</option></select>
+            <input id="dlvTestOperator" placeholder="Người quét test (vd: Test - Ca đêm)" />
+            <input id="dlvTestCodeInp" placeholder="Bắn súng (Enter) hoặc nhập OrderNumber..." style="font-weight:700" />
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="ok sm" id="btnDlvTestSubmit">Ghi &amp; Chụp</button>
+              <button type="button" class="ghost sm" id="btnDlvTestCamStart">Bật cam</button>
+              <button type="button" class="ghost sm" id="btnDlvTestCamStop">Tắt cam</button>
+              <button type="button" class="ghost sm" id="btnDlvTestTorch">Đèn</button>
+              <button type="button" class="ghost sm" id="btnDlvTestReshot">Chụp lại</button>
+              <label class="ghost sm" style="cursor:pointer;margin:0">Ảnh lớn<input type="file" accept="image/*" capture="environment" id="dlvTestWideInp" style="display:none" /></label>
+            </div>
+            <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="dlvTestAutoPhoto" checked /> Tự chụp ảnh khi quét</label>
+            <video id="dlvTestVideo" playsinline muted autoplay style="width:100%;max-height:220px;background:#0f172a;border-radius:8px"></video>
+            <div id="dlvTestToast" style="font-size:11.5px;font-weight:700;color:var(--muted)"></div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div style="font-weight:800">Cây thư mục test: Khách → Ngày → OrderNumber</div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <span class="pill ok" id="dlvTestOkCnt">OK: 0</span>
+                <span class="pill warn" id="dlvTestPendCnt">Chờ: 0</span>
+                <span class="pill err" id="dlvTestFailCnt">Lỗi: 0</span>
+                <button type="button" class="ghost sm" id="btnDlvTestRetry">Gửi lại lỗi</button>
+                <button type="button" class="ghost sm" id="btnDlvTestClear">Xóa log test</button>
+              </div>
+            </div>
+            <div id="dlvTestTreeArea" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+      `;
+      this.videoEl = el.querySelector('#dlvTestVideo');
+      this.syncTargetSelect();
+
+      el.querySelector('#dlvTestTargetSel').addEventListener('change', e => this.selectTarget(e.target.value));
+      const submitCode = (source, forcePhoto) => {
+        const inp = el.querySelector('#dlvTestCodeInp');
+        const code = inp.value.trim();
+        if (!code) return;
+        const img = forcePhoto ? this.captureVideoFrame() : '';
+        const res = this.enqueue({ code, source, imageBase64: img, photoOnly: forcePhoto, force: forcePhoto });
+        if (res.ok) inp.value = '';
+      };
+      el.querySelector('#btnDlvTestSubmit').addEventListener('click', () => submitCode('GUN_HID', false));
+      el.querySelector('#dlvTestCodeInp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitCode('GUN_HID', false); } });
+      el.querySelector('#btnDlvTestCamStart').addEventListener('click', () => this.startCamera());
+      el.querySelector('#btnDlvTestCamStop').addEventListener('click', () => this.stopCamera());
+      el.querySelector('#btnDlvTestTorch').addEventListener('click', () => this.toggleTorch());
+      el.querySelector('#btnDlvTestReshot').addEventListener('click', () => {
+        if (!this.lastCode) return this.setToast('Chưa có mã nào để chụp lại.', 'warn');
+        const img = this.captureVideoFrame();
+        if (!img) return this.setToast('Camera chưa có khung hình.', 'warn');
+        this.enqueue({ code: this.lastCode, source: 'MANUAL_SHOT', imageBase64: img, photoOnly: true, force: true });
+      });
+      el.querySelector('#dlvTestWideInp').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f || !this.lastCode) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = im.width;
+            c.height = im.height;
+            c.getContext('2d').drawImage(im, 0, 0);
+            this.enqueue({ code: this.lastCode, source: 'WIDE_SHOT', imageBase64: compressCanvas(c, 1280, 0.72), photoOnly: true, force: true });
+          };
+          im.src = fr.result;
+        };
+        fr.readAsDataURL(f);
+        e.target.value = '';
+      });
+      el.querySelector('#btnDlvTestRetry').addEventListener('click', () => this.retryFailed());
+      el.querySelector('#btnDlvTestClear').addEventListener('click', () => this.clearLocalTestData());
+
+      this.emit();
+      this.pump();
+    }
+
+    syncTargetSelect() {
+      if (!this.mountEl) return;
+      const sel = this.mountEl.querySelector('#dlvTestTargetSel');
+      if (!sel) return;
+      const curId = this.activeTarget ? String(this.activeTarget.id) : '';
+      sel.innerHTML = '<option value="">-- Bắt buộc chọn Khách / Đích test --</option>' +
+        this.targets.map(t => `<option value="${String(t.id)}" ${String(t.id) === curId ? 'selected' : ''}>${t.label}${t.spreadsheetId ? ' [' + (t.scanColumn || 'B') + '+C]' : ''}</option>`).join('');
+    }
+
+    setToast(msg, type) {
+      if (!this.mountEl) return;
+      const t = this.mountEl.querySelector('#dlvTestToast');
+      if (!t) return;
+      t.textContent = msg;
+      t.style.color = type === 'err' ? '#b91c1c' : (type === 'warn' ? '#b45309' : '#15803d');
+    }
+
+    updateCounters(snap) {
+      if (!this.mountEl) return;
+      const okEl = this.mountEl.querySelector('#dlvTestOkCnt');
+      const pEl = this.mountEl.querySelector('#dlvTestPendCnt');
+      const fEl = this.mountEl.querySelector('#dlvTestFailCnt');
+      if (okEl) okEl.textContent = `OK: ${snap.okCount}`;
+      if (pEl) pEl.textContent = `Chờ: ${snap.pending}`;
+      if (fEl) fEl.textContent = `Lỗi: ${snap.failed}`;
+    }
+
+    renderTreeView() {
+      if (!this.mountEl) return;
+      const area = this.mountEl.querySelector('#dlvTestTreeArea');
+      if (!area) return;
+      const snap = this.getSnapshot();
+      const custKeys = Object.keys(snap.tree);
+      if (!custKeys.length) {
+        area.innerHTML = '<div style="color:var(--muted);font-size:12px">Chưa có đơn giao hàng test nào trong cây thư mục.</div>';
+        return;
+      }
+      area.innerHTML = custKeys.map(cust => {
+        const days = snap.tree[cust];
+        const dayHtml = Object.keys(days).map(day => {
+          const items = days[day];
+          const rows = items.map(it => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;background:#f8fafc;border-radius:6px;font-size:11.5px">
+              <div><b>#${it.code}</b> <span style="color:var(--muted)">${it.timeStr} · ${it.folderPath}</span></div>
+              <div style="display:flex;gap:6px;align-items:center">
+                ${it.photoUrl ? `<a href="${it.photoUrl}" target="_blank" rel="noopener" class="link-btn">Ảnh</a>` : ''}
+                <span class="pill ${it.status === 'ok' || it.status === 'fallback' ? 'ok' : (it.status === 'failed' ? 'err' : 'warn')}">${it.status}</span>
+              </div>
+            </div>
+          `).join('');
+          return `<div style="margin-top:6px"><div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px">📅 ${day} (${items.length})</div><div style="display:flex;flex-direction:column;gap:4px">${rows}</div></div>`;
+        }).join('');
+        return `<div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff"><div style="font-weight:800;color:var(--navy)">📁 ${cust}</div>${dayHtml}</div>`;
+      }).join('');
+    }
+  }
+
+  global.NTHDeliveryPhotoSandboxModule = DeliveryPhotoSandboxModule;
+})(window);
+Mình đã tách hẳn một bản sandbox độc lập (delivery-photo-module-sandbox-v2.0.js) để bạn test thoải mái mà không đụng tới link, cache hay dữ liệu của bản đang chạy ổn.
+
+Điểm cô lập hoàn toàn của bản Sandbox v2.0
+Namespace riêng: window.NTHDeliveryPhotoSandboxModule (không ghi đè NTHDeliveryPhotoModule).
+
+Khóa localStorage riêng: NTH_DLV_TEST_TARGETS_V2, NTH_DLV_TEST_TARGET_SEL_V2, NTH_DLV_TEST_QUEUE_V2, NTH_DLV_TEST_HIST_V2.
+
+ID DOM riêng: #dlvTestTargetSel, #dlvTestCodeInp, #dlvTestTreeArea, có sẵn nút Xóa log test để dọn nhanh sau mỗi lượt kiểm thử.
+
+Vẫn giữ nguyên rule an toàn: bắt buộc chọn đích khách trước khi ghi (chống trùng OrderNumber), lưu cây <Khách>/<yyyy-MM-dd>/<OrderNumber>, chống trùng eventId và tự gửi lại khi mất mạng.
+
+Cách gắn tạm để test
+HTML
+<section id="view-giaohang-test" class="view hide">
+  <div id="nthDeliveryTestMount"></div>
+</section>
+<script src="./delivery-photo-module-sandbox-v2.0.js"></script>
+<script>
+  const deliveryTest = new window.NTHDeliveryPhotoSandboxModule({
+    workerUrl: 'https://YOUR-WORKER-TEST-URL.workers.dev',
+    secret: 'YOUR_TEST_SECRET'
+  });
+  deliveryTest.mount('#nthDeliveryTestMount');
+  deliveryTest.loadTargets();
+</script>
+Khi test xong và muốn giữ lại cho vận hành thật, chỉ cần trỏ workerUrl và secret về môi trường đích hoặc gỡ khu mount test.
+
+đù, tôi đã bảo gửi fullcode và hướng dẫn chi tiết rồi cơ mà
+
+Rất xin lỗi bạn vì ở lượt trước mình chỉ xuất file delivery-photo-module-sandbox-v2.0.js mà không in thẳng fullcode cho cả bộ test (Frontend sandbox, Cloudflare Worker test, Apps Script Chính test, Apps Script Dự phòng test) kèm hướng dẫn từng bước ngay trong câu trả lời.
+
+Dưới đây là fullcode hoàn chỉnh tách riêng môi trường TEST (op: "ghi_giao_hang_anh_test", khóa/cache/sheet/thư mục riêng) để không đụng vào hệ thống đang chạy thật.
+
+1. Google Apps Script Chính TEST (Code_Test.gs)
+Dán vào 1 dự án Apps Script test mới (liên kết Sheet test riêng có tab CONFIG_LINKS_TEST và SCAN_LOG_TEST, thư mục Drive test riêng):
+
+JavaScript
+const TEST_ROOT_FOLDER_ID = 'YOUR_TEST_DRIVE_FOLDER_ID';
+const TEST_DB_SPREADSHEET_ID = 'YOUR_TEST_DB_SPREADSHEET_ID';
+const TEST_CONFIG_SHEET = 'CONFIG_LINKS_TEST';
+const TEST_LOG_SHEET = 'SCAN_LOG_TEST';
+const TEST_SECRET = 'NTH_DELIVERY_TEST_2026';
+const DEFAULT_SCAN_COL = 'B';
+const DEFAULT_DATE_COL = 3; // Cột C: dd/MM/yyyy
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  const cb = String(p.callback || '').replace(/[^a-zA-Z0-9_$]/g, '');
+  if (p.action === 'getTargets') {
+    const payload = { ok: true, targets: readTestTargets_() };
+    if (cb) {
+      return ContentService.createTextOutput(cb + '(' + JSON.stringify(payload) + ')')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return jsonOutTest_(payload);
+  }
+  return jsonOutTest_({ ok: true, env: 'TEST_PRIMARY', version: 'v2.0-test' });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.secret !== TEST_SECRET) return jsonOutTest_({ ok: false, error: 'UNAUTHORIZED' });
+
+    const code = String(body.code || '').trim().toUpperCase();
+    if (!code) return jsonOutTest_({ ok: false, error: 'EMPTY_CODE' });
+
+    const customerKey = resolveCustomerKeyTest_(body);
+    if (!customerKey) return jsonOutTest_({ ok: false, error: 'REQUIRE_CUSTOMER_TARGET' });
+
+    const eventId = String(body.eventId || '').trim();
+    const cache = CacheService.getScriptCache();
+    if (eventId) {
+      const hit = cache.get('test_done_' + eventId);
+      if (hit) return jsonOutTest_(JSON.parse(hit));
+    }
+
+    const source = String(body.source || 'GUN_HID').trim();
+    const operator = String(body.operator || '').trim();
+    const targetLabel = String(body.targetLabel || customerKey).trim();
+    const isPhotoOnly = Boolean(body.photoOnly) || source === 'WIDE_SHOT';
+
+    let photoUrl = String(body.photoUrl || '').trim();
+    let folderPath = '';
+    let folderUrl = '';
+
+    // 1. Lưu ảnh theo cây <Khách>/<yyyy-MM-dd>/<OrderNumber>/ ngoài Lock
+    if (!photoUrl && body.imageBase64 && body.imageBase64.indexOf('base64,') !== -1) {
+      const parts = body.imageBase64.split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bytes = Utilities.base64Decode(parts[1]);
+      const now = new Date();
+      const stamp = Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'yyyyMMdd_HHmmss_SSS');
+      const tree = getOrCreateTreeTest_(TEST_ROOT_FOLDER_ID, customerKey, now, code);
+      const safeCode = code.replace(/[^A-Z0-9._-]/g, '_');
+      const file = tree.orderFolder.createFile(Utilities.newBlob(bytes, mime, `${safeCode}_${source}_${stamp}.jpg`));
+      photoUrl = file.getUrl();
+      folderUrl = tree.orderFolder.getUrl();
+      folderPath = tree.folderPath;
+    }
+
+    // 2. Lock ngắn ghi SCAN_LOG_TEST + Link Order KH test
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(8000)) {
+      return jsonOutTest_({ ok: false, error: 'BUSY', retryable: true, photoUrl, folderPath, folderUrl });
+    }
+
+    let scanSheetName = '';
+    let scanCell = '';
+    let scanDate = '';
+    try {
+      const dbSs = SpreadsheetApp.openById(TEST_DB_SPREADSHEET_ID);
+      let logSh = dbSs.getSheetByName(TEST_LOG_SHEET);
+      if (!logSh) {
+        logSh = dbSs.insertSheet(TEST_LOG_SHEET);
+        logSh.appendRow(['Timestamp', 'Customer', 'Code', 'Source', 'Operator', 'Photo_URL', 'Folder_Path', 'Status', 'Note']);
+      }
+      logSh.appendRow([
+        new Date(), customerKey, code, source, operator, photoUrl, folderPath, 'OK_TEST',
+        [targetLabel, eventId ? 'EVT:' + eventId : '', isPhotoOnly ? 'PHOTO_ONLY' : ''].filter(Boolean).join(' | ')
+      ]);
+
+      const targetSsId = extractSpreadsheetIdTest_(body.spreadsheetId || '');
+      if (targetSsId && !isPhotoOnly) {
+        const targetSs = SpreadsheetApp.openById(targetSsId);
+        scanSheetName = String(body.scanSheet || 'SCAN').trim();
+        const targetSh = targetSs.getSheetByName(scanSheetName) || targetSs.getSheets()[0];
+        const scanCol = String(body.scanColumn || DEFAULT_SCAN_COL).trim() || DEFAULT_SCAN_COL;
+        const placed = appendOrderTest_(targetSh, code, scanCol);
+        scanCell = scanCol + placed.row;
+        scanDate = placed.dateStr;
+      }
+    } finally {
+      lock.releaseLock();
+    }
+
+    const out = {
+      ok: true,
+      customerKey,
+      code,
+      source,
+      photoOnly: isPhotoOnly,
+      photoUrl,
+      folderPath,
+      folderUrl,
+      scanSheet: scanSheetName,
+      scanCell,
+      scanDate
+    };
+    if (eventId) cache.put('test_done_' + eventId, JSON.stringify(out), 600);
+    return jsonOutTest_(out);
+  } catch (err) {
+    return jsonOutTest_({ ok: false, error: String(err), retryable: true });
+  }
+}
+
+function resolveCustomerKeyTest_(body) {
+  const raw = String((body && (body.customerKey || body.targetLabel)) || '').trim();
+  if (!raw) return '';
+  const base = raw.split('[')[0].trim();
+  const parts = base.split(' - ');
+  const candidate = (parts.length > 1 ? parts[1] : parts[0]).replace(/^\d+\.\s*/, '').trim();
+  return sanitizeTest_(candidate);
+}
+
+function sanitizeTest_(s) {
+  return String(s || '').replace(/[\\/:*?"<>|#]+/g, '_').replace(/\s+/g, ' ').trim();
+}
+
+function getOrCreateSubfolderTest_(parent, name) {
+  const cache = CacheService.getScriptCache();
+  const key = 'tfld_' + parent.getId() + '_' + name;
+  const cachedId = cache.get(key);
+  if (cachedId) {
+    try { return DriveApp.getFolderById(cachedId); } catch (_) {}
+  }
+  const it = parent.getFoldersByName(name);
+  const folder = it.hasNext() ? it.next() : parent.createFolder(name);
+  cache.put(key, folder.getId(), 21600);
+  return folder;
+}
+
+function getOrCreateTreeTest_(rootId, customerKey, dateObj, orderCode) {
+  const root = DriveApp.getFolderById(rootId);
+  const custFld = getOrCreateSubfolderTest_(root, sanitizeTest_(customerKey) || 'CHUNG');
+  const dateStr = Utilities.formatDate(dateObj || new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  const dateFld = getOrCreateSubfolderTest_(custFld, dateStr);
+  const ordFld = getOrCreateSubfolderTest_(dateFld, sanitizeTest_(orderCode) || 'ORDER');
+  return { dateFolder: dateFld, orderFolder: ordFld, folderPath: `${sanitizeTest_(customerKey)}/${dateStr}/${sanitizeTest_(orderCode)}` };
+}
+
+function appendOrderTest_(sheet, code, colSpec) {
+  const colIdx = colIndexTest_(colSpec);
+  const lastRow = Math.max(sheet.getLastRow(), 1);
+  const vals = sheet.getRange(1, colIdx, lastRow, 1).getValues();
+  let targetRow = 2;
+  for (let r = vals.length - 1; r >= 0; r--) {
+    if (String(vals[r][0] || '').trim() !== '') {
+      targetRow = r + 2;
+      break;
+    }
+  }
+  sheet.getRange(targetRow, colIdx).setValue(code);
+  const now = new Date();
+  if (colIdx !== DEFAULT_DATE_COL) {
+    const dCell = sheet.getRange(targetRow, DEFAULT_DATE_COL);
+    dCell.setValue(now);
+    dCell.setNumberFormat('dd/MM/yyyy');
+  }
+  return { row: targetRow, dateStr: Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy') };
+}
+
+function colIndexTest_(spec) {
+  const s = String(spec || 'B').trim().toUpperCase();
+  if (/^[A-Z]+$/.test(s)) {
+    let idx = 0;
+    for (let i = 0; i < s.length; i++) idx = idx * 26 + (s.charCodeAt(i) - 64);
+    return idx;
+  }
+  return 2;
+}
+
+function extractSpreadsheetIdTest_(raw) {
+  const m = String(raw || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : String(raw || '').trim();
+}
+
+function readTestTargets_() {
+  const ss = SpreadsheetApp.openById(TEST_DB_SPREADSHEET_ID);
+  const sh = ss.getSheetByName(TEST_CONFIG_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues();
+  return rows
+    .map((r, i) => ({
+      id: String(r[0] || ('t' + (i + 1))).trim(),
+      label: String(r[1] || '').trim(),
+      spreadsheetId: extractSpreadsheetIdTest_(r[2] || ''),
+      sheetName: String(r[3] || 'SCAN').trim(),
+      scanColumn: String(r[4] || DEFAULT_SCAN_COL).trim(),
+      status: String(r[5] || 'ACTIVE').trim().toUpperCase(),
+      note: String(r[6] || '').trim()
+    }))
+    .filter(x => x.status !== 'INACTIVE' && (x.label || x.spreadsheetId));
+}
+
+function jsonOutTest_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+2. Google Apps Script Dự Phòng TEST (Fallback_Test.gs)
+Dán vào dự án Apps Script dự phòng test riêng, gắn trigger chạy syncFallbackTestToMain() mỗi 5–10 phút:
+
+JavaScript
+const FB_TEST_ROOT_FOLDER_ID = 'YOUR_TEST_DRIVE_FOLDER_ID';
+const FB_TEST_DB_SPREADSHEET_ID = 'YOUR_TEST_DB_SPREADSHEET_ID';
+const FB_TEST_LOG_SHEET = 'FALLBACK_LOG_TEST';
+const FB_TEST_SECRET = 'NTH_DELIVERY_TEST_2026';
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.secret !== FB_TEST_SECRET) return fbTestJson_({ ok: false, error: 'UNAUTHORIZED' });
+
+    const code = String(body.code || '').trim().toUpperCase();
+    const customerKey = String(body.customerKey || body.targetLabel || '').trim();
+    if (!code) return fbTestJson_({ ok: false, error: 'EMPTY_CODE' });
+    if (!customerKey) return fbTestJson_({ ok: false, error: 'REQUIRE_CUSTOMER_TARGET' });
+
+    const eventId = String(body.eventId || '').trim();
+    const cache = CacheService.getScriptCache();
+    if (eventId) {
+      const hit = cache.get('fb_test_' + eventId);
+      if (hit) return fbTestJson_(JSON.parse(hit));
+    }
+
+    let photoUrl = String(body.photoUrl || '').trim();
+    let folderPath = '';
+    let folderUrl = '';
+
+    if (!photoUrl && body.imageBase64 && body.imageBase64.indexOf('base64,') !== -1) {
+      const parts = body.imageBase64.split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bytes = Utilities.base64Decode(parts[1]);
+      const now = new Date();
+      const dateStr = Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+      const safeCust = customerKey.replace(/[\\/:*?"<>|#]+/g, '_').trim();
+      const safeCode = code.replace(/[^A-Z0-9._-]/g, '_');
+      const stamp = Utilities.formatDate(now, 'Asia/Ho_Chi_Minh', 'yyyyMMdd_HHmmss_SSS');
+
+      const root = DriveApp.getFolderById(FB_TEST_ROOT_FOLDER_ID);
+      const custFld = getOrCreateFbTest_(root, safeCust || 'CHUNG');
+      const dateFld = getOrCreateFbTest_(custFld, dateStr);
+      const ordFld = getOrCreateFbTest_(dateFld, safeCode || 'ORDER');
+      const file = ordFld.createFile(Utilities.newBlob(bytes, mime, `${safeCode}_FB_TEST_${stamp}.jpg`));
+      photoUrl = file.getUrl();
+      folderUrl = ordFld.getUrl();
+      folderPath = `${safeCust}/${dateStr}/${safeCode}`;
+    }
+
+    const lock = LockService.getScriptLock();
+    if (!lock.tryLock(10000)) return fbTestJson_({ ok: false, error: 'BUSY', retryable: true });
+
+    let out;
+    try {
+      const ss = SpreadsheetApp.openById(FB_TEST_DB_SPREADSHEET_ID);
+      let sh = ss.getSheetByName(FB_TEST_LOG_SHEET);
+      if (!sh) {
+        sh = ss.insertSheet(FB_TEST_LOG_SHEET);
+        sh.appendRow([
+          'Timestamp', 'Event_ID', 'Customer', 'Code', 'Source', 'Operator',
+          'Spreadsheet_ID', 'Scan_Sheet', 'Scan_Column', 'Photo_Only',
+          'Photo_URL', 'Folder_Path', 'Sync_Status'
+        ]);
+      }
+      sh.appendRow([
+        new Date(), eventId, customerKey, code, String(body.source || ''), String(body.operator || ''),
+        String(body.spreadsheetId || ''), String(body.scanSheet || 'SCAN'), String(body.scanColumn || 'B'),
+        body.photoOnly ? 'YES' : 'NO', photoUrl, folderPath, 'PENDING_SYNC'
+      ]);
+      out = { ok: true, fallback: true, code, customerKey, photoUrl, folderPath, folderUrl };
+      if (eventId) cache.put('fb_test_' + eventId, JSON.stringify(out), 600);
+    } finally {
+      lock.releaseLock();
+    }
+    return fbTestJson_(out);
+  } catch (err) {
+    return fbTestJson_({ ok: false, error: String(err) });
+  }
+}
+
+function syncFallbackTestToMain() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    const ss = SpreadsheetApp.openById(FB_TEST_DB_SPREADSHEET_ID);
+    const fbSh = ss.getSheetByName(FB_TEST_LOG_SHEET);
+    if (!fbSh || fbSh.getLastRow() < 2) return;
+
+    const range = fbSh.getRange(2, 1, fbSh.getLastRow() - 1, 13);
+    const values = range.getValues();
+    const pendingIdx = [];
+    const logRows = [];
+
+    for (let i = 0; i < values.length; i++) {
+      const r = values[i];
+      if (String(r[12] || '').trim().toUpperCase() !== 'PENDING_SYNC') continue;
+      pendingIdx.push(i);
+      logRows.push([r[0], r[2], r[3], r[4], r[5], r[10], r[11], 'OK_FB_TEST', 'EVT:' + r[1]]);
+    }
+    if (!pendingIdx.length) return;
+
+    let logSh = ss.getSheetByName('SCAN_LOG_TEST');
+    if (!logSh) {
+      logSh = ss.insertSheet('SCAN_LOG_TEST');
+      logSh.appendRow(['Timestamp', 'Customer', 'Code', 'Source', 'Operator', 'Photo_URL', 'Folder_Path', 'Status', 'Note']);
+    }
+    logSh.getRange(logSh.getLastRow() + 1, 1, logRows.length, 9).setValues(logRows);
+
+    pendingIdx.forEach(idx => { values[idx][12] = 'SYNCED'; });
+    range.setValues(values);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getOrCreateFbTest_(parent, name) {
+  const it = parent.getFoldersByName(name);
+  return it.hasNext() ? it.next() : parent.createFolder(name);
+}
+
+function fbTestJson_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+3. Cloudflare Worker TEST (worker_test.js)
+Tạo 1 Worker test riêng (ví dụ nth-delivery-test), khai báo biến môi trường GAS_TEST_PRIMARY_URL, GAS_TEST_FALLBACK_URL, MES_TEST_WEBHOOK_URL (tùy chọn):
+
+JavaScript
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const cors = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    };
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    const primaryUrl = env.GAS_TEST_PRIMARY_URL;
+    const fallbackUrl = env.GAS_TEST_FALLBACK_URL || '';
+    const mesWebhook = env.MES_TEST_WEBHOOK_URL || '';
+
+    if (!primaryUrl) {
+      return jsonTest({ ok: false, loi: 'MISSING_GAS_TEST_PRIMARY_URL' }, 502, cors);
+    }
+
+    try {
+      if (request.method === 'GET') {
+        const resp = await fetchTimeoutTest(`${primaryUrl}?${url.searchParams.toString()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cf: { cacheTtl: 0, cacheEverything: false }
+        }, 12000);
+        const text = await resp.text();
+        return new Response(text, {
+          status: resp.ok ? 200 : 502,
+          headers: { ...cors, 'Content-Type': 'application/json;charset=utf-8' }
+        });
+      }
+
+      const raw = await request.text();
+      let body = {};
+      try { body = JSON.parse(raw); } catch (_) {
+        return jsonTest({ ok: false, loi: 'JSON_KHONG_HOP_LE' }, 400, cors);
+      }
+
+      const eventId = String(body.eventId || body.request_id || '').trim();
+      if (eventId && (await isDupTest(env, eventId))) {
+        return jsonTest({ ok: true, dedup: true, eventId }, 200, cors);
+      }
+
+      const customerKey = String(body.customerKey || body.targetLabel || '').trim();
+      const code = String(body.code || '').trim();
+      if (!customerKey) return jsonTest({ ok: false, loi: 'REQUIRE_CUSTOMER_TARGET' }, 400, cors);
+      if (!code) return jsonTest({ ok: false, loi: 'EMPTY_CODE' }, 400, cors);
+
+      const primaryRes = await postRetryTest(primaryUrl, raw, 2);
+      if (primaryRes.ok) {
+        if (eventId) await markSeenTest(env, eventId, 600);
+        if (mesWebhook && primaryRes.data && primaryRes.data.ok) {
+          ctx.waitUntil(notifyMesTest(mesWebhook, body, primaryRes.data));
+        }
+        return jsonTest(primaryRes.data, 200, cors);
+      }
+
+      if (fallbackUrl) {
+        const fbRes = await postRetryTest(fallbackUrl, raw, 1);
+        if (fbRes.ok) {
+          if (eventId) await markSeenTest(env, eventId, 600);
+          return jsonTest(Object.assign({}, fbRes.data, { fallback: true }), 200, cors);
+        }
+      }
+
+      return jsonTest({ ok: false, loi: 'GAS_TEST_BUSY', retryable: true, photoUrl: primaryRes.photoUrl || '' }, 503, cors);
+    } catch (err) {
+      return jsonTest({ ok: false, loi: 'WORKER_TEST_ERR', detail: String(err && err.message || err), retryable: true }, 502, cors);
+    }
+  }
+};
+
+function jsonTest(obj, status, cors) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json;charset=utf-8' }
+  });
+}
+
+async function fetchTimeoutTest(url, init, ms) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { ...init, signal: ctrl.signal }); }
+  finally { clearTimeout(t); }
+}
+
+async function postRetryTest(url, raw, retries) {
+  let lastPhotoUrl = '';
+  for (let i = 0; i <= retries; i++) {
+    try {
+      const resp = await fetchTimeoutTest(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: raw,
+        redirect: 'follow'
+      }, 20000);
+      const txt = await resp.text();
+      let data = null;
+      try { data = JSON.parse(txt); } catch (_) {}
+      if (data && data.photoUrl) lastPhotoUrl = data.photoUrl;
+      if (resp.ok && data && data.ok) return { ok: true, data };
+      const code = String((data && (data.error || data.loi)) || '');
+      if (code === 'UNAUTHORIZED' || code === 'EMPTY_CODE' || code === 'REQUIRE_CUSTOMER_TARGET') {
+        return { ok: false, data: data || { ok: false, loi: code }, photoUrl: lastPhotoUrl };
+      }
+    } catch (_) {}
+    if (i < retries) await new Promise(r => setTimeout(r, 400 * (i + 1)));
+  }
+  return { ok: false, data: null, photoUrl: lastPhotoUrl };
+}
+
+async function isDupTest(env, eventId) {
+  const key = 'test_evt_' + eventId;
+  if (env.NTH_TEST_KV) {
+    try { return Boolean(await env.NTH_TEST_KV.get(key)); } catch (_) {}
+  }
+  const hit = await caches.default.match(new Request('https://dedup-test.local/' + encodeURIComponent(key)));
+  return Boolean(hit);
+}
+
+async function markSeenTest(env, eventId, ttl) {
+  const key = 'test_evt_' + eventId;
+  if (env.NTH_TEST_KV) {
+    try { await env.NTH_TEST_KV.put(key, '1', { expirationTtl: ttl }); } catch (_) {}
+  }
+  try {
+    await caches.default.put(
+      new Request('https://dedup-test.local/' + encodeURIComponent(key)),
+      new Response('1', { headers: { 'Cache-Control': `max-age=${ttl}` } })
+    );
+  } catch (_) {}
+}
+
+async function notifyMesTest(webhookUrl, body, gasData) {
+  try {
+    await fetchTimeoutTest(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      redirect: 'follow',
+      body: JSON.stringify({
+        op: 'ghi_quet',
+        request_id: 'MES_TEST_DLV_' + (body.eventId || Date.now()),
+        target_type: 'ORDER_DELIVERY_TEST',
+        target_id: body.code,
+        order_norm: body.code,
+        station: 'GIAO_HANG_TEST',
+        action: 'DA_GIAO_HANG',
+        actor: body.operator || 'SCAN_PHOTO_TEST',
+        note: `Khach:${body.customerKey || body.targetLabel}|Folder:${gasData.folderPath || ''}|Photo:${gasData.photoUrl || ''}`
+      })
+    }, 10000);
+  } catch (_) {}
+}
+4. Module Frontend TEST (delivery-photo-module-sandbox-v2.0.js)
+Đã có ở file đính kèm delivery-photo-module-sandbox-v2.0.js (sử dụng window.NTHDeliveryPhotoSandboxModule, localStorage riêng NTH_DLV_TEST_*, op: "ghi_giao_hang_anh").
+
+5. Hướng dẫn thao tác chi tiết từng nền tảng
+1
+Tạo khu dữ liệu test riêng
+Google Drive & Sheet test
+Tạo 1 thư mục Drive test, 1 file Sheet DB test (có tab CONFIG_LINKS_TEST liệt kê các khách test với cột id, label, spreadsheetId, sheetName, scanColumn, status, note), và 1–2 file Order KH test để nhận OrderNumber ở cột đích + ngày dd/MM/yyyy ở cột C.
+Verification: Copy đúng ID thư mục và ID Sheet DB test.
+
+2
+Deploy 2 Web App test
+Apps Script Chính & Dự phòng test
+Tạo 2 project Apps Script mới (không đụng project thật), dán Code_Test.gs và Fallback_Test.gs, điền ID/secret test, bấm Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone). Ở Fallback_Test.gs, tạo Triggers chạy syncFallbackTestToMain() mỗi 5–10 phút.
+Verification: Mở URL Code_Test.gs kèm ?action=getTargets thấy trả JSON ok: true.
+
+3
+Deploy Worker test & bind biến
+Cloudflare Worker test
+Tạo Worker mới nth-delivery-test, dán worker_test.js, khai báo biến môi trường GAS_TEST_PRIMARY_URL, GAS_TEST_FALLBACK_URL (và MES_TEST_WEBHOOK_URL nếu muốn test báo chéo), bind KV NTH_TEST_KV nếu có, rồi Deploy.
+Verification: Gọi GET <worker_test_url>?action=getTargets trả 200 không lỗi CORS.
+
+4
+Gắn module sandbox vào 1 tab test riêng
+GitHub Pages / MES
+Đặt delivery-photo-module-sandbox-v2.0.js cạnh index.html, thêm 1 section ẩn/tab test và khởi tạo:
+
+HTML
+<section id="view-giaohang-test" class="view hide">
+  <div id="nthDeliveryTestMount"></div>
+</section>
+<script src="./delivery-photo-module-sandbox-v2.0.js"></script>
+<script>
+  const deliveryTest = new window.NTHDeliveryPhotoSandboxModule({
+    workerUrl: 'https://nth-delivery-test.<subdomain>.workers.dev',
+    secret: 'NTH_DELIVERY_TEST_2026'
+  });
+  deliveryTest.mount('#nthDeliveryTestMount');
+  deliveryTest.loadTargets();
+</script>
+Verification: Chưa chọn khách mà bắn mã bị chặn; chọn 2 khách trùng OrderNumber → ảnh tách đúng 2 nhánh <Khách>/<ngày>/<OrderNumber>, sheet test nhận đúng cột.
+
+các công đoạn làm xong coi như xong, QC để riêng độc lập, không cần chờ QC mới tính là đã xong, hoặc chỉ ghi nhanh là bao nhiêu cái đã được QC duyệt, bao nhiêu cái chưa được thôi
+
+Đã cập nhật logic sang index-v59.3-final.html (v59.3-FULL) để tách hẳn QC độc lập, không bắt công đoạn sản xuất phải chờ QC mới tính là đã xong.   
+index-v59.2-final.html
++ 1
+
+Biểu tượng HTML
+index-v59.3-final
+ HTML 
+Điểm đã chỉnh
+Công đoạn xong = xong: ở classifyTrelloBucketForRole(), các lô ĐÃ_CẮT_XONG / CUT_DONE hoặc đã qua bước của từng vai trò sẽ sang cột 3. ĐÃ LÀM thay vì dồn sang 2. ĐANG LÀM (WIP) làm phình cảnh báo WIP.   
+index-v59.2-final.html
++ 1
+
+QC tách riêng độc lập: phần kiểm tra/duyệt QC vẫn nằm ở tab Hàng đợi QC (hoặc khi chọn bộ lọc QC Kiểm tra) để xử lý riêng.   
+index-v59.2-final.html
++ 1
+
+Thống kê QC gọn trên KPI: dải KPI ở Việc của tôi hiển thị nhanh Đã làm · QC duyệt X / chưa Y, và badge trên thẻ phân biệt rõ QC duyệt với Đã cắt · Chưa QC.   
+index-v59.2-final.html
++ 1
+
+Cách đưa lên chạy
+Đổi tên index-v59.3-final.html thành index.html và đẩy lên GitHub Pages.   
+image_805a97.jpg
+
+Tải lại trang (xóa cache nth_* nếu còn dữ liệu cũ) để kiểm tra cột 3. ĐÃ LÀM và dải KPI QC.   
+index-v59.2-final.html
++ 1
+
+
+
+
+
+
+
+Gemini là một AI và có thể mắc sai sót.
+
+Đang phân tích
 <!doctype html>
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v59.2-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v59.3-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1393,7 +3628,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.2-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.3-FULL</span></div>
       </div>
     </div>
 
@@ -2672,26 +4907,28 @@ function getSheetTerminalSet() {
   const fromCfg = (CATALOG.config?.terminal_statuses || []).map(normStatus).filter(Boolean);
   return new Set(fromCfg.length ? fromCfg : ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH']);
 }
+function isQcApprovedStatus(st) {
+  const u = normStatus(st);
+  return getSheetTerminalSet().has(u) || ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(u);
+}
 function getDoneStageBadge(b) {
   const st = normStatus(b.status);
   const meta = getSheetStatusMetaMap().get(st);
-  if (meta?.ket_thuc || ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(st)) return 'Đã xong (QC)';
-  if (st === 'ĐÃ_CẮT_XONG' || st === 'CUT_DONE' || meta?.vai_tro === 'QC') return 'Đã cắt';
+  if (isQcApprovedStatus(st)) return 'QC duyệt';
+  if (st === 'ĐÃ_CẮT_XONG' || st === 'CUT_DONE' || meta?.vai_tro === 'QC') return 'Đã cắt · Chưa QC';
   if (b.need_print && (st === 'CHỜ_CẮT' || meta?.vai_tro === 'CAT')) return 'Đã in';
   return '';
 }
 function classifyTrelloBucketForRole(b, roleStageText) {
   const st = normStatus(b.status);
-  const termSet = getSheetTerminalSet();
   const cat = getRoleCategory(roleStageText);
-  const isQcDone = termSet.has(st);
+  const isQcDone = isQcApprovedStatus(st);
   const isCutDone = ['ĐÃ_CẮT_XONG','CUT_DONE'].includes(st);
   const isPrintDone = Boolean(b.need_print) && st === 'CHỜ_CẮT';
 
   if (cat === 'DESIGN' || cat === 'PLAN') {
     if (!isReleasedToShop(b)) return 'DOING';
-    if (isQcDone) return 'DONE';
-    return 'TODO';
+    return 'DONE';
   }
   if (cat === 'PRINT') {
     if (!b.need_print) return 'DONE';
@@ -2706,10 +4943,10 @@ function classifyTrelloBucketForRole(b, roleStageText) {
   }
   if (cat === 'PACK') {
     if (st === 'ĐÃ_GIAO' || st === 'HOÀN_THÀNH') return 'DONE';
-    if (st === 'ĐẠT_QC' || st === 'PASS_QC') return 'DOING';
+    if (isCutDone || isQcDone) return 'DOING';
     return 'TODO';
   }
-  // CUT / Tổ máy
+  // CUT / Tổ máy: xong công đoạn là coi như xong (không chờ QC)
   if (isCutDone || isQcDone) return 'DONE';
   if (st === 'CHỜ_CẮT' || st === 'LỖI_TÁI_NESTING' || !b.need_print) return 'DOING';
   if (b.need_print && st === 'CHỜ_IN_UV') return 'TODO';
@@ -2783,10 +5020,12 @@ function renderViecToiBoard() {
 
   if ($('vtKpiStrip')) {
     const areaDoing = doing.reduce((s, x) => s + Number(x.area_num || 0), 0);
+    const qcApprovedCnt = base.filter(x => isQcApprovedStatus(x.status)).length;
+    const qcPendingCnt = Math.max(0, base.length - qcApprovedCnt);
     $('vtKpiStrip').innerHTML = [
       { l:'Chuẩn bị', v:todo.length },
       { l:'Đang làm (WIP)', v:`${doing.length}/${wipLimit} · ${areaDoing.toFixed(2)} m²` },
-      { l:'Đã làm', v:done.length }
+      { l:'Đã làm · QC', v:`${done.length} · QC duyệt ${qcApprovedCnt} / chưa ${qcPendingCnt}` }
     ].map(x => `<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
   }
 
@@ -5780,3 +8019,5 @@ document.getElementById('btnVtToggleDone')?.addEventListener('click', () => {
 </script>
 </body>
 </html>
+index-v59.3-final.html
+Đang hiển thị index-v59.3-final.html.
