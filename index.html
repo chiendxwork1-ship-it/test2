@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v60.1-CLEAN)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v61.0-BI)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1975,6 +1975,92 @@
     .sidebar .nav { background:#18181b !important; }
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
+
+    /* v61.0-BI EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    :root {
+      --bi-bg:#eef2f7;
+      --bi-surface:#ffffff;
+      --bi-border:#e2e8f0;
+      --bi-text:#0f172a;
+      --bi-muted:#64748b;
+      --bi-blue:#2563eb;
+      --bi-green:#10b981;
+      --bi-amber:#f59e0b;
+      --bi-rose:#ef4444;
+    }
+    body { background:var(--bi-bg) !important; color:var(--bi-text) !important; }
+    .main { padding:16px 20px !important; gap:14px !important; }
+
+    .bi-top-strip {
+      display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+      background:#ffffff; border:1px solid var(--bi-border); border-radius:10px; padding:10px 14px;
+    }
+    .bi-grid-3 {
+      display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px;
+    }
+    @media (max-width:1100px) { .bi-grid-3 { grid-template-columns:1fr; } }
+
+    .bi-card {
+      background:#ffffff; border:1px solid var(--bi-border); border-radius:10px;
+      padding:14px 16px; display:flex; flex-direction:column; gap:10px;
+    }
+    .bi-card-hdr {
+      display:flex; justify-content:space-between; align-items:center; gap:8px;
+      font-size:12.5px; font-weight:800; color:#0f172a;
+    }
+    .bi-kpi-row {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:10px; align-items:end;
+    }
+    .bi-kpi-val { font-size:22px; font-weight:900; color:#0f172a; line-height:1.1; }
+    .bi-kpi-lbl { font-size:10.5px; color:var(--bi-muted); font-weight:600; margin-top:2px; }
+    .bi-delta { font-size:10.5px; font-weight:700; margin-top:3px; display:inline-flex; align-items:center; gap:3px; }
+    .bi-delta.up { color:#059669; }
+    .bi-delta.down { color:#dc2626; }
+    .bi-delta.flat { color:#64748b; }
+
+    /* Semi-donut gauge (like "Tỷ lệ hoàn thành kế hoạch" / "Hiệu suất sản xuất" in 23909_2.webp) */
+    .bi-gauge-wrap { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:96px; }
+    .bi-gauge {
+      width:96px; height:52px; border-radius:96px 96px 0 0; position:relative; overflow:hidden;
+      background:conic-gradient(from 180deg at 50% 100%, var(--g-color, #10b981) calc(var(--g-pct, 75) * 180deg / 100), #e2e8f0 0);
+    }
+    .bi-gauge::after {
+      content:''; position:absolute; left:14px; right:14px; bottom:0; height:38px;
+      background:#ffffff; border-radius:96px 96px 0 0;
+    }
+    .bi-gauge-val {
+      position:relative; z-index:2; margin-top:-22px; font-size:14px; font-weight:900; color:#0f172a;
+    }
+    .bi-gauge-sub { font-size:10px; color:var(--bi-muted); text-align:center; font-weight:600; }
+
+    /* Mini donut ring (like "Số lượng khách hàng") */
+    .bi-ring-mini {
+      width:66px; height:66px; border-radius:999px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      background:conic-gradient(#2563eb var(--r-pct, 65%), #e2e8f0 0);
+    }
+    .bi-ring-mini > span {
+      width:46px; height:46px; border-radius:999px; background:#ffffff;
+      display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; color:#0f172a;
+    }
+
+    /* Compact multi-series bar/line SVG box */
+    .bi-chart-box { width:100%; min-height:130px; display:flex; align-items:flex-end; gap:8px; padding-top:8px; }
+    .bi-bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:34px; }
+    .bi-bar-fill { width:100%; max-width:36px; border-radius:5px 5px 0 0; background:#2563eb; min-height:6px; transition:height .25s ease; }
+    .bi-bar-lbl { font-size:10px; color:var(--bi-muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:68px; }
+    .bi-bar-num { font-size:10px; font-weight:800; color:#0f172a; }
+
+    /* Split BOM / OrderNumber Inspector (bottom-left dock like 23909_2.webp) */
+    .bi-bom-grid { display:grid; grid-template-columns:280px minmax(0, 1fr); gap:12px; }
+    @media (max-width:900px) { .bi-bom-grid { grid-template-columns:1fr; } }
+    .bi-order-feed-item {
+      border:1px solid var(--bi-border); border-radius:8px; padding:9px 11px;
+      background:#ffffff; display:flex; justify-content:space-between; align-items:center; gap:8px;
+      cursor:pointer; transition:border-color .15s;
+    }
+    .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1987,7 +2073,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v60.1-CLEAN</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v61.0-BI</span></div>
       </div>
     </div>
 
@@ -2230,43 +2316,58 @@
     
     
     <section id="view-controltower" class="view hide">
-      <div class="mes-header">
-        <div>
-          <div class="mes-breadcrumb">NTH FACTORY · ĐIỀU HÀNH · QUY TRÌNH XƯỞNG</div>
-          <div class="mes-title">Quy trình &amp; Điều hành MES (Concept Cloudify)</div>
+      <div class="bi-top-strip">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-size:16px;font-weight:900;color:#0f172a">Dashboard Điều hành Sản xuất</span>
+          <span class="pill info" id="ctUpdatedAt">Cập nhật: --:--</span>
+          <select id="biPeriodSel" style="font-size:11.5px;padding:4px 8px">
+            <option value="ALL">Toàn bộ ca / tồn</option>
+            <option value="TODAY">Hôm nay</option>
+            <option value="OVERDUE">Quá hạn / Trễ</option>
+            <option value="DONE">Đã cắt / Đạt QC</option>
+          </select>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="mes-chip" id="ctUpdatedAt">Cập nhật: --:--</span>
-          <button type="button" class="ghost sm" onclick="loadBoard(true)">Làm mới dữ liệu</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="ghost sm" onclick="loadBoard(true)">↻ Làm mới</button>
+          <button type="button" class="ghost sm" onclick="switchView('qc')">QC theo OrderNumber</button>
           <button type="button" class="sm" onclick="switchView('dieuphoi')">Cửa duyệt &amp; Đẩy lô</button>
         </div>
       </div>
 
+      <!-- Hàng 1: 3 thẻ KPI + Semi-donut gauges (giống 23909_2.webp) -->
+      <div class="bi-grid-3" id="biRow1"></div>
+
+      <!-- Hàng 2: Cơ cấu diện tích / Donut / Tiến độ luồng OrderNumber -->
+      <div class="bi-grid-3" id="biRow2"></div>
+
+      <!-- Hàng 3: Kết quả sản xuất / Hiệu suất QC & Lỗi / Xu hướng trạm -->
+      <div class="bi-grid-3" id="biRow3"></div>
+
+      <!-- Hàng 4: Sơ đồ 2 làn (Lô/Tấm → Bẻ khóa Cắt → Check đơn/QC/Giao hàng) + Lọc công đoạn -->
       <div class="flow-shell">
         <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
           <div class="flow-canvas-card">
             <div class="flow-canvas-hdr">
-              <span class="flow-canvas-title">Sơ đồ luồng xưởng NTH (Lô/Tấm → Bẻ khóa Cắt → Check đơn/QC/Giao hàng)</span>
-              <span class="pill info" id="ctFloorSummary">Đang đồng bộ DM_CONG_DOAN</span>
+              <span class="flow-canvas-title">Luồng công đoạn &amp; Ranh giới bẻ khóa OrderNumber (DM_CONG_DOAN)</span>
+              <span class="pill info" id="ctFloorSummary">Đang đồng bộ</span>
             </div>
             <div class="flow-board">
               <div class="flow-grid-inner" id="ctFlowDiagram"></div>
             </div>
-            <div class="flow-legend">
-              <span class="flow-legend-item"><i class="flow-line-sample"></i>Luồng chính (Lô → Cắt)</span>
-              <span class="flow-legend-item"><i class="flow-line-sample ok"></i>Bẻ khóa OrderNumber (Check/QC/Giao)</span>
-              <span class="flow-legend-item"><i class="flow-line-sample err"></i>QC phát hiện lỗi / Bù đơn</span>
-              <span class="flow-legend-item"><i class="flow-line-sample dash"></i>Vòng sửa / Tái Nesting</span>
-              <span style="margin-left:auto">Số trên nút = lô/đơn đang ở bước đó · Click nút để lọc</span>
+            <div class="flow-bridge">
+              <span class="flow-arrow-chip ok">✂ Cắt xong → Bung <b>order_uid</b> (Khách::OrderNumber::Lô)</span>
+              <span class="flow-arrow-chip err">↩ Lỗi đơn chỉ mở bù đúng OrderNumber — không kẹt các đơn khác</span>
             </div>
           </div>
 
+          <!-- Khung đối chiếu Lô ↔ Danh sách OrderNumber (giống BOM split view trong 23909_2.webp) -->
           <div class="card">
             <div class="card-top">
-              <div class="card-title">Việc đang chờ ở xưởng</div>
+              <div class="card-title">Việc đang chờ ở xưởng &amp; Chi tiết OrderNumber</div>
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <select id="ctStageSelect" style="font-size:11.5px;padding:4px 8px">
-                  <option value="ALL">Mọi công đoạn / Rủi ro</option>
+                  <option value="RISK">Nguy cơ trễ / Lỗi / Quá hạn</option>
+                  <option value="ALL">Tất cả lô</option>
                 </select>
                 <button type="button" class="ghost sm" id="btnCtClearFilter">Bỏ lọc</button>
                 <span class="pill err" id="ctRiskCount">0 lô</span>
@@ -2274,28 +2375,23 @@
             </div>
             <div class="flow-work-hdr" id="ctActiveFilterBar">
               <span id="ctFilterSummary">Đang xem: Nguy cơ trễ / Lỗi / Quá hạn</span>
-              <span id="ctFilterAreaSummary" style="font-weight:800;color:var(--accent)">0.00 m²</span>
+              <span id="ctFilterAreaSummary" style="font-weight:800;color:#ea580c">0.00 m²</span>
             </div>
-            <div class="tbl-wrap">
-              <table>
-                <thead>
-                  <tr><th>Mã lô / Đơn</th><th>Cụm / KH</th><th>VL</th><th>m²</th><th>Công đoạn</th><th>Máy</th><th>Tồn</th><th>Hành động</th></tr>
-                </thead>
-                <tbody id="ctRiskTbody"></tbody>
-              </table>
+            <div class="bi-bom-grid">
+              <div id="biOrderFeed" style="display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto"></div>
+              <div class="tbl-wrap" style="max-height:320px;overflow:auto">
+                <table>
+                  <thead>
+                    <tr><th>Mã lô / Đơn</th><th>Cụm / KH</th><th>VL</th><th>m²</th><th>Công đoạn</th><th>Máy</th><th>Tồn</th><th>Hành động</th></tr>
+                  </thead>
+                  <tbody id="ctRiskTbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
 
-          <div class="mes-kpi-grid" id="ctKpiGrid"></div>
-
+          <!-- Tổng hợp vật liệu & tải máy -->
           <div class="mes-grid-2">
-            <div class="card">
-              <div class="card-top">
-                <div class="card-title">Tồn theo công đoạn &amp; Điểm nghẽn</div>
-                <span class="pill warn" id="ctBottleneckBadge">Đang phân tích</span>
-              </div>
-              <div id="ctStageBars" class="ct-stage-list"></div>
-            </div>
             <div class="card">
               <div class="card-top">
                 <div class="card-title">Tải máy &amp; trạm (IN / CẮT / QC)</div>
@@ -2303,37 +2399,19 @@
               </div>
               <div id="ctMachineGrid" class="ct-machine-grid"></div>
             </div>
-          </div>
-
-          <div class="mes-grid-2">
-            <div class="ct-chart-card">
+            <div class="card">
               <div class="card-top">
-                <div class="card-title">Diện tích (m²) theo Khách hàng</div>
-                <span class="pill info" id="ctCustTotalPill">0.00 m²</span>
+                <div class="card-title">Tổng hợp theo Vật liệu</div>
+                <span class="pill" id="ctMatCountPill">0 nhóm</span>
               </div>
-              <div id="ctCustChart" class="ct-bars-v"></div>
-            </div>
-            <div class="ct-chart-card">
-              <div class="card-top">
-                <div class="card-title">Cơ cấu trạng thái lô (Donut)</div>
-                <span class="pill ok" id="ctDoneRatePill">0%</span>
+              <div class="tbl-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Vật liệu</th><th>Lô</th><th>m²</th><th>In</th><th>Cắt</th><th>Xong</th><th>Lỗi</th></tr>
+                  </thead>
+                  <tbody id="ctMatTbody"></tbody>
+                </table>
               </div>
-              <div id="ctDonutWrap" class="ct-donut-row"></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-top">
-              <div class="card-title">Tổng hợp theo Vật liệu</div>
-              <span class="pill" id="ctMatCountPill">0 nhóm</span>
-            </div>
-            <div class="tbl-wrap">
-              <table>
-                <thead>
-                  <tr><th>Vật liệu</th><th>Số lô</th><th>Tổng m²</th><th>Chờ In</th><th>Chờ Cắt</th><th>Đã cắt</th><th>Lỗi/Bù</th></tr>
-                </thead>
-                <tbody id="ctMatTbody"></tbody>
-              </table>
             </div>
           </div>
         </div>
@@ -2350,6 +2428,13 @@
           <button type="button" class="flow-rep-btn" onclick="switchView('viectoi')"><span>Việc của tôi (Kanban)</span><span>›</span></button>
           <button type="button" class="flow-rep-btn" onclick="switchView('dieudo')"><span>Tra cứu &amp; Cây lô</span><span>›</span></button>
           <button type="button" class="flow-rep-btn" onclick="switchView('nhatky')"><span>Nhật ký &amp; Truy vết</span><span>›</span></button>
+          <div id="ctKpiGrid" class="hide"></div>
+          <div id="ctStageBars" class="hide"></div>
+          <div id="ctCustChart" class="hide"></div>
+          <div id="ctCustTotalPill" class="hide"></div>
+          <div id="ctDonutWrap" class="hide"></div>
+          <div id="ctDoneRatePill" class="hide"></div>
+          <div id="ctBottleneckBadge" class="hide"></div>
           <div id="ctFloorplan" class="hide"></div>
           <div id="ctTimelineTrack" class="hide"></div>
           <div id="ctTimelineFilters" class="hide"></div>
@@ -4797,6 +4882,119 @@ function renderControlTower() {
     return `<div class="ct-m-card ${cls}"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px"><span>${k}</span><span>${v.area.toFixed(1)}m²</span></div><div style="font-size:11px;color:var(--muted)">${v.cnt} lô · ${stateTxt}</div></div>`;
   }).join('');
 
+  // Render Executive BI Rows (inspired by 23909_2.webp)
+  const cutDoneRate = Math.round(((doneItems.length + qcPassItems.length) / nTotal) * 100);
+  const qcPassRate = items.length ? Math.round((qcPassItems.length / items.length) * 100) : 0;
+  const errRate = items.length ? ((errItems.length / items.length) * 100).toFixed(1) : '0.0';
+  const activeCustCnt = custEntries.length;
+
+  if ($('biRow1')) {
+    $('biRow1').innerHTML = `
+      <div class="bi-card">
+        <div class="bi-card-hdr"><span>Diện tích &amp; Lô hôm nay</span><span class="pill info">${items.length} lô</span></div>
+        <div class="bi-kpi-row">
+          <div><div class="bi-kpi-val">${totalArea.toFixed(1)} <span style="font-size:12px;font-weight:700">m²</span></div><div class="bi-kpi-lbl">Tổng diện tích</div><div class="bi-delta up">▲ ${doneItems.length} đã cắt</div></div>
+          <div><div class="bi-kpi-val">${waitPrint.length + waitCut.length}</div><div class="bi-kpi-lbl">Đang chờ In/Cắt</div><div class="bi-delta flat">In ${waitPrint.length} · Cắt ${waitCut.length}</div></div>
+        </div>
+      </div>
+      <div class="bi-card">
+        <div class="bi-card-hdr"><span>QC độc lập &amp; Lỗi đơn</span><span class="pill ${errItems.length?'err':'ok'}">${errRate}% lỗi</span></div>
+        <div class="bi-kpi-row">
+          <div><div class="bi-kpi-val">${qcPassItems.length}</div><div class="bi-kpi-lbl">Đạt QC / Giao</div><div class="bi-delta up">▲ ${qcPassRate}% đạt</div></div>
+          <div><div class="bi-kpi-val">${errItems.length}</div><div class="bi-kpi-lbl">Lỗi / Bù phôi</div><div class="bi-delta ${errItems.length?'down':'flat'}">${errItems.length?'Cần bù đơn':'Ổn định'}</div></div>
+        </div>
+      </div>
+      <div class="bi-card">
+        <div class="bi-card-hdr"><span>Tỷ lệ hoàn thành kế hoạch</span><span class="pill ok">${cutDoneRate}%</span></div>
+        <div style="display:flex;justify-content:space-around;gap:8px;align-items:center">
+          <div class="bi-gauge-wrap">
+            <div class="bi-gauge" style="--g-pct:${cutDoneRate};--g-color:#10b981"></div>
+            <div class="bi-gauge-val">${cutDoneRate}%</div>
+            <div class="bi-gauge-sub">Xong cắt / Lô</div>
+          </div>
+          <div class="bi-gauge-wrap">
+            <div class="bi-gauge" style="--g-pct:${qcPassRate};--g-color:#2563eb"></div>
+            <div class="bi-gauge-val">${qcPassRate}%</div>
+            <div class="bi-gauge-sub">QC duyệt / Lô</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if ($('biRow2')) {
+    const barsHtml = custEntries.map(([k, v]) => {
+      const pct = Math.max(8, Math.round((v / maxCustArea) * 96));
+      return `<div class="bi-bar-col"><div class="bi-bar-num">${v.toFixed(1)}</div><div class="bi-bar-fill" style="height:${pct}px"></div><div class="bi-bar-lbl">${k}</div></div>`;
+    }).join('');
+    $('biRow2').innerHTML = `
+      <div class="bi-card">
+        <div class="bi-card-hdr"><span>Diện tích (m²) theo Khách</span><span class="pill">${totalArea.toFixed(1)} m²</span></div>
+        <div class="bi-chart-box">${barsHtml || '<div style="color:var(--muted)">Chưa có dữ liệu</div>'}</div>
+      </div>
+      <div class="bi-card">
+        <div class="bi-card-hdr"><span>Khách hàng &amp; Mức độ phủ</span><span class="pill info">${activeCustCnt} nhóm</span></div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="bi-ring-mini" style="--r-pct:${Math.min(100, cutDoneRate)}%"><span>${items.length}</span></div>
+          <div style="display:flex;flex-direction:column;gap:4px;font-size:11.5px">
+            <div><b>Chờ In UV:</b> ${waitPrint.length} lô</div>
+            <div><b>Chờ Cắt:</b> ${waitCut.length} lô</div>
+            <div><b>Đã cắt (Chờ QC):</b> ${doneItems.length} lô</div>
+          </div>
+        </div>
+      </div>
+      <div class="bi-card">
+        <div class="bi-card-hdr"><span>Ranh giới bẻ khóa OrderNumber</span><span class="pill ok">Độc lập</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:11.5px">
+          <div>• Thượng nguồn: <b>batch_id / tấm / file</b></div>
+          <div>• Sau mốc Cắt: <b>Khách::OrderNumber::Lô</b></div>
+          <div>• QC &amp; Giao hàng: <b>không kẹt lô khác</b></div>
+        </div>
+      </div>
+    `;
+  }
+
+  if ($('biRow3')) {
+    const stSlice = stageDefs.slice(0, 5);
+    const stBars = stSlice.map(s => {
+      const pct = Math.max(8, Math.round((s.cnt / maxStage) * 86));
+      const col = s.cls === 'err' ? '#ef4444' : (s.cls === 'ok' ? '#10b981' : (s.cls === 'warn' ? '#f59e0b' : '#2563eb'));
+      return `<div class="bi-bar-col" onclick="selectCtStage('${s.key}','${s.zone.replace(/'/g,"\'")}')" style="cursor:pointer"><div class="bi-bar-num">${s.cnt}</div><div class="bi-bar-fill" style="height:${pct}px;background:${col}"></div><div class="bi-bar-lbl">${s.zone}</div></div>`;
+    }).join('');
+    $('biRow3').innerHTML = `
+      <div class="bi-card" style="grid-column:span 2">
+        <div class="bi-card-hdr"><span>Phân bổ số lô theo các mốc chính</span><span class="pill warn">${bottleneck ? bottleneck.zone : 'Ổn định'}</span></div>
+        <div class="bi-chart-box">${stBars}</div>
+      </div>
+      <div class="bi-card">
+        <div class="bi-card-hdr"><span>Hiệu suất xử lý</span><span class="pill ok">${cutDoneRate}%</span></div>
+        <div class="bi-gauge-wrap" style="margin:auto">
+          <div class="bi-gauge" style="--g-pct:${cutDoneRate};--g-color:#f59e0b"></div>
+          <div class="bi-gauge-val">${cutDoneRate}%</div>
+          <div class="bi-gauge-sub">Tỷ lệ hoàn tất cắt toàn xưởng</div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Feed danh sách OrderNumber bên trái bảng (tương tác nhanh)
+  if ($('biOrderFeed')) {
+    const feedOrders = [];
+    (state.items || []).slice(0, 24).forEach(b => {
+      const ords = Array.isArray(b.orders) && b.orders.length ? b.orders : [b.batch_id];
+      ords.slice(0, 2).forEach(o => feedOrders.push({ o: String(o), b }));
+    });
+    $('biOrderFeed').innerHTML = feedOrders.slice(0, 12).map(x => `
+      <div class="bi-order-feed-item" onclick="openBatchDetailModal('${x.b.batch_id}')">
+        <div style="min-width:0">
+          <div style="font-weight:800;font-size:12px;color:#0f172a">${x.o}</div>
+          <div style="font-size:10.5px;color:#64748b">${x.b.customer} · ${x.b.batch_id}</div>
+        </div>
+        <span class="pill ${pillClass(x.b.status)}">${x.b.status}</span>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:12px">Chưa có mã đơn.</div>';
+  }
+
   // Filtered batch list by stage/zone/timeline
   let list = [];
   let filterLabel = 'Nguy cơ trễ / Lỗi / Quá hạn';
@@ -6884,6 +7082,13 @@ function setCtReportFilter(tlKey, btnEl) {
   document.querySelectorAll('.flow-rep-btn[data-ct-tl]').forEach(b => b.classList.toggle('active', b === btnEl));
   renderControlTower();
 }
+</script>
+<script>
+document.getElementById('biPeriodSel')?.addEventListener('change', e => {
+  const v = e.target.value || 'ALL';
+  CT_TL_FILTER = v === 'ALL' ? 'ALL' : v;
+  renderControlTower();
+});
 </script>
 </body>
 </html>
