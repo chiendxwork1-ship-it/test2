@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v59.4-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v59.5-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1381,6 +1381,174 @@
       padding:5px 8px;
     }
 
+
+    /* v59.5 Control Tower Charts, Floorplan (Mặt bằng) & Timeline */
+    .ct-chart-card {
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:14px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .ct-bars-v {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(56px, 1fr));
+      gap:10px;
+      align-items:end;
+      min-height:165px;
+      padding:10px 6px 4px;
+      border-bottom:1px solid var(--line);
+    }
+    .ct-col-wrap {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-end;
+      gap:5px;
+      height:100%;
+    }
+    .ct-col-val {
+      font-size:11px;
+      font-weight:800;
+      color:var(--txt);
+      white-space:nowrap;
+    }
+    .ct-col-bar {
+      width:100%;
+      max-width:44px;
+      min-height:8px;
+      background:linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      border-radius:6px 6px 0 0;
+    }
+    .ct-col-lbl {
+      font-size:10.5px;
+      font-weight:700;
+      color:var(--muted);
+      max-width:74px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      text-align:center;
+    }
+    .ct-donut-row {
+      display:flex;
+      align-items:center;
+      gap:18px;
+      flex-wrap:wrap;
+      padding:6px 4px;
+    }
+    .ct-donut {
+      width:126px;
+      height:126px;
+      border-radius:999px !important;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+      position:relative;
+    }
+    .ct-donut-hole {
+      width:82px;
+      height:82px;
+      border-radius:999px !important;
+      background:#ffffff;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      font-size:17px;
+      color:var(--txt);
+      border:1px solid var(--line);
+    }
+    .ct-legend {
+      flex:1;
+      min-width:170px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .ct-leg-item {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:12px;
+      padding:4px 8px;
+      background:var(--panel2);
+      border:1px solid var(--line);
+      border-radius:6px;
+    }
+    .ct-leg-item > span {
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      font-weight:600;
+    }
+    .ct-leg-dot {
+      width:9px;
+      height:9px;
+      border-radius:999px;
+      display:inline-block;
+      flex-shrink:0;
+    }
+    .ct-floorplan {
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:10px;
+    }
+    @media (max-width:1100px) { .ct-floorplan { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+    @media (max-width:640px) { .ct-floorplan { grid-template-columns:1fr; } }
+    .ct-zone {
+      border:1px solid var(--line2);
+      border-top:3px solid var(--accent);
+      border-radius:10px;
+      padding:10px 12px;
+      background:#ffffff;
+      display:flex;
+      flex-direction:column;
+      gap:5px;
+    }
+    .ct-zone.warn { border-top-color:var(--warn); }
+    .ct-zone.ok { border-top-color:var(--ok); }
+    .ct-zone.err { border-top-color:var(--err); }
+    .ct-zone-hdr {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:6px;
+      font-weight:800;
+      font-size:12.5px;
+    }
+    .ct-zone-meta {
+      font-size:11px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:6px;
+    }
+    .ct-timeline-track {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+      gap:8px;
+    }
+    .ct-tl-slot {
+      border:1px solid var(--line);
+      border-left:3px solid var(--accent);
+      border-radius:8px;
+      padding:8px 10px;
+      background:var(--panel2);
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+    }
+    .ct-tl-slot.overdue { border-left-color:var(--err); background:#fef2f2; }
+    .ct-tl-slot.today { border-left-color:var(--ok); background:#f0fdf4; }
+    .ct-tl-slot .t-lbl { font-size:11px; font-weight:800; color:var(--txt); }
+    .ct-tl-slot .t-val { font-size:15px; font-weight:900; color:var(--accent); }
+    .ct-tl-slot .t-sub { font-size:10.5px; color:var(--muted); }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1393,7 +1561,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.4-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.5-FULL</span></div>
       </div>
     </div>
 
@@ -1683,6 +1851,28 @@
           </div>
           <div id="ctDonutWrap" class="ct-donut-row"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Mặt bằng phân khu &amp; Luồng công đoạn (Thiết kế → Giao hàng)</div>
+          <span class="pill info" id="ctFloorSummary">8 phân khu</span>
+        </div>
+        <div id="ctFloorplan" class="ct-floorplan"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title">Timeline tiến độ &amp; Hạn giao</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center" id="ctTimelineFilters">
+            <button type="button" class="ghost sm active" data-ct-tl="ALL">Tất cả</button>
+            <button type="button" class="ghost sm" data-ct-tl="OVERDUE">Quá hạn</button>
+            <button type="button" class="ghost sm" data-ct-tl="TODAY">Hôm nay</button>
+            <button type="button" class="ghost sm" data-ct-tl="NO_DL">Chưa đặt hạn</button>
+            <button type="button" class="ghost sm" data-ct-tl="DONE">Đã xong</button>
+          </div>
+        </div>
+        <div id="ctTimelineTrack" class="ct-timeline-track"></div>
       </div>
 
       <div class="card">
@@ -3822,6 +4012,7 @@ function showBoardSkeleton() {
   if ($('vtCommonList') && !$('vtCommonList').innerHTML.trim()) $('vtCommonList').innerHTML = sk;
 }
 
+var CT_TL_FILTER = 'ALL';
 function renderControlTower() {
   if (!$('ctKpiGrid')) return;
   const items = state.items || [];
@@ -3831,9 +4022,10 @@ function renderControlTower() {
   const waitCut = bySt('CHỜ_CẮT');
   const errItems = bySt('LỖI_TÁI_NESTING');
   const doneItems = bySt('ĐÃ_CẮT_XONG');
+  const qcPassItems = items.filter(x => ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(normStatus(x.status)));
   const overdueItems = items.filter(x => {
     const dl = String(x.deadline_at || '').trim();
-    if (!dl || normStatus(x.status) === 'ĐÃ_CẮT_XONG') return false;
+    if (!dl || ['ĐÃ_CẮT_XONG','ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(normStatus(x.status))) return false;
     const t = new Date(dl).getTime();
     return Number.isFinite(t) && t < Date.now();
   });
@@ -3842,7 +4034,7 @@ function renderControlTower() {
   $('ctKpiGrid').innerHTML = [
     { lbl:'Tổng lô hôm nay', val:items.length, sub: totalArea.toFixed(2) + ' m²', cls:'' },
     { lbl:'Đang chờ / In & Cắt', val:waitPrint.length + waitCut.length, sub:`In: ${waitPrint.length} · Cắt: ${waitCut.length}`, cls:'warn' },
-    { lbl:'Đã cắt / Chờ QC', val:doneItems.length, sub:'Sẵn sàng kiểm tra', cls:'ok' },
+    { lbl:'Đã cắt / Chờ QC', val:doneItems.length, sub:`Đã duyệt QC: ${qcPassItems.length}`, cls:'ok' },
     { lbl:'Lỗi / Nguy cơ trễ', val:errItems.length + overdueItems.length, sub:`Lỗi: ${errItems.length} · Trễ: ${overdueItems.length}`, cls:'err' }
   ].map(k => `<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
 
@@ -3854,28 +4046,88 @@ function renderControlTower() {
   if ($('ctCustTotalPill')) $('ctCustTotalPill').textContent = totalArea.toFixed(2) + ' m²';
   if ($('ctCustChart')) {
     $('ctCustChart').innerHTML = custEntries.map(([k, v]) => {
-      const h = Math.max(8, Math.round((v / maxCustArea) * 112));
+      const h = Math.max(10, Math.round((v / maxCustArea) * 118));
       return `<div class="ct-col-wrap"><div class="ct-col-val">${v.toFixed(1)}</div><div class="ct-col-bar" style="height:${h}px"></div><div class="ct-col-lbl" title="${k}">${k}</div></div>`;
     }).join('') || '<div style="color:var(--muted)">Chưa có dữ liệu</div>';
   }
 
   // Chart 2: Status Donut
   const nTotal = Math.max(1, items.length);
+  const pQc = Math.round((qcPassItems.length / nTotal) * 100);
   const pDone = Math.round((doneItems.length / nTotal) * 100);
   const pCut = Math.round((waitCut.length / nTotal) * 100);
   const pPrint = Math.round((waitPrint.length / nTotal) * 100);
-  const pErr = Math.max(0, 100 - pDone - pCut - pPrint);
-  const grad = `conic-gradient(#15803d 0% ${pDone}%, #0f5ea8 ${pDone}% ${pDone+pCut}%, #d97706 ${pDone+pCut}% ${pDone+pCut+pPrint}%, #dc2626 ${pDone+pCut+pPrint}% 100%)`;
-  if ($('ctDoneRatePill')) $('ctDoneRatePill').textContent = `Hoàn tất cắt ${pDone}%`;
+  const pErr = Math.max(0, 100 - pQc - pDone - pCut - pPrint);
+  const s1 = pQc, s2 = s1 + pDone, s3 = s2 + pCut, s4 = s3 + pPrint;
+  const grad = `conic-gradient(#059669 0% ${s1}%, #16a34a ${s1}% ${s2}%, #ea580c ${s2}% ${s3}%, #d97706 ${s3}% ${s4}%, #dc2626 ${s4}% 100%)`;
+  if ($('ctDoneRatePill')) $('ctDoneRatePill').textContent = `Xong cắt+QC ${pQc + pDone}%`;
   if ($('ctDonutWrap')) {
     $('ctDonutWrap').innerHTML = `
       <div class="ct-donut" style="background:${grad}"><div class="ct-donut-hole"><span>${items.length}</span><span style="font-size:9.5px;color:var(--muted)">LÔ</span></div></div>
       <div class="ct-legend">
-        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#15803d"></i>Đã cắt</span><b>${doneItems.length}</b></div>
-        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#0f5ea8"></i>Chờ Cắt</span><b>${waitCut.length}</b></div>
+        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#059669"></i>Đạt QC / Giao</span><b>${qcPassItems.length}</b></div>
+        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#16a34a"></i>Đã cắt (Chờ QC)</span><b>${doneItems.length}</b></div>
+        <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#ea580c"></i>Chờ Cắt</span><b>${waitCut.length}</b></div>
         <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#d97706"></i>Chờ In UV</span><b>${waitPrint.length}</b></div>
         <div class="ct-leg-item"><span><i class="ct-leg-dot" style="background:#dc2626"></i>Lỗi / Bù</span><b>${errItems.length}</b></div>
       </div>`;
+  }
+
+  // All stages bar list (bao hàm đầy đủ các công đoạn)
+  const stages = [
+    { name:'1. Thiết kế / Chờ duyệt cửa', cnt:items.filter(x => !isReleasedToShop(x)).length, cls:'warn' },
+    { name:'2. Chờ In UV', cnt:waitPrint.length, cls:'warn' },
+    { name:'3. Chờ Cắt / Gia công', cnt:waitCut.length, cls:'' },
+    { name:'4. Đã cắt xong (Chờ QC)', cnt:doneItems.length, cls:'ok' },
+    { name:'5. Lỗi / Tái Nesting', cnt:errItems.length, cls:'err' },
+    { name:'6. Đạt QC / Đóng gói / Giao', cnt:qcPassItems.length, cls:'ok' }
+  ];
+  const maxStage = Math.max(1, ...stages.map(s => s.cnt));
+  const bottleneck = [
+    { name:'Chờ In UV', cnt:waitPrint.length },
+    { name:'Chờ Cắt', cnt:waitCut.length },
+    { name:'Chờ QC', cnt:doneItems.length },
+    { name:'Lỗi / Bù', cnt:errItems.length }
+  ].sort((a,b) => b.cnt - a.cnt)[0];
+  if ($('ctBottleneckBadge')) $('ctBottleneckBadge').textContent = bottleneck && bottleneck.cnt > 0 ? `Điểm nghẽn: ${bottleneck.name} (${bottleneck.cnt})` : 'Không có điểm nghẽn';
+  $('ctStageBars').innerHTML = stages.map(s => {
+    const pct = Math.round((s.cnt / maxStage) * 100);
+    return `<div class="ct-stage-row"><div class="ct-stage-top"><span>${s.name}</span><span>${s.cnt} lô</span></div><div class="ct-bar ${s.cls}"><span style="width:${pct}%"></span></div></div>`;
+  }).join('');
+
+  // Mặt bằng phân khu (Floorplan)
+  const zones = [
+    { name:'Khu Thiết kế & Cửa', sub:'Duyệt lô / Sinh tem', cnt:items.filter(x => !isReleasedToShop(x)).length, area:items.filter(x => !isReleasedToShop(x)).reduce((s,x)=>s+x.area_num,0), cls:'warn' },
+    { name:'Khu In UV', sub:'IN_1 · IN_2', cnt:waitPrint.length, area:waitPrint.reduce((s,x)=>s+x.area_num,0), cls:'warn' },
+    { name:'Khu Cắt Laser / CNC', sub:'CẮT_1..CẮT_10', cnt:waitCut.length, area:waitCut.reduce((s,x)=>s+x.area_num,0), cls:'' },
+    { name:'Khu Cắt tay & Bù lỗi', sub:'CẮT_TAY · LỖI', cnt:errItems.length, area:errItems.reduce((s,x)=>s+x.area_num,0), cls:'err' },
+    { name:'Khu Check đơn & Gia công', sub:'Theo OrderNumber', cnt:items.filter(x => ['CHỜ_CẮT','ĐÃ_CẮT_XONG'].includes(normStatus(x.status))).length, area:items.filter(x => ['CHỜ_CẮT','ĐÃ_CẮT_XONG'].includes(normStatus(x.status))).reduce((s,x)=>s+x.area_num,0), cls:'' },
+    { name:'Khu QC Kiểm tra', sub:'Độc lập chờ duyệt', cnt:doneItems.length, area:doneItems.reduce((s,x)=>s+x.area_num,0), cls:'ok' },
+    { name:'Khu Đóng gói', sub:'Hoàn thiện lô', cnt:qcPassItems.length, area:qcPassItems.reduce((s,x)=>s+x.area_num,0), cls:'ok' },
+    { name:'Khu Giao hàng / Ảnh', sub:'Cây Khách/Ngày/Đơn', cnt:overdueItems.length, area:overdueItems.reduce((s,x)=>s+x.area_num,0), cls:'err' }
+  ];
+  if ($('ctFloorSummary')) $('ctFloorSummary').textContent = `${zones.length} phân khu · ${totalArea.toFixed(1)} m²`;
+  if ($('ctFloorplan')) {
+    $('ctFloorplan').innerHTML = zones.map(z => `<div class="ct-zone ${z.cls}">
+      <div class="ct-zone-hdr"><span>${z.name}</span><span class="pill">${z.cnt} lô</span></div>
+      <div class="ct-zone-meta"><span>${z.sub}</span><b>${z.area.toFixed(2)} m²</b></div>
+    </div>`).join('');
+  }
+
+  // Timeline slots
+  const todayKey = parseDayKey(new Date());
+  const slots = [
+    { key:'OVERDUE', lbl:'Quá hạn / Gấp', cnt:overdueItems.length, sub:'Cần đẩy ngay', cls:'overdue' },
+    { key:'TODAY', lbl:'Cập nhật hôm nay', cnt:items.filter(x => parseDayKey(x.updated_at || x.created_at) === todayKey).length, sub:todayKey, cls:'today' },
+    { key:'NO_DL', lbl:'Chưa đặt hạn', cnt:items.filter(x => !String(x.deadline_at || '').trim()).length, sub:'Chờ kế hoạch', cls:'' },
+    { key:'DONE', lbl:'Đã cắt / Đạt QC', cnt:doneItems.length + qcPassItems.length, sub:`QC: ${qcPassItems.length}`, cls:'today' }
+  ];
+  if ($('ctTimelineTrack')) {
+    $('ctTimelineTrack').innerHTML = slots.map(s => `<div class="ct-tl-slot ${s.cls}">
+      <div class="t-lbl">${s.lbl}</div>
+      <div class="t-val">${s.cnt} lô</div>
+      <div class="t-sub">${s.sub}</div>
+    </div>`).join('');
   }
 
   // Material summary table
@@ -3900,20 +4152,6 @@ function renderControlTower() {
     </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Không có dữ liệu vật liệu.</td></tr>';
   }
 
-  const stages = [
-    { name:'Chờ In UV', cnt:waitPrint.length, cls:'warn' },
-    { name:'Chờ Cắt', cnt:waitCut.length, cls:'' },
-    { name:'Lỗi / Tái Nesting', cnt:errItems.length, cls:'err' },
-    { name:'Đã cắt xong (Chờ QC)', cnt:doneItems.length, cls:'ok' }
-  ];
-  const maxStage = Math.max(1, ...stages.map(s => s.cnt));
-  const bottleneck = stages.slice(0, 3).sort((a,b) => b.cnt - a.cnt)[0];
-  if ($('ctBottleneckBadge')) $('ctBottleneckBadge').textContent = bottleneck && bottleneck.cnt > 0 ? `Điểm nghẽn: ${bottleneck.name} (${bottleneck.cnt})` : 'Không có điểm nghẽn';
-  $('ctStageBars').innerHTML = stages.map(s => {
-    const pct = Math.round((s.cnt / maxStage) * 100);
-    return `<div class="ct-stage-row"><div class="ct-stage-top"><span>${s.name}</span><span>${s.cnt} lô</span></div><div class="ct-bar ${s.cls}"><span style="width:${pct}%"></span></div></div>`;
-  }).join('');
-
   const stations = getAllStations().filter(s => s !== 'QC');
   const loadMap = new Map(stations.map(s => [s, { area:0, cnt:0 }]));
   items.forEach(b => {
@@ -3928,7 +4166,12 @@ function renderControlTower() {
     return `<div class="ct-m-card ${cls}"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px"><span>${k}</span><span>${v.area.toFixed(1)}m²</span></div><div style="font-size:11px;color:var(--muted)">${v.cnt} lô · ${stateTxt}</div></div>`;
   }).join('');
 
-  const riskList = items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING' || Number(b.aging_h||0) >= 24 || overdueItems.includes(b)).slice(0, 20);
+  let riskList = items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING' || Number(b.aging_h||0) >= 24 || overdueItems.includes(b));
+  if (CT_TL_FILTER === 'OVERDUE') riskList = overdueItems;
+  else if (CT_TL_FILTER === 'TODAY') riskList = items.filter(x => parseDayKey(x.updated_at || x.created_at) === todayKey);
+  else if (CT_TL_FILTER === 'NO_DL') riskList = items.filter(x => !String(x.deadline_at || '').trim());
+  else if (CT_TL_FILTER === 'DONE') riskList = [...doneItems, ...qcPassItems];
+  riskList = riskList.slice(0, 25);
   if ($('ctRiskCount')) $('ctRiskCount').textContent = `${riskList.length} lô`;
   $('ctRiskTbody').innerHTML = riskList.map(b => `<tr>
     <td><b>${b.batch_id}</b></td>
@@ -3939,8 +4182,16 @@ function renderControlTower() {
     <td>${b.cut_station || b.print_station || '-'}</td>
     <td>${Number(b.aging_h||0)}h</td>
     <td><button type="button" class="ghost sm" onclick="openNestPreview('${String(b.drive_folder_url||'').replace(/'/g,"\'")}','${b.batch_id}')">Soi file</button></td>
-  </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có lô quá hạn hoặc lỗi nổi bật.</td></tr>';
+  </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có lô khớp bộ lọc hiện tại.</td></tr>';
 }
+
+document.querySelectorAll('#ctTimelineFilters [data-ct-tl]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    CT_TL_FILTER = btn.dataset.ctTl || 'ALL';
+    document.querySelectorAll('#ctTimelineFilters [data-ct-tl]').forEach(b => b.classList.toggle('active', b === btn));
+    renderControlTower();
+  });
+});
 
 function syncSideAreaSummary() {
   const el = $('sideAreaSummary');
