@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v72.0-REFINED-SIDEBAR-TREE)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v73.0-OVERVIEW-FIRST-MOBILE-FIX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v72.0-REFINED-SIDEBAR-TREE EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v72.0-REFINED-SIDEBAR-TREE GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v72.0-REFINED-SIDEBAR-TREE: Exact UI/UX match to 23916_2.webp across MES */
+    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v72.0-REFINED-SIDEBAR-TREE: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v72.0-REFINED-SIDEBAR-TREE: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v72.0-REFINED-SIDEBAR-TREE: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v72.0-REFINED-SIDEBAR-TREE: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4155,6 +4155,110 @@
     }
   </style>
 
+
+  <style id="nth-mobile-sidebar-and-order-v73">
+    /* Trên điện thoại: sidebar không bị kẹt chiều cao/cuộn lồng, chiếm gọn chiều ngang khi mở */
+    @media (max-width: 900px) {
+      .app {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 100dvh !important;
+        width: 100% !important;
+        overflow-x: clip !important;
+      }
+      aside.sidebar {
+        position: static !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border-right: 0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        padding: 10px 12px !important;
+        gap: 8px !important;
+      }
+      aside.sidebar .brand {
+        padding: 8px 6px !important;
+      }
+      aside.sidebar nav#mainNav {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 6px !important;
+        padding: 6px 2px !important;
+        align-items: center !important;
+      }
+      aside.sidebar nav#mainNav .nav-group-lbl {
+        display: none !important;
+      }
+      aside.sidebar nav#mainNav button.nav-btn {
+        width: auto !important;
+        min-width: max-content !important;
+        flex: 0 0 auto !important;
+        padding: 7px 12px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #ffffff !important;
+      }
+      aside.sidebar nav#mainNav button.nav-btn.active {
+        background: #eff6ff !important;
+        border-color: #93c5fd !important;
+        color: #1d4ed8 !important;
+      }
+      aside.sidebar nav#mainNav button.nav-btn span:last-child {
+        display: none !important;
+      }
+      aside.sidebar .hist {
+        max-height: 160px !important;
+        overflow-y: auto !important;
+      }
+      .main {
+        width: 100% !important;
+        padding: 12px !important;
+        gap: 12px !important;
+      }
+    }
+
+    /* Tổng quan rộng rãi, thoáng hơn Việc của tôi */
+    #view-controltower .cf-shell {
+      grid-template-columns: minmax(0, 1fr) 204px !important;
+      gap: 16px !important;
+    }
+    #view-controltower .bi-grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+    #view-controltower .card,
+    #view-controltower .flow-canvas-card,
+    #view-controltower .bi-card {
+      padding: 18px 20px !important;
+    }
+    @media (max-width: 1100px) {
+      #view-controltower .cf-shell,
+      #view-controltower .bi-grid-3 {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* Việc của tôi: gọn hơn Tổng quan, chạy theo tên + vị trí */
+    #view-viectoi .card {
+      padding: 12px 14px !important;
+    }
+    #view-viectoi .vt-trello-board {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    @media (max-width: 1100px) {
+      #view-viectoi .vt-trello-board {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+
 </head>
 <body>
 <div class="app">
@@ -4164,29 +4268,29 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v72.0-REFINED-SIDEBAR-TREE</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v73.0-OVERVIEW-FIRST-MOBILE-FIX</span></div>
       </div>
     </div>
 
-        <nav class="nav" id="mainNav">
-      <div class="nav-group-lbl" data-group="thietke">1. Thiết kế</div>
+                <nav class="nav" id="mainNav">
+      <div class="nav-group-lbl" data-group="dieuhanh">1. Điều hành &amp; Kế hoạch</div>
+      <button class="nav-btn active" data-view="controltower" data-group="dieuhanh"><span>Tổng quan</span><span>›</span></button>
+      <button class="nav-btn" data-view="dieuphoi" data-group="dieuhanh"><span>Duyệt lô / Cửa điều tiết</span><span>›</span></button>
+      <button class="nav-btn" data-view="nhatky" data-group="dieuhanh"><span>Nhật ký &amp; Truy vết</span><span>›</span></button>
+
+      <div class="nav-group-lbl" data-group="thietke">2. Thiết kế</div>
       <button class="nav-btn" data-view="daylo" data-group="thietke"><span>Đẩy lô &amp; Sinh tem</span><span>›</span></button>
       <button class="nav-btn" data-view="maudunglai" data-group="thietke"><span>Mẫu / Stock dùng lại</span><span>›</span></button>
 
-      <div class="nav-group-lbl" data-group="tomay">2. Tổ máy</div>
-      <button class="nav-btn active" data-view="viectoi" data-group="tomay"><span>Việc của tôi</span><span>›</span></button>
-            <button class="nav-btn" data-view="quetpass" data-group="tomay"><span>Quét QR ghi PASS</span><span>›</span></button>
+      <div class="nav-group-lbl" data-group="tomay">3. Sản xuất (Theo tên &amp; vị trí)</div>
+      <button class="nav-btn" data-view="viectoi" data-group="tomay"><span>Việc của tôi</span><span>›</span></button>
+      <button class="nav-btn" data-view="quetpass" data-group="tomay"><span>Quét QR ghi PASS</span><span>›</span></button>
 
-      <div class="nav-group-lbl" data-group="dieuhanh">3. Kế hoạch - Điều hành</div>
-      <button class="nav-btn" data-view="dieuphoi" data-group="dieuhanh"><span>Duyệt lô / Cửa điều tiết</span><span>›</span></button>
-      <button class="nav-btn" data-view="controltower" data-group="dieuhanh"><span>Tổng quan</span><span>›</span></button>
-      <button class="nav-btn" data-view="nhatky" data-group="dieuhanh"><span>Nhật ký &amp; Truy vết</span><span>›</span></button>
-
-      <div class="nav-group-lbl" data-group="tracuu">4. Tra cứu</div>
-      <button class="nav-btn" data-view="dieudo" data-group="tracuu"><span>Tra cứu &amp; Cây lô</span><span>›</span></button>
-
-      <div class="nav-group-lbl" data-group="qc">5. QC</div>
+      <div class="nav-group-lbl" data-group="qc">4. QC &amp; Kiểm tra</div>
       <button class="nav-btn" data-view="qc" data-group="qc"><span>Hàng đợi QC</span><span>›</span></button>
+
+      <div class="nav-group-lbl" data-group="tracuu">5. Tra cứu</div>
+      <button class="nav-btn" data-view="dieudo" data-group="tracuu"><span>Tra cứu &amp; Cây lô</span><span>›</span></button>
     </nav>
 
     <div class="side-meta">
@@ -4406,7 +4510,7 @@
 
     
     
-    <section id="view-controltower" class="view hide">
+    <section id="view-controltower" class="view">
       <div class="bi-top-strip">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span style="font-size:18px;font-weight:900;color:#0f172a">Quy trình</span>
@@ -4593,7 +4697,7 @@
     </section>
 
     
-    <section id="view-viectoi" class="view">
+    <section id="view-viectoi" class="view hide">
       <div class="card">
         <div class="card-top">
           <div class="card-title">VIỆC CỦA TÔI (TRELLO THEO VỊ TRÍ) <span class="pill info" id="vtUserBadge">Chưa đăng nhập</span></div>
@@ -5139,7 +5243,7 @@ function applyRoleNavigation(redirectOnLogin = false) {
 
   let allowedViews, defaultView;
   if (isBOD) {
-    allowedViews = ['daylo', 'maudunglai', 'viectoi', 'quetpass', 'dieuphoi', 'controltower', 'nhatky', 'dieudo', 'qc'];
+    allowedViews = ['controltower', 'dieuphoi', 'nhatky', 'daylo', 'maudunglai', 'viectoi', 'quetpass', 'qc', 'dieudo'];
     defaultView = 'controltower';
   } else if (isDesign) {
     allowedViews = ['daylo', 'maudunglai', 'dieudo', 'quetpass'];
@@ -5148,7 +5252,7 @@ function applyRoleNavigation(redirectOnLogin = false) {
     allowedViews = ['qc', 'dieudo', 'quetpass', 'nhatky'];
     defaultView = 'qc';
   } else {
-    allowedViews = ['viectoi', 'quetpass', 'dieudo'];
+    allowedViews = ['controltower', 'viectoi', 'quetpass', 'qc', 'dieudo'];
     defaultView = 'viectoi';
   }
 
@@ -7153,7 +7257,7 @@ function syncSideAreaSummary() {
 }
 
 function renderActiveViewsFast() {
-  const activeNav = document.querySelector('.nav-btn.active')?.dataset.view || 'viectoi';
+  const activeNav = document.querySelector('.nav-btn.active')?.dataset.view || 'controltower';
   syncSideAreaSummary();
   if (activeNav === 'controltower') renderControlTower();
   else if (activeNav === 'viectoi') renderViecToiBoard();
