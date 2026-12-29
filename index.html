@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v68.0-LIVE-SHEET-HC)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v69.0-CLOUDY-ELEVATED)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v68.0-LIVE-SHEET-HC EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v69.0-CLOUDY-ELEVATED EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v68.0-LIVE-SHEET-HC GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v69.0-CLOUDY-ELEVATED GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v68.0-LIVE-SHEET-HC: Exact UI/UX match to 23916_2.webp across MES */
+    /* v69.0-CLOUDY-ELEVATED: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v68.0-LIVE-SHEET-HC: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v69.0-CLOUDY-ELEVATED: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v68.0-LIVE-SHEET-HC: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v69.0-CLOUDY-ELEVATED: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3029,7 +3029,7 @@
     }
 
 
-    /* v68.0-LIVE-SHEET-HC: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v69.0-CLOUDY-ELEVATED: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3166,7 +3166,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v68.0-LIVE-SHEET-HC: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v69.0-CLOUDY-ELEVATED: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -3509,225 +3509,411 @@
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
-  <style id="nth-cloudy-hc-v68">
+
+  <style id="nth-cloudy-elevated-v69">
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
-      --bg: #ffffff !important;
-      --surface: #ffffff !important;
-      --surface-2: #f8fafc !important;
-      --ink: #0b1220 !important;
-      --ink-2: #1e293b !important;
-      --muted: #475569 !important;
-      --line: #cbd5e1 !important;
-      --line-strong: #64748b !important;
-      --brand: #1d4ed8 !important;
-      --brand-deep: #1e3a8a !important;
-      --brand-tint: #eff6ff !important;
-      --ok: #059669 !important;
-      --ok-bg: #ecfdf5 !important;
-      --warn: #d97706 !important;
-      --warn-bg: #fffbeb !important;
-      --err: #dc2626 !important;
-      --err-bg: #fef2f2 !important;
+      --canvas: #f2f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --cf-blue: #1a73e8;
+      --cf-blue-dark: #1557b0;
+      --cf-blue-soft: #eff6ff;
+      --cf-lime: #d9f06a;
+      --cf-green: #16a34a;
+      --cf-amber: #f59e0b;
+      --cf-red: #ef4444;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-lift: 0 6px 18px rgba(15, 23, 42, 0.07);
+      --radius: 12px;
+      --radius-sm: 8px;
     }
 
     *, *::before, *::after {
       font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif !important;
       font-variant-numeric: tabular-nums;
-      box-shadow: none !important;
+      box-sizing: border-box;
     }
 
-    html, body, .app, .main {
-      background: #ffffff !important;
+    html, body {
+      background: var(--canvas) !important;
       background-image: none !important;
       color: var(--ink) !important;
       font-size: 13px !important;
+      line-height: 1.45 !important;
+      margin: 0 !important;
     }
 
-    /* SIDEBAR: Trắng tinh #FFFFFF, tương phản sắc */
-    .sidebar, .sidebar .brand, .sidebar .nav, .sidebar .side-meta, .sidebar .hist {
+    .app {
+      display: grid !important;
+      grid-template-columns: 238px minmax(0, 1fr) !important;
+      min-height: 100dvh !important;
+      background: var(--canvas) !important;
+    }
+
+    /* SIDEBAR: Trắng tinh #FFFFFF, không nút xanh đặc, mục active nền xanh phấn #EFF6FF */
+    .sidebar {
+      width: 238px !important;
       background: #ffffff !important;
       background-image: none !important;
       color: var(--ink) !important;
-      border-color: var(--line) !important;
-    }
-    .sidebar {
-      border-right: 1.5px solid var(--line) !important;
-      width: 236px !important;
+      border-right: 1px solid var(--border) !important;
+      box-shadow: 2px 0 12px rgba(15, 23, 42, 0.03) !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
     }
     .sidebar .brand {
-      border-bottom: 1.5px solid var(--line) !important;
-      padding: 13px 14px !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid var(--border) !important;
+      padding: 14px 16px !important;
+      gap: 10px !important;
     }
-    .sidebar .brand-title { color: var(--ink) !important; font-weight: 800 !important; }
-    .sidebar .brand-sub { color: var(--muted) !important; }
+    .sidebar .brand-title { color: var(--cf-blue) !important; font-size: 14px !important; font-weight: 800 !important; }
+    .sidebar .brand-sub { color: var(--muted) !important; font-size: 11px !important; }
     .sidebar .brand-fallback {
-      background: var(--brand) !important;
+      background: var(--cf-blue) !important;
       color: #ffffff !important;
       border-radius: 8px !important;
     }
+    .sidebar .nav {
+      background: #ffffff !important;
+      padding: 10px 10px !important;
+      gap: 3px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
     .sidebar .nav > .nav-group-lbl {
-      color: var(--brand-deep) !important;
+      color: var(--muted) !important;
       font-size: 10px !important;
       font-weight: 800 !important;
       letter-spacing: 0.06em !important;
       text-transform: uppercase !important;
-      padding: 10px 10px 4px !important;
+      padding: 12px 10px 4px !important;
+      text-align: left !important;
     }
     .sidebar .nav-btn {
+      width: 100% !important;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: var(--radius-sm) !important;
       color: var(--ink-2) !important;
-      background: #ffffff !important;
-      font-weight: 700 !important;
-      border-left: 3px solid transparent !important;
-      border-radius: 6px !important;
-      padding: 7px 10px !important;
+      font-size: 12.5px !important;
+      font-weight: 600 !important;
+      padding: 8px 11px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      text-align: left !important;
+      box-shadow: none !important;
+      transition: background 0.15s ease, color 0.15s ease !important;
     }
+    .sidebar .nav-btn span:last-child { color: #94a3b8 !important; font-size: 13px !important; }
     .sidebar .nav-btn:hover {
-      background: var(--brand-tint) !important;
-      color: var(--brand) !important;
+      background: #f8fafc !important;
+      color: var(--ink) !important;
     }
     .sidebar .nav-btn.active {
-      background: var(--brand) !important;
-      color: #ffffff !important;
-      border-left-color: var(--brand-deep) !important;
+      background: var(--cf-blue-soft) !important;
+      color: var(--cf-blue) !important;
+      font-weight: 700 !important;
     }
-    .side-user-card, .side-mini-box {
+    .sidebar .nav-btn.active span:last-child { color: var(--cf-blue) !important; }
+
+    .sidebar .side-meta,
+    .sidebar .hist {
       background: #ffffff !important;
-      border: 1px solid var(--line) !important;
-      color: var(--ink) !important;
+      border-top: 1px solid var(--border) !important;
+      padding: 12px 14px !important;
+    }
+    .side-user-card {
+      background: var(--surface-soft) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+      padding: 10px !important;
+      box-shadow: none !important;
     }
     .side-area-chip {
-      background: var(--brand-tint) !important;
-      color: var(--brand-deep) !important;
-      border: 1px solid #93c5fd !important;
-      font-weight: 800 !important;
+      background: var(--cf-blue-soft) !important;
+      color: var(--cf-blue-dark) !important;
+      border: 1px solid #bfdbfe !important;
+      border-radius: 8px !important;
+      font-weight: 700 !important;
     }
-    .side-sync-txt, .sidebar .hist .side-row span { color: var(--muted) !important; }
-    .sidebar .hist a.link-btn { color: var(--brand) !important; font-weight: 700 !important; }
+    .side-mini-box {
+      background: #ffffff !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 8px !important;
+      padding: 6px 8px !important;
+    }
     .sidebar .hist-item {
-      background: var(--surface-2) !important;
-      color: var(--ink) !important;
-      border-left: 3px solid var(--brand) !important;
+      background: var(--surface-soft) !important;
+      border: 1px solid #edf2f7 !important;
+      border-left: 3px solid var(--cf-blue) !important;
+      border-radius: 6px !important;
+      color: var(--ink-2) !important;
+      padding: 6px 9px !important;
+      margin-bottom: 6px !important;
+    }
+    .sidebar .hist a.link-btn { color: var(--cf-blue) !important; }
+
+    /* MAIN CANVAS: Khoảng cách thoáng, thẻ trắng nổi khối nhẹ giống Dashboard Cloudify */
+    .main {
+      background: var(--canvas) !important;
+      padding: 18px 22px !important;
+      gap: 16px !important;
     }
 
-    /* MAIN, THẺ, BẢNG, LUỒNG MẸ-CON: Nền trắng tinh, viền rõ */
-    .main {
-      padding: 16px 20px !important;
-      gap: 14px !important;
-    }
-    .card, .bar, .mes-header, .bi-top-strip, .bi-card, .flow-canvas-card,
-    .ct-chart-card, .tm-side-card, .cf-side, .cf-diff-card, .cf-gantt-wrap,
-    .tbl-wrap, .tree-root-card, .tree-node, .tm-card, .gc-order-card,
-    .lookup-item, .ov-card, .modal-card, .modal-hdr, .bulk-box,
-    .qscan-qr-wrap, .qscan-code-box, .nest-tile, .nest-thumb {
+    /* Thanh tiêu đề trên cùng xanh Cloudify giống image_3c2a95.png */
+    .bi-top-strip,
+    .mes-header {
       background: #ffffff !important;
-      background-image: none !important;
-      color: var(--ink) !important;
-      border: 1px solid var(--line) !important;
-      border-radius: 8px !important;
+      border: 1px solid var(--border) !important;
+      border-top: 3px solid var(--cf-blue) !important;
+      border-radius: var(--radius) !important;
+      padding: 14px 18px !important;
+      box-shadow: var(--shadow-card) !important;
     }
+
+    .card,
+    .bi-card,
+    .flow-canvas-card,
+    .ct-chart-card,
+    .cf-side,
+    .cf-diff-card,
+    .cf-gantt-wrap,
+    .tm-side-card,
+    .modal-card,
+    .tbl-wrap,
+    .ov-card,
+    .lookup-item,
+    .gc-order-card {
+      background: #ffffff !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius) !important;
+      box-shadow: var(--shadow-card) !important;
+    }
+    .card, .bi-card, .flow-canvas-card {
+      padding: 16px 18px !important;
+    }
+    .bar {
+      background: #ffffff !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+      padding: 10px 14px !important;
+      box-shadow: var(--shadow-card) !important;
+      gap: 8px !important;
+    }
+
+    /* Khoảng cách lưới KPI & BI 3 cột thoáng hơn */
+    .bi-grid-3 { gap: 16px !important; }
+    .mes-kpi-grid { gap: 14px !important; }
+    .kpi-row { gap: 12px !important; }
+    .exec-kpi-strip { gap: 10px !important; margin-bottom: 12px !important; }
+    .exec-kpi, .kpi, .mes-kpi {
+      background: #ffffff !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+      box-shadow: var(--shadow-card) !important;
+      padding: 12px 14px !important;
+    }
+    .bi-kpi-val { color: var(--ink) !important; font-size: 24px !important; font-weight: 800 !important; }
+    .bi-kpi-lbl { color: var(--muted) !important; font-size: 11px !important; }
+
+    /* PHÂN CẤP MẸ - CON NỔI KHỐI RÕ RÀNG */
     .tree-root-card {
-      border-left: 4px solid var(--brand) !important;
-      margin-bottom: 12px !important;
-    }
-    .tree-root-hdr, .vt-anchor-hdr, th {
-      background: var(--surface-2) !important;
-      color: var(--ink) !important;
-      border-bottom: 1.5px solid var(--line-strong) !important;
-      font-weight: 800 !important;
-    }
-    .vt-anchor-code { color: var(--ink) !important; font-weight: 800 !important; }
-    .vt-anchor-stage {
-      background: var(--brand-tint) !important;
-      color: var(--brand-deep) !important;
-      border: 1px solid #93c5fd !important;
-      font-weight: 800 !important;
-    }
-    .vt-specs-grid, .vt-note-line, .tree-children, .cf-matrix, .flow-board {
-      background: var(--surface-2) !important;
-      border-color: var(--line) !important;
-    }
-    .vt-col.col-todo, .vt-col.col-done {
       background: #ffffff !important;
-      border: 1.5px solid var(--line) !important;
+      border: 1px solid var(--border) !important;
+      border-left: 4px solid var(--cf-blue) !important;
+      border-radius: var(--radius) !important;
+      box-shadow: var(--shadow-card) !important;
+      margin-bottom: 14px !important;
+      overflow: hidden !important;
+    }
+    .tree-root-hdr {
+      background: #ffffff !important;
+      border-bottom: 1px solid #edf2f7 !important;
+      padding: 12px 16px !important;
+      color: var(--ink) !important;
+    }
+    .tree-root-acts {
+      background: #f8fafc !important;
+      border-bottom: 1px solid #edf2f7 !important;
+      padding: 9px 16px !important;
+      gap: 6px !important;
+    }
+    .tree-children {
+      background: #f8fafc !important;
+      padding: 12px 14px 12px 22px !important;
+      gap: 10px !important;
+    }
+    .tree-node,
+    .tm-card {
+      background: #ffffff !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+      padding: 12px 14px !important;
+      gap: 8px !important;
+      transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+    }
+    .tree-node:hover,
+    .tm-card:hover {
+      box-shadow: var(--shadow-lift) !important;
+      transform: translateY(-1px);
+    }
+    .vt-anchor-hdr {
+      background: #f8fafc !important;
+      border-bottom: 1px solid #edf2f7 !important;
+      margin: -12px -14px 4px -14px !important;
+      padding: 9px 14px !important;
+      border-radius: 10px 10px 0 0 !important;
+    }
+    .vt-anchor-code { color: var(--ink) !important; font-size: 13.5px !important; font-weight: 800 !important; }
+    .vt-anchor-stage {
+      background: var(--cf-blue-soft) !important;
+      color: var(--cf-blue) !important;
+      border: 1px solid #bfdbfe !important;
+      border-radius: 6px !important;
+    }
+    .vt-specs-grid {
+      background: #f8fafc !important;
+      border: 1px solid #edf2f7 !important;
+      border-radius: 8px !important;
+      padding: 8px 11px !important;
+      gap: 8px 14px !important;
+    }
+    .vt-note-line {
+      background: #f8fafc !important;
+      border: 1px solid #edf2f7 !important;
+      border-radius: 6px !important;
+      padding: 5px 9px !important;
+      color: var(--ink-2) !important;
+    }
+
+    /* Kanban 3 cột nổi khối nhẹ */
+    .vt-trello-board { gap: 16px !important; }
+    .vt-col.col-todo,
+    .vt-col.col-done {
+      background: #f8fafc !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius) !important;
+      padding: 12px !important;
+      gap: 10px !important;
     }
     .vt-col.col-doing {
-      background: #ffffff !important;
-      border: 2px solid var(--brand) !important;
+      background: #eff6ff !important;
+      border: 1.5px solid #93c5fd !important;
+      border-radius: var(--radius) !important;
+      padding: 12px !important;
+      gap: 10px !important;
+      box-shadow: var(--shadow-card) !important;
     }
     .vt-col.col-doing .vt-col-hdr {
-      background: var(--brand) !important;
+      background: var(--cf-blue) !important;
       color: #ffffff !important;
-      border-color: var(--brand) !important;
+      border-color: var(--cf-blue) !important;
+      border-radius: 8px !important;
     }
 
-    /* NÚT TƯƠNG TÁC TƯƠNG PHẢN CAO */
+    /* Nút bấm sạch sẽ, đồng bộ Cloudify */
     input, select, textarea {
       background: #ffffff !important;
       color: var(--ink) !important;
-      border: 1px solid var(--line-strong) !important;
-      border-radius: 6px !important;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--brand) !important;
-      outline: 2px solid rgba(29, 78, 216, 0.20) !important;
+      border: 1px solid var(--border-strong) !important;
+      border-radius: var(--radius-sm) !important;
+      padding: 6px 10px !important;
     }
     button:not(.ghost):not(.err):not(.btn-compact-err):not(.btn-locked):not(.cf-rep):not(.kpi):not(.tm-st-card):not(.cust-btn):not(.tl-chip) {
-      background: var(--brand) !important;
-      border: 1px solid var(--brand-deep) !important;
+      background: var(--cf-blue) !important;
+      border: 1px solid var(--cf-blue-dark) !important;
       color: #ffffff !important;
-      font-weight: 800 !important;
-      border-radius: 6px !important;
-    }
-    button:not(.ghost):not(.err):not(.btn-compact-err):not(.btn-locked):hover {
-      background: var(--brand-deep) !important;
+      border-radius: var(--radius-sm) !important;
+      font-weight: 700 !important;
+      box-shadow: 0 1px 2px rgba(26, 115, 232, 0.25) !important;
     }
     button.ghost, .btn-compact-ghost, .cust-btn, .tl-chip, .cf-rep {
       background: #ffffff !important;
-      border: 1px solid var(--line-strong) !important;
-      color: var(--ink) !important;
-      font-weight: 700 !important;
-      border-radius: 6px !important;
+      border: 1px solid var(--border-strong) !important;
+      color: var(--ink-2) !important;
+      border-radius: var(--radius-sm) !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
     }
     button.ghost:hover, .cust-btn:hover, .tl-chip:hover, .cf-rep:hover {
-      background: var(--brand-tint) !important;
-      border-color: var(--brand) !important;
-      color: var(--brand) !important;
+      background: var(--cf-blue-soft) !important;
+      border-color: var(--cf-blue) !important;
+      color: var(--cf-blue) !important;
     }
     button.ghost.active, .cust-btn.active, .tl-chip.active, .cf-rep.active, .kpi.active {
-      background: var(--brand) !important;
-      border-color: var(--brand-deep) !important;
-      color: #ffffff !important;
+      background: var(--cf-blue-soft) !important;
+      border-color: var(--cf-blue) !important;
+      color: var(--cf-blue) !important;
+      font-weight: 700 !important;
     }
     button.err, .btn-compact-err {
-      background: var(--err) !important;
-      border: 1px solid #991b1b !important;
-      color: #ffffff !important;
-      font-weight: 800 !important;
+      background: #fef2f2 !important;
+      border: 1px solid #fecaca !important;
+      color: #dc2626 !important;
+      border-radius: var(--radius-sm) !important;
     }
 
-    /* PILL TRẠNG THÁI BÃO HÒA RÕ */
-    .pill.info { background: var(--brand) !important; color: #ffffff !important; border: 0 !important; }
-    .pill.ok   { background: var(--ok) !important; color: #ffffff !important; border: 0 !important; }
-    .pill.warn { background: var(--warn) !important; color: #ffffff !important; border: 0 !important; }
-    .pill.err  { background: var(--err) !important; color: #ffffff !important; border: 0 !important; }
+    /* Pill trạng thái nổi nhẹ rõ nghĩa */
+    .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe !important; }
+    .pill.ok   { background: #ecfdf5 !important; color: #059669 !important; border: 1px solid #a7f3d0 !important; }
+    .pill.warn { background: #fffbeb !important; color: #d97706 !important; border: 1px solid #fde68a !important; }
+    .pill.err  { background: #fef2f2 !important; color: #dc2626 !important; border: 1px solid #fecdd3 !important; }
 
-    /* HERO TILES & GANTT */
-    .cf-hero-tile {
-      background: var(--brand) !important;
-      color: #ffffff !important;
-      border: 1px solid var(--brand-deep) !important;
+    /* Bảng dữ liệu */
+    th {
+      background: #f8fafc !important;
+      color: var(--ink-2) !important;
+      border-bottom: 1px solid var(--border-strong) !important;
+      padding: 10px 12px !important;
+      font-weight: 700 !important;
     }
-    .cf-gantt-hdr {
-      background: var(--surface-2) !important;
+    td {
+      border-bottom: 1px solid #f1f5f9 !important;
+      padding: 9px 12px !important;
       color: var(--ink) !important;
-      border-bottom: 1.5px solid var(--line-strong) !important;
     }
-    .cf-gantt-bar { background: var(--brand) !important; color: #ffffff !important; }
-    .cf-gantt-bar.ok { background: var(--ok) !important; }
-    .cf-gantt-bar.warn { background: var(--warn) !important; }
-    .cf-gantt-bar.err { background: var(--err) !important; }
+    tbody tr:hover td { background: #f8fafc !important; }
+
+    /* Sơ đồ Quy trình 4 hàng & BI Gauges giống image_3c2a95.png */
+    .cf-matrix {
+      background: #f8fafc !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 10px !important;
+    }
+    .cf-node {
+      background: #ffffff !important;
+      box-shadow: var(--shadow-card) !important;
+      border-radius: 10px !important;
+    }
+    .bi-gauge {
+      background: conic-gradient(from 180deg at 50% 100%, var(--cf-blue) calc(var(--g-pct, 75) * 180deg / 100), #e2e8f0 0) !important;
+    }
+    .bi-ring-mini {
+      background: conic-gradient(var(--cf-blue) var(--r-pct, 65%), #e2e8f0 0) !important;
+    }
+    .bi-bar-fill {
+      background: var(--cf-blue) !important;
+      border-radius: 6px 6px 0 0 !important;
+    }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr !important; }
+      .sidebar { width: 100% !important; height: auto !important; position: static !important; }
+      .main { padding: 12px !important; }
+    }
   </style>
 
 </head>
@@ -3739,7 +3925,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v68.0-LIVE-SHEET-HC</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v69.0-CLOUDY-ELEVATED</span></div>
       </div>
     </div>
 
