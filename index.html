@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v73.0-OVERVIEW-FIRST-MOBILE-FIX)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v74.0-LABEL-STAGGER-PRINT-FIX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v74.0-LABEL-STAGGER-PRINT-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v74.0-LABEL-STAGGER-PRINT-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Exact UI/UX match to 23916_2.webp across MES */
+    /* v74.0-LABEL-STAGGER-PRINT-FIX: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v74.0-LABEL-STAGGER-PRINT-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v74.0-LABEL-STAGGER-PRINT-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v74.0-LABEL-STAGGER-PRINT-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v73.0-OVERVIEW-FIRST-MOBILE-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v74.0-LABEL-STAGGER-PRINT-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4259,6 +4259,58 @@
     }
   </style>
 
+
+  <style id="nth-label-stagger-v74">
+    @page {
+      size: auto;
+      margin: 4mm;
+    }
+    body.print-labels-only * {
+      visibility: hidden !important;
+    }
+    body.print-labels-only #printPortal,
+    body.print-labels-only #printPortal * {
+      visibility: visible !important;
+    }
+    body.print-labels-only #printPortal {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 2.5mm !important;
+      position: fixed !important;
+      inset: 0 !important;
+      background: #ffffff !important;
+      padding: 3mm !important;
+      z-index: 99999 !important;
+      align-content: flex-start !important;
+    }
+    .qr-grid.layout-stagger {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px 14px !important;
+    }
+    .qr-grid.layout-stagger > .card:nth-child(even) {
+      transform: translateY(10px);
+    }
+    .qr-grid.layout-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)) !important;
+      gap: 10px !important;
+    }
+    .qr-grid.layout-single {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+    }
+    .tem-lo {
+      width: var(--lbl-w, 100mm) !important;
+      height: var(--lbl-h, 18mm) !important;
+      max-width: 100% !important;
+    }
+    .tem-lo.stagger-shift {
+      margin-left: 6mm;
+    }
+  </style>
+
 </head>
 <body>
 <div class="app">
@@ -4268,7 +4320,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v73.0-OVERVIEW-FIRST-MOBILE-FIX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v74.0-LABEL-STAGGER-PRINT-FIX</span></div>
       </div>
     </div>
 
@@ -4838,15 +4890,27 @@
 
       <div class="card">
         <div class="card-top">
-          <div class="card-title">Tem lô 100mm × 18mm <span id="sheetProg" class="pill info">0 / 0</span></div>
-          <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-            <input id="qrBatchId" placeholder="Mã lô" style="width:170px" />
-            <input id="qrCount" type="number" min="1" max="100" value="4" style="width:70px" />
-            <input id="qrRework" placeholder="L1" style="width:65px" />
-            <label class="ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Ảnh chưa tem<input type="file" accept="image/*" id="qrSampleImg" style="display:none" /></label>
+          <div class="card-title">Tem lô <span id="lblSizeTag" class="pill info">100×18mm</span> <span id="sheetProg" class="pill info">0 / 0</span> <span id="lblGenBadge" class="pill ok hide">Đã sinh tem</span></div>
+          <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <input id="qrBatchId" placeholder="Mã lô" style="width:155px" />
+            <input id="qrCount" type="number" min="1" max="100" value="4" style="width:64px" title="Số tem" />
+            <input id="qrWmm" type="number" min="30" max="300" value="100" style="width:66px" title="Rộng tem (mm)" />
+            <input id="qrHmm" type="number" min="10" max="200" value="18" style="width:62px" title="Cao tem (mm)" />
+            <select id="qrLayoutMode" style="font-size:11.5px;padding:4px 7px" title="Kiểu xếp layout tem">
+              <option value="STAGGER" selected>Nhấp nhả (2 hàng/tờ)</option>
+              <option value="GRID">Lưới đều</option>
+              <option value="SINGLE">1 tem/dòng</option>
+            </select>
+            <select id="qrFilterMode" style="font-size:11.5px;padding:4px 7px" title="Lọc trạng thái tem">
+              <option value="ALL">Tất cả tem</option>
+              <option value="DONE">Đã hoàn thành / PASS</option>
+              <option value="PENDING">Chưa quét / Chờ</option>
+            </select>
+            <input id="qrRework" placeholder="L1" style="width:56px" title="Mã bù/lỗi" />
+            <label class="ghost sm" style="display:inline-flex;align-items:center;cursor:pointer;margin:0">Ảnh chưa tem<input type="file" accept="image/*" id="qrSampleImg" style="display:none" /></label>
             <button class="ghost sm" id="btnGenQr">Tạo tem</button>
             <button class="ghost sm" id="btnSyncQr">Đồng bộ</button>
-            <button class="ghost sm" onclick="window.print()">In</button>
+            <button class="ok sm" id="btnPrintLabelsOnly">In chỉ tem</button>
           </div>
         </div>
         <div id="printPortal" class="hide"></div>
@@ -7734,18 +7798,104 @@ function makeBarcode(code) {
   return '';
 }
 function openQr(batchId, qty){ $('qrBatchId').value=batchId; $('qrCount').value=Math.max(1,Number(qty||1)); switchView('daylo'); renderQr(); syncQr(); }
-function renderQr(){
-  const b=($('qrBatchId').value||'').trim(), n=Math.min(100,Math.max(1,Number($('qrCount').value||1))), rw=($('qrRework').value||'').trim();
-  if(!b) return; const ngay = new Date().toLocaleDateString('vi-VN'); const out=[]; let done=0;
-  for(let i=1;i<=n;i++){
-    const code=`NTH-${b.toUpperCase().replace(/[^A-Z0-9]+/g,'')}-T${String(i).padStart(2,'0')}${rw?'-'+rw.toUpperCase():''}`;
-    const st = sheetMap[code]?.hanh_dong || '';
-    if(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC') done++;
-    const cls = st==='LỖI_QC'?'err':(st==='XONG_CẮT'||st==='XONG_IN'||st==='PASS_QC')?'done':'';
-    const qr=`https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code)}`;
-    out.push(`<div class="card" style="padding:8px"><div class="tem-lo ${cls}"><div><img class="tem-vach" src="${makeBarcode(code)}" alt="" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div><div class="tem-ky"><span>IN</span><span></span></div><div class="tem-ky"><span>CẮT</span><span></span></div><div style="text-align:center"><img class="tem-qr" src="${qr}" alt="" /><div style="font-size:4.2pt">${ngay}</div></div></div>${sampleImgUrl?`<img src="${sampleImgUrl}" style="width:100%;max-height:130px;object-fit:contain;margin-top:6px" />`:''}<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:4px"><span style="font-size:11px;color:var(--muted)">${st||'CHƯA QUÉT'}</span><div style="display:flex;gap:4px"><button class="ok sm" onclick="submitPass('${code}',false)">PASS</button><button class="err sm" onclick="submitPass('${code}',true)">Lỗi</button><button class="ghost sm" onclick="copyLabelToClipboard('${code}','${ngay}',this)">Copy ảnh</button><button class="ghost sm" onclick="downloadLabelPng('${code}','${ngay}',false)">Tải tem</button>${sampleImgUrl?`<button class="ghost sm" onclick="downloadLabelPng('${code}','${ngay}',true)">Tải+Ảnh</button>`:''}<button class="ghost sm" onclick="printSingleLabel('${code}','${ngay}')">In thẻ</button></div></div></div>`);
+const GENERATED_LABEL_SETS = new Map();
+function renderQr(forceGen = false){
+  const b = ($('qrBatchId').value||'').trim();
+  const n = Math.min(100, Math.max(1, Number($('qrCount').value||1)));
+  const wMm = Math.min(300, Math.max(30, Number($('qrWmm')?.value || 100)));
+  const hMm = Math.min(200, Math.max(10, Number($('qrHmm')?.value || 18)));
+  const layoutMode = $('qrLayoutMode')?.value || 'STAGGER';
+  const filterMode = $('qrFilterMode')?.value || 'ALL';
+  const rw = ($('qrRework').value||'').trim();
+  if ($('lblSizeTag')) $('lblSizeTag').textContent = `${wMm}×${hMm}mm`;
+  if (!b) return;
+
+  const sig = `${b.toUpperCase()}|${n}|${wMm}x${hMm}|${rw.toUpperCase()}`;
+  const prevAt = GENERATED_LABEL_SETS.get(sig);
+  if (!forceGen && prevAt && (Date.now() - prevAt) < 15000 && $('qrGrid').children.length > 0) {
+    showToast('Chống lặp: bộ tem này vừa sinh trong 15s (bấm Tạo tem lần nữa nếu muốn ép tạo lại).', 'warn');
   }
-  $('qrGrid').innerHTML = out.join(''); $('sheetProg').textContent = `${done} / ${n}`;
+  GENERATED_LABEL_SETS.set(sig, Date.now());
+  if ($('lblGenBadge')) {
+    $('lblGenBadge').classList.remove('hide');
+    $('lblGenBadge').textContent = `Đã sinh ${n} tem · Chống lặp 15s`;
+  }
+
+  const grid = $('qrGrid');
+  grid.classList.remove('layout-stagger', 'layout-grid', 'layout-single');
+  grid.classList.add(layoutMode === 'GRID' ? 'layout-grid' : (layoutMode === 'SINGLE' ? 'layout-single' : 'layout-stagger'));
+
+  const ngay = new Date().toLocaleDateString('vi-VN');
+  const out = [];
+  let done = 0;
+  for (let i = 1; i <= n; i++) {
+    const code = `NTH-${b.toUpperCase().replace(/[^A-Z0-9]+/g,'')}-T${String(i).padStart(2,'0')}${rw?'-'+rw.toUpperCase():''}`;
+    const st = sheetMap[code]?.hanh_dong || '';
+    const isDone = (st === 'XONG_CẮT' || st === 'XONG_IN' || st === 'PASS_QC');
+    if (isDone) done++;
+    if (filterMode === 'DONE' && !isDone) continue;
+    if (filterMode === 'PENDING' && isDone) continue;
+
+    const cls = st==='LỖI_QC'?'err':(isDone?'done':'');
+    const shiftCls = (layoutMode === 'STAGGER' && i % 2 === 0) ? 'stagger-shift' : '';
+    const qr = `https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code)}`;
+    const statusBadge = isDone ? '<span class="pill ok">ĐÃ HOÀN THÀNH</span>' : (st === 'LỖI_QC' ? '<span class="pill err">LỖI</span>' : '<span class="pill warn">CHỜ</span>');
+    out.push(`<div class="card" style="padding:8px;--lbl-w:${wMm}mm;--lbl-h:${hMm}mm">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px"><b>#${i}/${n}</b>${statusBadge}</div>
+      <div class="tem-lo ${cls} ${shiftCls}" style="--lbl-w:${wMm}mm;--lbl-h:${hMm}mm">
+        <div><img class="tem-vach" src="${makeBarcode(code)}" alt="" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div>
+        <div class="tem-ky"><span>IN</span><span></span></div>
+        <div class="tem-ky"><span>CẮT</span><span></span></div>
+        <div style="text-align:center"><img class="tem-qr" src="${qr}" alt="" /><div style="font-size:4.2pt">${ngay}</div></div>
+      </div>
+      ${sampleImgUrl?`<img src="${sampleImgUrl}" style="width:100%;max-height:110px;object-fit:contain;margin-top:6px" />`:''}
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:4px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--muted)">${st||'CHƯA QUÉT'}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="ok sm" onclick="submitPass('${code}',false)">PASS</button>
+          <button class="err sm" onclick="submitPass('${code}',true)">Lỗi</button>
+          <button class="ghost sm" onclick="copyLabelToClipboard('${code}','${ngay}',this)">Copy ảnh</button>
+          <button class="ghost sm" onclick="downloadLabelPng('${code}','${ngay}',false)">Tải tem</button>
+          <button class="ghost sm" onclick="printSingleLabel('${code}','${ngay}')">In thẻ</button>
+        </div>
+      </div>
+    </div>`);
+  }
+  grid.innerHTML = out.join('') || '<div style="color:var(--muted)">Không có tem khớp bộ lọc.</div>';
+  $('sheetProg').textContent = `${done} / ${n}`;
+}
+
+function printLabelsOnly() {
+  const b = ($('qrBatchId').value||'').trim();
+  const n = Math.min(100, Math.max(1, Number($('qrCount').value||1)));
+  const wMm = Math.min(300, Math.max(30, Number($('qrWmm')?.value || 100)));
+  const hMm = Math.min(200, Math.max(10, Number($('qrHmm')?.value || 18)));
+  const layoutMode = $('qrLayoutMode')?.value || 'STAGGER';
+  const rw = ($('qrRework').value||'').trim();
+  if (!b) return showToast('Nhập mã lô trước khi in tem', 'warn');
+  const ngay = new Date().toLocaleDateString('vi-VN');
+  const portal = $('printPortal');
+  const cards = [];
+  for (let i = 1; i <= n; i++) {
+    const code = `NTH-${b.toUpperCase().replace(/[^A-Z0-9]+/g,'')}-T${String(i).padStart(2,'0')}${rw?'-'+rw.toUpperCase():''}`;
+    const qr = `https://quickchart.io/qr?size=220&margin=1&text=${encodeURIComponent(code)}`;
+    const shiftCls = (layoutMode === 'STAGGER' && i % 2 === 0) ? 'stagger-shift' : '';
+    cards.push(`<div class="tem-lo ${shiftCls}" style="width:${wMm}mm;height:${hMm}mm">
+      <div><img class="tem-vach" src="${makeBarcode(code)}" alt="" /><div style="font-family:monospace;font-size:6.2pt;font-weight:700">${code}</div></div>
+      <div class="tem-ky"><span>IN</span><span></span></div>
+      <div class="tem-ky"><span>CẮT</span><span></span></div>
+      <div style="text-align:center"><img class="tem-qr" src="${qr}" alt="" /><div style="font-size:4.2pt">${ngay}</div></div>
+    </div>`);
+  }
+  portal.innerHTML = cards.join('');
+  portal.classList.remove('hide');
+  document.body.classList.add('print-labels-only');
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove('print-labels-only');
+    portal.classList.add('hide');
+    portal.innerHTML = '';
+  }, 450);
 }
 async function syncQr(){
   const b = ($('qrBatchId').value||'').trim().toUpperCase(); if(!b) return;
@@ -8537,6 +8687,15 @@ async function saveNewTemplate() {
 
 $('btnReloadTemplatesPage')?.addEventListener('click', async () => { await loadTemplatesCatalog(); renderTemplatesTable(); });
 $('btnSaveNewTemplate')?.addEventListener('click', saveNewTemplate);
+
+
+$('qrWmm')?.addEventListener('change', () => renderQr(true));
+$('qrHmm')?.addEventListener('change', () => renderQr(true));
+$('qrLayoutMode')?.addEventListener('change', () => renderQr(true));
+$('qrFilterMode')?.addEventListener('change', () => renderQr(true));
+$('btnPrintLabelsOnly')?.addEventListener('click', printLabelsOnly);
+$('btnGenQr')?.removeEventListener('click', renderQr);
+$('btnGenQr')?.addEventListener('click', () => renderQr(true));
 
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
