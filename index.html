@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v61.0-BI)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v62.0-UNIFIED)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v61.0-BI EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v62.0-UNIFIED EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2061,6 +2061,322 @@
     }
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
+
+    /* v62.0-UNIFIED GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    :root {
+      --bg:#f1f5f9 !important;
+      --panel:#ffffff !important;
+      --panel2:#f8fafc !important;
+      --line:#e2e8f0 !important;
+      --line2:#cbd5e1 !important;
+      --txt:#0f172a !important;
+      --muted:#64748b !important;
+      --accent:#0284c7 !important;
+      --accent-dark:#0369a1 !important;
+      --ok:#10b981 !important;
+      --warn:#f59e0b !important;
+      --err:#ef4444 !important;
+      --rail-green:#22c55e !important;
+      --rail-green-dark:#16a34a !important;
+    }
+
+    body {
+      background:#f1f5f9 !important;
+      color:#0f172a !important;
+      font-family:'Be Vietnam Pro', system-ui, -apple-system, sans-serif !important;
+    }
+
+    /* Unified compact Emerald/Green-Teal Icon/Menu Rail + crisp Sky-Blue Topbar (23909_2.webp) */
+    .sidebar {
+      background:linear-gradient(180deg, #22a06b 0%, #1f8f61 100%) !important;
+      color:#ffffff !important;
+      border-right:1px solid #167a50 !important;
+      box-shadow:none !important;
+    }
+    .sidebar .brand {
+      background:#0284c7 !important;
+      border-bottom:1px solid rgba(255,255,255,.18) !important;
+      padding:12px 10px !important;
+    }
+    .sidebar .brand-title { color:#ffffff !important; font-weight:800 !important; }
+    .sidebar .brand-sub { color:#e0f2fe !important; }
+    .sidebar .brand-fallback {
+      background:#ffffff !important;
+      color:#0284c7 !important;
+      border-radius:8px !important;
+    }
+    .sidebar .nav {
+      background:transparent !important;
+      padding:6px 4px !important;
+      gap:3px !important;
+    }
+    .sidebar .nav > .nav-group-lbl {
+      color:rgba(255,255,255,.82) !important;
+      font-size:9.5px !important;
+      padding:7px 8px 2px !important;
+    }
+    .sidebar .nav-btn {
+      color:#f0fdf4 !important;
+      background:transparent !important;
+      border-radius:8px !important;
+      font-weight:600 !important;
+      padding:6px 10px !important;
+      transition:background .15s ease, color .15s ease !important;
+    }
+    .sidebar .nav-btn:hover {
+      background:rgba(255,255,255,.16) !important;
+      color:#ffffff !important;
+    }
+    .sidebar .nav-btn.active {
+      background:#ffffff !important;
+      color:#15803d !important;
+      font-weight:800 !important;
+      box-shadow:0 2px 6px rgba(0,0,0,.10) !important;
+    }
+    .sidebar .side-meta, .sidebar .hist {
+      border-top:1px solid rgba(255,255,255,.18) !important;
+      background:rgba(0,0,0,.06) !important;
+    }
+    .side-user-card {
+      background:rgba(255,255,255,.96) !important;
+      border:0 !important;
+      border-radius:10px !important;
+      color:#0f172a !important;
+    }
+    .side-area-chip {
+      background:#e0f2fe !important;
+      color:#0369a1 !important;
+      border:1px solid #bae6fd !important;
+    }
+    .side-sync-txt, .sidebar .hist .side-row span {
+      color:#f0fdf4 !important;
+    }
+    .sidebar .hist a.link-btn {
+      color:#fef08a !important;
+    }
+    .sidebar .hist-item {
+      background:rgba(255,255,255,.94) !important;
+      color:#0f172a !important;
+      border-left:3px solid #0284c7 !important;
+      border-radius:6px !important;
+    }
+    .sidebar button.ghost {
+      background:#ffffff !important;
+      color:#0f172a !important;
+      border:1px solid #cbd5e1 !important;
+    }
+
+    /* Unified Cards, Headers, Bars across ALL functional screens */
+    .main {
+      padding:16px 20px !important;
+      gap:14px !important;
+      background:#f1f5f9 !important;
+    }
+    .mes-header, .bi-top-strip, .bar {
+      background:#ffffff !important;
+      border:1px solid #e2e8f0 !important;
+      border-top:3px solid #0284c7 !important;
+      border-radius:10px !important;
+      padding:12px 16px !important;
+      box-shadow:0 1px 3px rgba(15,23,42,.04) !important;
+    }
+    .card, .bi-card, .flow-canvas-card, .ct-chart-card, .tm-side-card, .flow-side-panel {
+      background:#ffffff !important;
+      border:1px solid #e2e8f0 !important;
+      border-radius:10px !important;
+      padding:14px 16px !important;
+      box-shadow:0 1px 3px rgba(15,23,42,.04) !important;
+    }
+    .mes-title {
+      color:#0f172a !important;
+      font-size:17px !important;
+      font-weight:800 !important;
+    }
+    .mes-breadcrumb {
+      color:#64748b !important;
+    }
+
+    /* Unified Buttons & Form Controls (Clean ERP blue/green/rose) */
+    input, select, textarea {
+      border:1px solid #cbd5e1 !important;
+      border-radius:8px !important;
+      background:#ffffff !important;
+      color:#0f172a !important;
+      padding:6px 10px !important;
+      font-size:12px !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color:#0284c7 !important;
+      outline:2px solid rgba(2,132,199,.18) !important;
+    }
+    button {
+      border-radius:8px !important;
+      font-weight:700 !important;
+      font-size:12px !important;
+      padding:6px 11px !important;
+      transition:all .15s ease !important;
+    }
+    button:not(.ghost):not(.ok):not(.err):not(.btn-locked):not(.btn-compact-err):not(.btn-compact-ghost):not(.flow-rep-btn):not(.kpi):not(.tm-st-card):not(.cust-btn):not(.tl-chip) {
+      background:#0284c7 !important;
+      border-color:#0284c7 !important;
+      color:#ffffff !important;
+    }
+    button:not(.ghost):not(.ok):not(.err):not(.btn-locked):hover {
+      filter:brightness(.95);
+    }
+    button.ok, .btn-compact-ok {
+      background:#10b981 !important;
+      border-color:#10b981 !important;
+      color:#ffffff !important;
+    }
+    button.err, .btn-compact-err {
+      background:#ef4444 !important;
+      border-color:#ef4444 !important;
+      color:#ffffff !important;
+    }
+    button.ghost, .btn-compact-ghost {
+      background:#ffffff !important;
+      border:1px solid #cbd5e1 !important;
+      color:#334155 !important;
+    }
+    button.ghost:hover {
+      background:#f0f9ff !important;
+      border-color:#0284c7 !important;
+      color:#0369a1 !important;
+    }
+    button.ghost.active, .cust-btn.active, .tl-chip.active, .kpi.active {
+      background:#0284c7 !important;
+      border-color:#0284c7 !important;
+      color:#ffffff !important;
+    }
+
+    /* Unified Pills / Status Badges */
+    .pill {
+      border-radius:999px !important;
+      font-weight:700 !important;
+      font-size:10.5px !important;
+      padding:2px 8px !important;
+      border:1px solid transparent !important;
+    }
+    .pill.info { background:#e0f2fe !important; color:#0369a1 !important; border-color:#bae6fd !important; }
+    .pill.ok   { background:#dcfce7 !important; color:#15803d !important; border-color:#bbf7d0 !important; }
+    .pill.warn { background:#fef3c7 !important; color:#b45309 !important; border-color:#fde68a !important; }
+    .pill.err  { background:#fee2e2 !important; color:#b91c1c !important; border-color:#fecaca !important; }
+
+    /* Unified Tables (Crisp ERP grid matching BOM inspector in 23909_2.webp) */
+    .tbl-wrap {
+      border:1px solid #e2e8f0 !important;
+      border-radius:10px !important;
+      background:#ffffff !important;
+      overflow:auto !important;
+    }
+    th {
+      background:#f8fafc !important;
+      color:#475569 !important;
+      font-size:11px !important;
+      font-weight:700 !important;
+      border-bottom:1px solid #cbd5e1 !important;
+      padding:9px 11px !important;
+      white-space:nowrap !important;
+    }
+    td {
+      border-bottom:1px solid #f1f5f9 !important;
+      padding:8px 11px !important;
+      font-size:12px !important;
+      color:#0f172a !important;
+    }
+    tbody tr:hover td {
+      background:#f8fafc !important;
+    }
+
+    /* Unified Batch / Order Cards across Việc của tôi, QC, Tra cứu, Cây lô */
+    .tree-root-card, .tm-card, .gc-order-card, .lookup-item, .ov-card {
+      background:#ffffff !important;
+      border:1px solid #e2e8f0 !important;
+      border-radius:10px !important;
+      box-shadow:0 1px 2px rgba(15,23,42,.03) !important;
+    }
+    .tree-root-hdr, .vt-anchor-hdr {
+      background:#f8fafc !important;
+      color:#0f172a !important;
+      border-bottom:1px solid #e2e8f0 !important;
+      border-radius:10px 10px 0 0 !important;
+    }
+    .tm-card.urgent .vt-anchor-hdr {
+      background:#fef2f2 !important;
+      color:#b91c1c !important;
+      border-bottom-color:#fecaca !important;
+    }
+    .tm-card.assigned .vt-anchor-hdr {
+      background:#f0f9ff !important;
+      color:#0369a1 !important;
+      border-bottom-color:#bae6fd !important;
+    }
+    .vt-anchor-code {
+      color:#0f172a !important;
+      font-weight:800 !important;
+    }
+    .vt-anchor-stage {
+      background:#ffffff !important;
+      border:1px solid #cbd5e1 !important;
+      color:#334155 !important;
+      border-radius:6px !important;
+    }
+
+    /* Unified Kanban columns on Việc của tôi */
+    .vt-col.col-todo {
+      background:#f8fafc !important;
+      border:1px solid #cbd5e1 !important;
+      border-radius:10px !important;
+    }
+    .vt-col.col-doing {
+      background:#f0f9ff !important;
+      border:2px solid #0284c7 !important;
+      border-radius:10px !important;
+    }
+    .vt-col.col-done {
+      background:#f0fdf4 !important;
+      border:1px solid #bbf7d0 !important;
+      border-radius:10px !important;
+    }
+    .vt-col.col-doing .vt-col-hdr {
+      background:#0284c7 !important;
+      color:#ffffff !important;
+      border-color:#0284c7 !important;
+    }
+
+    /* Unified Modals */
+    .modal-card {
+      border-radius:12px !important;
+      border:1px solid #e2e8f0 !important;
+      box-shadow:0 20px 50px rgba(15,23,42,.18) !important;
+    }
+    .modal-hdr {
+      background:#f8fafc !important;
+      border-bottom:1px solid #e2e8f0 !important;
+    }
+
+    /* Unified Flow Nodes */
+    .flow-node {
+      border-radius:10px !important;
+      border:1.5px solid #cbd5e1 !important;
+    }
+    .flow-node:hover, .flow-node.active {
+      border-color:#0284c7 !important;
+      background:#f0f9ff !important;
+    }
+    .flow-badge { background:#0284c7 !important; }
+    .flow-rep-btn.active {
+      border-color:#0284c7 !important;
+      background:#f0f9ff !important;
+      color:#0369a1 !important;
+    }
+    .flow-rep-btn:hover {
+      border-color:#0284c7 !important;
+      color:#0369a1 !important;
+      background:#f0f9ff !important;
+    }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -2073,7 +2389,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v61.0-BI</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v62.0-UNIFIED</span></div>
       </div>
     </div>
 
