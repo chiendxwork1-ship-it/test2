@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v78.0-BACKEND-DYNAMIC-LABEL-FIELDS)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v79.0-ORDER-REF-FULL-SUITE)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v78.0-BACKEND-DYNAMIC-LABEL-FIELDS EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v79.0-ORDER-REF-FULL-SUITE EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v78.0-BACKEND-DYNAMIC-LABEL-FIELDS GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v79.0-ORDER-REF-FULL-SUITE GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v78.0-BACKEND-DYNAMIC-LABEL-FIELDS: Exact UI/UX match to 23916_2.webp across MES */
+    /* v79.0-ORDER-REF-FULL-SUITE: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v78.0-BACKEND-DYNAMIC-LABEL-FIELDS: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v79.0-ORDER-REF-FULL-SUITE: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v78.0-BACKEND-DYNAMIC-LABEL-FIELDS: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v79.0-ORDER-REF-FULL-SUITE: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v78.0-BACKEND-DYNAMIC-LABEL-FIELDS: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v79.0-ORDER-REF-FULL-SUITE: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v78.0-BACKEND-DYNAMIC-LABEL-FIELDS: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v79.0-ORDER-REF-FULL-SUITE: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v78.0-BACKEND-DYNAMIC-LABEL-FIELDS</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v79.0-ORDER-REF-FULL-SUITE</span></div>
       </div>
     </div>
 
@@ -5107,6 +5107,16 @@
             <span id="lblFieldChips" style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center;max-height:84px;overflow:auto"></span>
             <span class="pill info" id="lblFieldCountPill">0 trường</span>
             <button type="button" class="ghost sm" id="btnSaveCustProfile">Lưu hồ sơ khách</button>
+          </div>
+          <div class="ld-preset-row" id="orderRefBar" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px">
+            <b style="font-size:11.5px">Tự tham chiếu đơn:</b>
+            <select id="lblRefSourceSel" style="font-size:11.5px;padding:3px 7px">
+              <option value="AUTO" selected>Tự động (Backend + Cache lô)</option>
+              <option value="API_ORDER">Tra theo OrderNumber (Backend)</option>
+              <option value="CACHE_BATCH">Chỉ lấy từ Lô/Cache hiện tại</option>
+            </select>
+            <button type="button" class="ghost sm" id="btnLblResolveOrders">Tra &amp; điền theo OrderNumber</button>
+            <span class="pill" id="lblRefStatus">0/0 mã đã khớp</span>
           </div>
           <div class="ld-preset-row">
             <b style="font-size:11.5px">Mẫu có sẵn:</b>
@@ -9481,6 +9491,106 @@ $('btnSaveCustProfile')?.addEventListener('click', async () => {
     actor: actor()
   });
   showToast(`Đã lưu hồ sơ tem cho ${ck} (${fields.length} trường)`, 'ok');
+});
+
+
+const ORDER_REF_CACHE = new Map();
+function extractOrderKey(raw) {
+  return String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toUpperCase();
+}
+function buildOrderIndexFromState() {
+  const idx = new Map();
+  (state.items || []).forEach(b => {
+    const cust = String(b.customer || '').trim().toUpperCase();
+    const list = [];
+    if (Array.isArray(b.orders)) list.push(...b.orders);
+    if (typeof b.order_numbers === 'string') list.push(...b.order_numbers.split(/[\n,;]+/));
+    if (b.order_norm) list.push(b.order_norm);
+    list.forEach(o => {
+      const k = extractOrderKey(o);
+      if (!k) return;
+      idx.set(k, Object.assign({}, b, { customer: cust || b.customer || '' }));
+    });
+    const bk = extractOrderKey(b.batch_id);
+    if (bk && !idx.has(bk)) idx.set(bk, b);
+  });
+  return idx;
+}
+async function resolveOrdersFromBackend(orderList, customerHint) {
+  const localIdx = buildOrderIndexFromState();
+  const unique = Array.from(new Set((orderList || []).map(extractOrderKey).filter(Boolean)));
+  const srcMode = $('lblRefSourceSel')?.value || 'AUTO';
+  const missing = (srcMode === 'CACHE_BATCH')
+    ? []
+    : unique.filter(k => !ORDER_REF_CACHE.has(k) && (srcMode === 'API_ORDER' || !localIdx.has(k)));
+
+  if (missing.length && typeof API_URL === 'string' && API_URL) {
+    try {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          op: 'tra_don_hang_loat',
+          customer: customerHint || '',
+          orders: missing.slice(0, 200)
+        })
+      });
+      const d = await r.json().catch(() => null);
+      const rows = Array.isArray(d?.items) ? d.items : (Array.isArray(d?.orders) ? d.orders : []);
+      rows.forEach(row => {
+        const k = extractOrderKey(row.order_number || row.order_norm || row.ma_don || row.batch_id);
+        if (k) ORDER_REF_CACHE.set(k, row);
+      });
+    } catch (_) {}
+  }
+
+  let matched = 0;
+  unique.forEach(k => {
+    const rec = ORDER_REF_CACHE.get(k) || localIdx.get(k);
+    if (rec) {
+      ORDER_REF_CACHE.set(k, rec);
+      matched++;
+    }
+  });
+  if ($('lblRefStatus')) {
+    $('lblRefStatus').textContent = `${matched}/${unique.length} mã đã khớp`;
+    $('lblRefStatus').className = `pill ${matched === unique.length && unique.length ? 'ok' : 'warn'}`;
+  }
+}
+function getOrderRecordForLabel(item) {
+  const keys = [extractOrderKey(item.orderNo), extractOrderKey(item.code)].filter(Boolean);
+  for (const k of keys) {
+    if (ORDER_REF_CACHE.has(k)) return ORDER_REF_CACHE.get(k);
+  }
+  const localIdx = buildOrderIndexFromState();
+  for (const k of keys) {
+    if (localIdx.has(k)) return localIdx.get(k);
+  }
+  return {};
+}
+const _origResolveFieldValue = resolveFieldValue;
+resolveFieldValue = function(fieldKey, item, idx, total, ngay) {
+  const rec = getOrderRecordForLabel(item);
+  if (rec && Object.keys(rec).length) {
+    if (fieldKey === 'ORDER') return String(rec.order_number || rec.order_norm || item.orderNo || item.code || '');
+    if (fieldKey === 'CODE') return String(rec.batch_id || item.code || '');
+    if (fieldKey === 'CUST') return String($('lblCustomCust')?.value || rec.customer || '');
+    if (fieldKey === 'MAT') return String(rec.material || '');
+    if (fieldKey === 'QTY') return String($('lblCustomQty')?.value || rec.qty_sheets || rec.qty || '');
+    if (fieldKey === 'SKU') return String($('lblCustomSku')?.value || rec.sku || rec.design_tag || '');
+    if (fieldKey === 'NOTE') return String($('lblCustomNote')?.value || rec.note || '');
+    if (fieldKey === 'DATE') return ngay;
+    if (Object.prototype.hasOwnProperty.call(rec, fieldKey) && rec[fieldKey] !== undefined && rec[fieldKey] !== null) {
+      return String(rec[fieldKey]);
+    }
+  }
+  return _origResolveFieldValue(fieldKey, item, idx, total, ngay);
+};
+$('btnLblResolveOrders')?.addEventListener('click', async () => {
+  const ck = getActiveCustomerKey();
+  const orders = ($('qrOrderList')?.value || '').split(/[\n,;]+/).filter(Boolean);
+  await resolveOrdersFromBackend(orders, ck);
+  renderQr(true);
 });
 
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
