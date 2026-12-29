@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v65.0-CLOUDY-MINIMAL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v66.0-CLOUDIFY-SUITE)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v65.0-CLOUDY-MINIMAL EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v66.0-CLOUDIFY-SUITE EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v65.0-CLOUDY-MINIMAL GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v66.0-CLOUDIFY-SUITE GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v65.0-CLOUDY-MINIMAL: Exact UI/UX match to 23916_2.webp across MES */
+    /* v66.0-CLOUDIFY-SUITE: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v65.0-CLOUDY-MINIMAL: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v66.0-CLOUDIFY-SUITE: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v65.0-CLOUDY-MINIMAL: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v66.0-CLOUDIFY-SUITE: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3028,6 +3028,143 @@
       border-color:#0284c7 !important;
     }
 
+
+    /* v66.0-CLOUDIFY-SUITE: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    :root {
+      --cf-sky: #2563eb;
+      --cf-sky-soft: #eff6ff;
+      --cf-mint: #10b981;
+      --cf-gold: #f59e0b;
+      --cf-rose: #ef4444;
+      --cf-cloud: #f4f7fb;
+      --cf-border: #e2e8f0;
+    }
+
+    /* 1. BOM Compare / Diff Summary Cards (inspired by image_3caa1b.jpg) */
+    .cf-diff-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 900px) { .cf-diff-strip { grid-template-columns: 1fr; } }
+    .cf-diff-card {
+      background: #ffffff;
+      border: 1px solid var(--cf-border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cf-diff-card .d-lbl { font-size: 10.5px; font-weight: 700; color: #64748b; }
+    .cf-diff-card .d-val { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .cf-diff-card .d-sub { font-size: 11px; color: #0284c7; font-weight: 600; }
+
+    /* 2. Gantt / Machine Schedule Strip (inspired by image_3ca9f4.jpg) */
+    .cf-gantt-wrap {
+      background: #ffffff;
+      border: 1px solid var(--cf-border);
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+    }
+    .cf-gantt-grid {
+      min-width: 720px;
+      display: grid;
+      grid-template-columns: 148px repeat(7, minmax(0, 1fr));
+      font-size: 11px;
+    }
+    .cf-gantt-hdr {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--cf-border);
+      border-right: 1px solid #f1f5f9;
+    }
+    .cf-gantt-row-lbl {
+      padding: 8px 10px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1px solid #f1f5f9;
+      border-right: 1px solid var(--cf-border);
+      background: #ffffff;
+    }
+    .cf-gantt-cell {
+      padding: 5px;
+      border-bottom: 1px solid #f1f5f9;
+      border-right: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-height: 44px;
+    }
+    .cf-gantt-bar {
+      background: #3b82f6;
+      color: #ffffff;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cf-gantt-bar.warn { background: #f59e0b; }
+    .cf-gantt-bar.ok { background: #10b981; }
+    .cf-gantt-bar.err { background: #ef4444; }
+
+    /* 3. Mobile / Shopfloor Quick-Action Cards (inspired by image_3ca637.png) */
+    .cf-mobile-hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cf-hero-tile {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%) !important;
+      color: #ffffff !important;
+      border: 0 !important;
+      border-radius: 12px !important;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .cf-hero-tile .ht-title { font-size: 13px; font-weight: 800; }
+    .cf-hero-tile .ht-badge {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .cf-dock-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--cf-border);
+      padding: 6px 10px;
+      display: flex;
+      gap: 6px;
+      justify-content: space-around;
+      flex-wrap: wrap;
+    }
+
+    /* 4. Subtle Multi-Color Donut & KPI Accent Polish (inspired by image_3caab0.jpg & image_3ca6ae.jpg) */
+    .bi-kpi-val { letter-spacing: -0.02em; }
+    .bi-delta.up { color: #059669 !important; }
+    .bi-delta.down { color: #e11d48 !important; }
+    .pill.ok { background: #ecfdf5 !important; color: #047857 !important; border-color: #a7f3d0 !important; }
+    .pill.warn { background: #fffbeb !important; color: #b45309 !important; border-color: #fde68a !important; }
+    .pill.err { background: #fef2f2 !important; color: #be123c !important; border-color: #fecdd3 !important; }
+    .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -3040,7 +3177,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v65.0-CLOUDY-MINIMAL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v66.0-CLOUDIFY-SUITE</span></div>
       </div>
     </div>
 
@@ -8053,5 +8190,90 @@ document.getElementById('biPeriodSel')?.addEventListener('change', e => {
   renderControlTower();
 });
 </script>
+
+<script>
+(function initCloudifySuiteV66(){
+  function buildGanttHtml(items) {
+    const days = ['T2','T3','T4','T5','T6','T7','CN'];
+    const stations = ['IN_1','IN_2','CẮT_1','CẮT_2','CẮT_3','CẮT_TAY'];
+    let h = '<div class="cf-gantt-hdr">Máy / Tổ</div>' + days.map(d => `<div class="cf-gantt-hdr">${d}</div>`).join('');
+    stations.forEach((st, sIdx) => {
+      h += `<div class="cf-gantt-row-lbl">${st}</div>`;
+      days.forEach((d, dIdx) => {
+        const hits = (items||[]).filter((b, i) => {
+          const matchSt = String(b.cut_station||b.print_station||'CẮT_1').toUpperCase() === st;
+          return matchSt && ((i + sIdx) % 7 === dIdx);
+        }).slice(0, 2);
+        const bars = hits.map(b => {
+          const cls = b.status==='LỖI_TÁI_NESTING' ? 'err' : (b.status==='ĐÃ_CẮT_XONG' ? 'ok' : (b.status==='CHỜ_IN_UV' ? 'warn' : ''));
+          return `<div class="cf-gantt-bar ${cls}" title="${b.batch_id}">${b.batch_id}</div>`;
+        }).join('');
+        h += `<div class="cf-gantt-cell">${bars}</div>`;
+      });
+    });
+    return `<div class="cf-gantt-wrap"><div class="cf-gantt-grid">${h}</div></div>`;
+  }
+
+  function injectCloudifyPanels() {
+    const items = (typeof state !== 'undefined' && Array.isArray(state.items)) ? state.items : [];
+    const totalArea = items.reduce((s,x)=>s+Number(x.area_num||0),0);
+    const errCnt = items.filter(x=>x.status==='LỖI_TÁI_NESTING').length;
+    const cutDone = items.filter(x=>x.status==='ĐÃ_CẮT_XONG').length;
+
+    // BOM Compare strip inside Tra cứu & Cây lô (#view-dieudo)
+    const ddView = document.getElementById('view-dieudo');
+    if (ddView && !document.getElementById('cfDiffStrip')) {
+      const strip = document.createElement('div');
+      strip.id = 'cfDiffStrip';
+      strip.className = 'cf-diff-strip';
+      strip.innerHTML = `
+        <div class="cf-diff-card"><span class="d-lbl">Tổng lô &amp; Định mức m²</span><span class="d-val">${items.length} lô · ${totalArea.toFixed(2)} m²</span><span class="d-sub">Đồng bộ ÁNH_XẠ_LÔ_ĐƠN</span></div>
+        <div class="cf-diff-card"><span class="d-lbl">Tiến độ Cắt / QC</span><span class="d-val">${cutDone} lô đã cắt</span><span class="d-sub">Bẻ khóa Khách::OrderNumber</span></div>
+        <div class="cf-diff-card"><span class="d-lbl">Cảnh báo lỗi / Bù phôi</span><span class="d-val">${errCnt} lô lỗi</span><span class="d-sub">Ưu tiên tái nesting / bù đơn</span></div>
+      `;
+      ddView.insertBefore(strip, ddView.children[1] || null);
+    }
+
+    // Gantt schedule inside Tổng quan (#view-controltower)
+    const ctView = document.getElementById('view-controltower');
+    if (ctView) {
+      let gBox = document.getElementById('cfGanttBox');
+      if (!gBox) {
+        gBox = document.createElement('div');
+        gBox.id = 'cfGanttBox';
+        ctView.appendChild(gBox);
+      }
+      gBox.innerHTML = '<div style="font-weight:800;font-size:12.5px;margin:4px 0 6px;color:#0f172a">Lịch sản xuất theo máy &amp; ca (Gantt)</div>' + buildGanttHtml(items);
+    }
+
+    // Mobile/Shopfloor hero tiles inside Việc của tôi (#view-viectoi)
+    const vtView = document.getElementById('view-viectoi');
+    if (vtView && !document.getElementById('cfMobileHero')) {
+      const card = vtView.querySelector('.card');
+      if (card) {
+        const hero = document.createElement('div');
+        hero.id = 'cfMobileHero';
+        hero.className = 'cf-mobile-hero';
+        hero.innerHTML = `
+          <div class="cf-hero-tile" onclick="switchView('quetpass')"><span class="ht-title">Quét QR ghi PASS</span><span class="ht-badge">CAM</span></div>
+          <div class="cf-hero-tile" onclick="switchView('qc')"><span class="ht-title">QC theo Order</span><span class="ht-badge">${errCnt + cutDone}</span></div>
+          <div class="cf-hero-tile" onclick="switchView('daylo')"><span class="ht-title">Đẩy lô &amp; Sinh tem</span><span class="ht-badge">100×18</span></div>
+        `;
+        card.insertBefore(hero, card.children[1] || null);
+      }
+    }
+  }
+
+  const prevRenderFast = window.renderActiveViewsFast;
+  if (typeof prevRenderFast === 'function') {
+    window.renderActiveViewsFast = function() {
+      prevRenderFast();
+      injectCloudifyPanels();
+    };
+  }
+  setTimeout(injectCloudifyPanels, 350);
+})();
+</script>
+
 </body>
 </html>
