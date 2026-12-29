@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v59.8-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v60.0-FLOW)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1613,6 +1613,263 @@
       gap:8px;
     }
 
+
+    /* v60.0 Cloudify-inspired MES Flow Concept (SVG/Node Workflow + Stage Drilldown + Order-first QC) */
+    .flow-shell {
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) 248px;
+      gap:12px;
+      align-items:start;
+    }
+    @media (max-width:1100px) { .flow-shell { grid-template-columns:1fr; } }
+
+    .flow-canvas-card {
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:14px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .flow-canvas-hdr {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      padding-bottom:8px;
+      border-bottom:1px solid var(--line);
+    }
+    .flow-canvas-title {
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      color:var(--muted);
+    }
+    .flow-legend {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      font-size:11px;
+      color:var(--muted);
+      padding-top:8px;
+      border-top:1px solid var(--line);
+    }
+    .flow-legend-item {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-weight:600;
+    }
+    .flow-line-sample {
+      width:18px;
+      height:0;
+      border-top:2px solid #2563eb;
+      display:inline-block;
+    }
+    .flow-line-sample.err { border-top-color:#dc2626; }
+    .flow-line-sample.dash { border-top:2px dashed #d97706; }
+    .flow-line-sample.ok { border-top-color:#15803d; }
+
+    .flow-board {
+      position:relative;
+      background:#fafbfd;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:14px;
+      overflow-x:auto;
+    }
+    .flow-grid-inner {
+      position:relative;
+      min-width:860px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .flow-lane {
+      position:relative;
+      display:grid;
+      grid-template-columns:repeat(6, minmax(0, 1fr));
+      gap:12px;
+      align-items:stretch;
+      z-index:2;
+    }
+    .flow-lane-label {
+      grid-column:1 / -1;
+      font-size:10.5px;
+      font-weight:800;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.4px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .flow-node {
+      position:relative;
+      background:#ffffff;
+      border:1.5px solid #cbd5e1;
+      border-radius:10px;
+      padding:11px 10px 9px;
+      text-align:center;
+      cursor:pointer;
+      transition:transform .14s ease, border-color .14s ease, background .14s ease;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:4px;
+      min-height:92px;
+    }
+    .flow-node:hover {
+      transform:translateY(-2px);
+      border-color:#2563eb;
+    }
+    .flow-node.active {
+      border-color:#2563eb;
+      background:#eff6ff;
+      outline:2px solid rgba(37,99,235,.22);
+    }
+    .flow-node.st-warn { border-color:#f59e0b; }
+    .flow-node.st-err  { border-color:#ef4444; background:#fff5f5; }
+    .flow-node.st-ok   { border-color:#16a34a; }
+    .flow-node.st-info { border-color:#2563eb; }
+
+    .flow-badge {
+      position:absolute;
+      top:-9px;
+      right:8px;
+      padding:1px 7px;
+      border-radius:999px;
+      font-size:10.5px;
+      font-weight:800;
+      color:#ffffff;
+      background:#2563eb;
+      border:2px solid #ffffff;
+    }
+    .flow-node.st-warn .flow-badge { background:#d97706; }
+    .flow-node.st-err  .flow-badge { background:#dc2626; }
+    .flow-node.st-ok   .flow-badge { background:#15803d; }
+
+    .flow-icon {
+      width:28px;
+      height:28px;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:13px;
+      font-weight:800;
+      background:#eff6ff;
+      color:#1d4ed8;
+    }
+    .flow-node.st-warn .flow-icon { background:#fef3c7; color:#b45309; }
+    .flow-node.st-err  .flow-icon { background:#fee2e2; color:#b91c1c; }
+    .flow-node.st-ok   .flow-icon { background:#dcfce7; color:#15803d; }
+
+    .flow-node-name {
+      font-size:11.5px;
+      font-weight:800;
+      color:#0f172a;
+      line-height:1.2;
+    }
+    .flow-node-sub {
+      font-size:10px;
+      color:var(--muted);
+      line-height:1.2;
+    }
+    .flow-node-area {
+      font-size:10.5px;
+      font-weight:700;
+      color:#334155;
+      margin-top:auto;
+    }
+
+    .flow-arrow-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-around;
+      gap:8px;
+      padding:2px 12px;
+      font-size:11px;
+      font-weight:700;
+      color:var(--muted);
+    }
+    .flow-arrow-chip {
+      background:#ffffff;
+      border:1px solid var(--line2);
+      border-radius:999px;
+      padding:2px 10px;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+    .flow-arrow-chip.err { border-color:#fecaca; color:#b91c1c; background:#fef2f2; }
+    .flow-arrow-chip.ok  { border-color:#bbf7d0; color:#15803d; background:#f0fdf4; }
+
+    .flow-side-panel {
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px 14px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      position:sticky;
+      top:14px;
+    }
+    .flow-side-title {
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:.4px;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:2px;
+    }
+    .flow-rep-btn {
+      width:100%;
+      text-align:left;
+      background:#ffffff !important;
+      border:1px solid var(--line) !important;
+      color:#1e293b !important;
+      border-radius:8px !important;
+      padding:7px 10px !important;
+      font-size:11.5px !important;
+      font-weight:600 !important;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      cursor:pointer;
+    }
+    .flow-rep-btn:hover {
+      border-color:#2563eb !important;
+      color:#1d4ed8 !important;
+      background:#eff6ff !important;
+    }
+    .flow-rep-btn.active {
+      border-color:#2563eb !important;
+      background:#eff6ff !important;
+      color:#1d4ed8 !important;
+      font-weight:800 !important;
+    }
+
+    .flow-work-hdr {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      font-size:12px;
+      color:var(--muted);
+      padding:8px 12px;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      border-radius:8px;
+      margin-bottom:8px;
+    }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1625,7 +1882,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.8-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v60.0-FLOW</span></div>
       </div>
     </div>
 
@@ -1870,113 +2127,128 @@
     <section id="view-controltower" class="view hide">
       <div class="mes-header">
         <div>
-          <div class="mes-breadcrumb">NTH FACTORY · ĐIỀU HÀNH · ĐIỀU HÀNH SẢN XUẤT</div>
-          <div class="mes-title">Tổng Quan Điều Hành Sản Xuất</div>
+          <div class="mes-breadcrumb">NTH FACTORY · ĐIỀU HÀNH · QUY TRÌNH XƯỞNG</div>
+          <div class="mes-title">Quy trình &amp; Điều hành MES (Concept Cloudify)</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="mes-chip" id="ctUpdatedAt">Cập nhật: --:--</span>
-          <button type="button" class="ghost sm" onclick="renderControlTower()">Làm mới tháp</button>
+          <button type="button" class="ghost sm" onclick="loadBoard(true)">Làm mới dữ liệu</button>
           <button type="button" class="sm" onclick="switchView('dieuphoi')">Cửa duyệt &amp; Đẩy lô</button>
         </div>
       </div>
 
-      <div class="mes-kpi-grid" id="ctKpiGrid"></div>
-
-      <div class="mes-grid-2">
-        <div class="card">
-          <div class="card-top">
-            <div class="card-title">Tồn theo công đoạn &amp; Điểm nghẽn (Bottleneck)</div>
-            <span class="pill warn" id="ctBottleneckBadge">Đang phân tích</span>
+      <div class="flow-shell">
+        <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div class="flow-canvas-card">
+            <div class="flow-canvas-hdr">
+              <span class="flow-canvas-title">Sơ đồ luồng xưởng NTH (Lô/Tấm → Bẻ khóa Cắt → Check đơn/QC/Giao hàng)</span>
+              <span class="pill info" id="ctFloorSummary">Đang đồng bộ DM_CONG_DOAN</span>
+            </div>
+            <div class="flow-board">
+              <div class="flow-grid-inner" id="ctFlowDiagram"></div>
+            </div>
+            <div class="flow-legend">
+              <span class="flow-legend-item"><i class="flow-line-sample"></i>Luồng chính (Lô → Cắt)</span>
+              <span class="flow-legend-item"><i class="flow-line-sample ok"></i>Bẻ khóa OrderNumber (Check/QC/Giao)</span>
+              <span class="flow-legend-item"><i class="flow-line-sample err"></i>QC phát hiện lỗi / Bù đơn</span>
+              <span class="flow-legend-item"><i class="flow-line-sample dash"></i>Vòng sửa / Tái Nesting</span>
+              <span style="margin-left:auto">Số trên nút = lô/đơn đang ở bước đó · Click nút để lọc</span>
+            </div>
           </div>
-          <div id="ctStageBars" class="ct-stage-list"></div>
-        </div>
-        <div class="card">
-          <div class="card-top">
-            <div class="card-title">Tải máy &amp; trạm (IN / CẮT / QC)</div>
-            <span class="pill info" id="ctMachineSummary">0 máy</span>
-          </div>
-          <div id="ctMachineGrid" class="ct-machine-grid"></div>
-        </div>
-      </div>
 
-      
-      <div class="mes-grid-2">
-        <div class="ct-chart-card">
-          <div class="card-top">
-            <div class="card-title">Biểu đồ diện tích (m²) theo Khách hàng</div>
-            <span class="pill info" id="ctCustTotalPill">0.00 m²</span>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-title">Việc đang chờ ở xưởng</div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <select id="ctStageSelect" style="font-size:11.5px;padding:4px 8px">
+                  <option value="ALL">Mọi công đoạn / Rủi ro</option>
+                </select>
+                <button type="button" class="ghost sm" id="btnCtClearFilter">Bỏ lọc</button>
+                <span class="pill err" id="ctRiskCount">0 lô</span>
+              </div>
+            </div>
+            <div class="flow-work-hdr" id="ctActiveFilterBar">
+              <span id="ctFilterSummary">Đang xem: Nguy cơ trễ / Lỗi / Quá hạn</span>
+              <span id="ctFilterAreaSummary" style="font-weight:800;color:var(--accent)">0.00 m²</span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mã lô / Đơn</th><th>Cụm / KH</th><th>VL</th><th>m²</th><th>Công đoạn</th><th>Máy</th><th>Tồn</th><th>Hành động</th></tr>
+                </thead>
+                <tbody id="ctRiskTbody"></tbody>
+              </table>
+            </div>
           </div>
-          <div id="ctCustChart" class="ct-bars-v"></div>
-        </div>
-        <div class="ct-chart-card">
-          <div class="card-top">
-            <div class="card-title">Cơ cấu trạng thái lô (Donut)</div>
-            <span class="pill ok" id="ctDoneRatePill">0%</span>
+
+          <div class="mes-kpi-grid" id="ctKpiGrid"></div>
+
+          <div class="mes-grid-2">
+            <div class="card">
+              <div class="card-top">
+                <div class="card-title">Tồn theo công đoạn &amp; Điểm nghẽn</div>
+                <span class="pill warn" id="ctBottleneckBadge">Đang phân tích</span>
+              </div>
+              <div id="ctStageBars" class="ct-stage-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-top">
+                <div class="card-title">Tải máy &amp; trạm (IN / CẮT / QC)</div>
+                <span class="pill info" id="ctMachineSummary">0 máy</span>
+              </div>
+              <div id="ctMachineGrid" class="ct-machine-grid"></div>
+            </div>
           </div>
-          <div id="ctDonutWrap" class="ct-donut-row"></div>
-        </div>
-      </div>
 
-      <div class="card">
-        <div class="card-top">
-          <div class="card-title">Mặt bằng phân khu &amp; Luồng công đoạn (Thiết kế → Giao hàng)</div>
-          <span class="pill info" id="ctFloorSummary">8 phân khu</span>
-        </div>
-        <div id="ctFloorplan" class="ct-floorplan"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <div class="card-title">Timeline tiến độ &amp; Hạn giao</div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center" id="ctTimelineFilters">
-            <button type="button" class="ghost sm active" data-ct-tl="ALL">Tất cả</button>
-            <button type="button" class="ghost sm" data-ct-tl="OVERDUE">Quá hạn</button>
-            <button type="button" class="ghost sm" data-ct-tl="TODAY">Hôm nay</button>
-            <button type="button" class="ghost sm" data-ct-tl="NO_DL">Chưa đặt hạn</button>
-            <button type="button" class="ghost sm" data-ct-tl="DONE">Đã xong</button>
+          <div class="mes-grid-2">
+            <div class="ct-chart-card">
+              <div class="card-top">
+                <div class="card-title">Diện tích (m²) theo Khách hàng</div>
+                <span class="pill info" id="ctCustTotalPill">0.00 m²</span>
+              </div>
+              <div id="ctCustChart" class="ct-bars-v"></div>
+            </div>
+            <div class="ct-chart-card">
+              <div class="card-top">
+                <div class="card-title">Cơ cấu trạng thái lô (Donut)</div>
+                <span class="pill ok" id="ctDoneRatePill">0%</span>
+              </div>
+              <div id="ctDonutWrap" class="ct-donut-row"></div>
+            </div>
           </div>
-        </div>
-        <div id="ctTimelineTrack" class="ct-timeline-track"></div>
-      </div>
 
-      <div class="card">
-        <div class="card-top">
-          <div class="card-title">Bảng tổng hợp theo Vật liệu &amp; Khách hàng</div>
-          <span class="pill" id="ctMatCountPill">0 nhóm</span>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr><th>Vật liệu</th><th>Số lô</th><th>Tổng m²</th><th>Chờ In</th><th>Chờ Cắt</th><th>Đã cắt</th><th>Lỗi/Bù</th></tr>
-            </thead>
-            <tbody id="ctMatTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-top">
-          <div class="card-title">Danh sách lô theo công đoạn / Phân khu / Rủi ro</div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <select id="ctStageSelect" style="font-size:11.5px;padding:4px 8px">
-              <option value="ALL">Mọi công đoạn / Rủi ro</option>
-            </select>
-            <button type="button" class="ghost sm" id="btnCtClearFilter">Bỏ lọc công đoạn</button>
-            <span class="pill err" id="ctRiskCount">0 lô</span>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-title">Tổng hợp theo Vật liệu</div>
+              <span class="pill" id="ctMatCountPill">0 nhóm</span>
+            </div>
+            <div class="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th>Vật liệu</th><th>Số lô</th><th>Tổng m²</th><th>Chờ In</th><th>Chờ Cắt</th><th>Đã cắt</th><th>Lỗi/Bù</th></tr>
+                </thead>
+                <tbody id="ctMatTbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-        <div id="ctActiveFilterBar" class="ct-active-filter-bar">
-          <span id="ctFilterSummary">Đang xem: Nguy cơ trễ / Lỗi / Quá hạn</span>
-          <span id="ctFilterAreaSummary" style="font-weight:800;color:var(--accent)">0.00 m²</span>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr><th>Mã lô</th><th>Cụm / KH</th><th>VL</th><th>m²</th><th>Công đoạn</th><th>Máy</th><th>Tồn</th><th>Hành động</th></tr>
-            </thead>
-            <tbody id="ctRiskTbody"></tbody>
-          </table>
-        </div>
+
+        <aside class="flow-side-panel">
+          <div class="flow-side-title">Báo cáo &amp; Điều hướng nhanh</div>
+          <button type="button" class="flow-rep-btn active" data-ct-tl="ALL" onclick="setCtReportFilter('ALL', this)"><span>Bảng điều hành</span><span>›</span></button>
+          <button type="button" class="flow-rep-btn" data-ct-tl="OVERDUE" onclick="setCtReportFilter('OVERDUE', this)"><span>Lô quá hạn / Trễ</span><span>›</span></button>
+          <button type="button" class="flow-rep-btn" data-ct-tl="TODAY" onclick="setCtReportFilter('TODAY', this)"><span>Cập nhật hôm nay</span><span>›</span></button>
+          <button type="button" class="flow-rep-btn" data-ct-tl="NO_DL" onclick="setCtReportFilter('NO_DL', this)"><span>Chưa đặt hạn</span><span>›</span></button>
+          <button type="button" class="flow-rep-btn" data-ct-tl="DONE" onclick="setCtReportFilter('DONE', this)"><span>Đã cắt / Đạt QC</span><span>›</span></button>
+          <div style="border-top:1px solid var(--line);margin:6px 0"></div>
+          <button type="button" class="flow-rep-btn" onclick="switchView('qc')"><span>QC theo OrderNumber</span><span>›</span></button>
+          <button type="button" class="flow-rep-btn" onclick="switchView('viectoi')"><span>Việc của tôi (Kanban)</span><span>›</span></button>
+          <button type="button" class="flow-rep-btn" onclick="switchView('dieudo')"><span>Tra cứu &amp; Cây lô</span><span>›</span></button>
+          <button type="button" class="flow-rep-btn" onclick="switchView('nhatky')"><span>Nhật ký &amp; Truy vết</span><span>›</span></button>
+          <div id="ctFloorplan" class="hide"></div>
+          <div id="ctTimelineTrack" class="hide"></div>
+          <div id="ctTimelineFilters" class="hide"></div>
+        </aside>
       </div>
     </section>
 
@@ -4320,17 +4592,53 @@ function renderControlTower() {
     </div>`;
   }).join('');
 
-  // Mặt bằng phân khu (Floorplan - clickable drilldown)
-  if ($('ctFloorSummary')) $('ctFloorSummary').textContent = `${stageDefs.length} phân khu · ${totalArea.toFixed(1)} m²`;
-  if ($('ctFloorplan')) {
-    $('ctFloorplan').innerHTML = stageDefs.map(z => {
-      const active = CT_STAGE_FILTER === z.key ? 'active' : '';
-      return `<div class="ct-zone ${z.cls} ${active}" onclick="selectCtStage('${z.key}','${z.zone.replace(/'/g,"\'")}')">
-        <div class="ct-zone-hdr"><span>${z.zone}</span><span class="pill">${z.cnt} lô</span></div>
-        <div class="ct-zone-meta"><span>${z.sub}</span><b>${z.area.toFixed(2)} m²</b></div>
+  // Cloudify-style MES Flow Diagram (Upstream Batch/Sheet -> Downstream OrderNumber/QC/Delivery)
+  if ($('ctFloorSummary')) $('ctFloorSummary').textContent = `${stageDefs.length} mốc · ${totalArea.toFixed(1)} m²`;
+  if ($('ctFlowDiagram')) {
+    const upKeys = ['GATE_WAIT', 'WAIT_PRINT', 'WAIT_CUT', 'HAND_CUT', 'ERROR_REWORK', 'CUT_DONE'];
+    const downKeys = ['QC_DONE', 'DELIVERED'];
+    const extraDefs = stageDefs.filter(d => !upKeys.includes(d.key) && !downKeys.includes(d.key));
+    const renderNode = (d, icon) => {
+      const active = CT_STAGE_FILTER === d.key ? 'active' : '';
+      return `<div class="flow-node st-${d.cls || 'info'} ${active}" onclick="selectCtStage('${d.key}','${d.zone.replace(/'/g,"\'")}')">
+        <span class="flow-badge">${d.cnt}</span>
+        <div class="flow-icon">${icon}</div>
+        <div class="flow-node-name">${d.zone}</div>
+        <div class="flow-node-sub">${d.sub}</div>
+        <div class="flow-node-area">${d.area.toFixed(1)} m²</div>
       </div>`;
-    }).join('');
+    };
+    const upIcons = ['📐','🖨','✂','✋','⚠','✓'];
+    const upHtml = upKeys.map((k, idx) => renderNode(byKey(k), upIcons[idx] || '•')).join('');
+    const downNodes = [
+      ...extraDefs.map(d => renderNode(d, '⚙')),
+      renderNode(byKey('QC_DONE'), '🛡'),
+      renderNode(byKey('DELIVERED'), '🚚'),
+      `<div class="flow-node st-err ${CT_STAGE_FILTER==='RISK'?'active':''}" onclick="selectCtStage('RISK','Lỗi / Quá hạn')">
+        <span class="flow-badge">${overdueItems.length + errItems.length}</span>
+        <div class="flow-icon">!</div>
+        <div class="flow-node-name">Lỗi / Quá hạn</div>
+        <div class="flow-node-sub">Bù đơn độc lập</div>
+        <div class="flow-node-area">${overdueItems.reduce((s,x)=>s+x.area_num,0).toFixed(1)} m²</div>
+      </div>`
+    ].join('');
+
+    $('ctFlowDiagram').innerHTML = `
+      <div class="flow-lane">
+        <div class="flow-lane-label"><span>Pha 1 · Thượng nguồn (Lô thiết kế / Tấm / File)</span><span>Tồn: ${totalArea.toFixed(1)} m²</span></div>
+        ${upHtml}
+      </div>
+      <div class="flow-arrow-row">
+        <span class="flow-arrow-chip ok">✂ Cắt xong → Bung OrderNumber sang Check đơn &amp; QC</span>
+        <span class="flow-arrow-chip err">↩ Lỗi chỉ mở bù đúng OrderNumber (không kẹt lô)</span>
+      </div>
+      <div class="flow-lane" style="grid-template-columns:repeat(${Math.max(3, extraDefs.length + 3)}, minmax(0, 1fr))">
+        <div class="flow-lane-label"><span>Pha 2 · Hạ lưu (Check đơn · Gia công · QC độc lập · Giao hàng)</span><span>Khóa: Khách::OrderNumber</span></div>
+        ${downNodes}
+      </div>
+    `;
   }
+  if ($('ctFloorplan')) $('ctFloorplan').innerHTML = '';
 
   // Timeline slots
   const todayKey = parseDayKey(new Date());
@@ -6464,6 +6772,13 @@ document.getElementById('btnVtToggleDone')?.addEventListener('click', () => {
     if (typeof renderQcBoard === 'function') renderQcBoard();
   });
 })();
+</script>
+<script>
+function setCtReportFilter(tlKey, btnEl) {
+  CT_TL_FILTER = tlKey || 'ALL';
+  document.querySelectorAll('.flow-rep-btn[data-ct-tl]').forEach(b => b.classList.toggle('active', b === btnEl));
+  renderControlTower();
+}
 </script>
 </body>
 </html>
