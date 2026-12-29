@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v64.0-FULL-CLOUDIFY-3)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v65.0-CLOUDY-MINIMAL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v64.0-FULL-CLOUDIFY-3 EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v65.0-CLOUDY-MINIMAL EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v64.0-FULL-CLOUDIFY-3 GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v65.0-CLOUDY-MINIMAL GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v64.0-FULL-CLOUDIFY-3: Exact UI/UX match to 23916_2.webp across MES */
+    /* v65.0-CLOUDY-MINIMAL: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v64.0-FULL-CLOUDIFY-3: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v65.0-CLOUDY-MINIMAL: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2738,6 +2738,296 @@
     .cf-lbl { font-size:11.5px !important; font-weight:800 !important; color:#0f172a !important; }
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
+
+    /* v65.0-CLOUDY-MINIMAL: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    :root {
+      --bg:#f4f7fb !important;
+      --panel:#ffffff !important;
+      --panel2:#f8fafc !important;
+      --line:#e2e8f0 !important;
+      --line2:#cbd5e1 !important;
+      --txt:#0f172a !important;
+      --muted:#64748b !important;
+      --accent:#0284c7 !important;
+      --accent-soft:#e0f2fe !important;
+      --ok:#0ea5e9 !important;
+      --warn:#38bdf8 !important;
+      --err:#e11d48 !important;
+      --navy:#0f172a !important;
+      --rail-blue:#ffffff !important;
+      --rail-blue-active:#e0f2fe !important;
+    }
+
+    html, body {
+      background:#f4f7fb !important;
+      color:#0f172a !important;
+    }
+
+    .app {
+      background:#f4f7fb !important;
+      grid-template-columns:228px minmax(0,1fr) !important;
+    }
+
+    /* Sidebar Cloudy: nền trắng mây, viền mảnh, bỏ gradient xanh lá/xanh đậm */
+    .sidebar,
+    .sidebar .brand,
+    .sidebar .nav,
+    .sidebar .side-meta,
+    .sidebar .hist,
+    .side-user-card,
+    .side-mini-box {
+      background:#ffffff !important;
+      background-image:none !important;
+      color:#0f172a !important;
+      border-color:#e2e8f0 !important;
+    }
+    .sidebar {
+      border-right:1px solid #e2e8f0 !important;
+      width:228px !important;
+    }
+    .sidebar .brand {
+      border-bottom:1px solid #e2e8f0 !important;
+    }
+    .sidebar .brand-title { color:#0f172a !important; }
+    .sidebar .brand-sub { color:#64748b !important; }
+    .sidebar .brand-fallback {
+      background:#0284c7 !important;
+      color:#ffffff !important;
+    }
+    .sidebar .nav > .nav-group-lbl {
+      color:#94a3b8 !important;
+    }
+    .sidebar .nav-btn {
+      background:transparent !important;
+      color:#334155 !important;
+      border-radius:8px !important;
+    }
+    .sidebar .nav-btn:hover {
+      background:#f1f5f9 !important;
+      color:#0284c7 !important;
+    }
+    .sidebar .nav-btn.active {
+      background:#e0f2fe !important;
+      color:#0369a1 !important;
+      font-weight:800 !important;
+    }
+    .side-area-chip {
+      background:#f0f9ff !important;
+      color:#0369a1 !important;
+      border:1px solid #bae6fd !important;
+    }
+    .side-sync-txt,
+    .sidebar .hist .side-row span,
+    .sidebar .hist a.link-btn {
+      color:#64748b !important;
+    }
+    .sidebar .hist-item {
+      background:#f8fafc !important;
+      color:#334155 !important;
+      border-left:2px solid #38bdf8 !important;
+    }
+
+    /* Main, header, bar, card, modal tối giản kiểu Cloudy */
+    .main {
+      background:#f4f7fb !important;
+    }
+    .bar,
+    .card,
+    .mes-header,
+    .bi-top-strip,
+    .bi-card,
+    .flow-canvas-card,
+    .ct-chart-card,
+    .tm-side-card,
+    .flow-side-panel,
+    .cf-side,
+    .cf-flow-card,
+    .cf-work-bar,
+    .modal-card,
+    .modal-hdr,
+    .tbl-wrap,
+    .lookup-item,
+    .ov-card,
+    .gc-order-card,
+    .tree-root-card,
+    .tree-root-hdr,
+    .tree-root-acts,
+    .tree-children,
+    .tree-node,
+    .tm-card,
+    .vt-anchor-hdr,
+    .vt-specs-grid,
+    .vt-note-line,
+    .bulk-box,
+    .qscan-qr-wrap,
+    .qscan-code-box,
+    .nest-tile,
+    .nest-thumb {
+      background:#ffffff !important;
+      background-image:none !important;
+      color:#0f172a !important;
+      border-color:#e2e8f0 !important;
+      box-shadow:none !important;
+    }
+    .mes-header,
+    .bi-top-strip,
+    .bar {
+      border-top:2px solid #38bdf8 !important;
+    }
+    .tree-children,
+    .vt-specs-grid,
+    .vt-note-line,
+    .bulk-box,
+    .cf-matrix,
+    .flow-board,
+    .vt-col.col-todo,
+    .vt-col.col-done {
+      background:#f8fafc !important;
+    }
+    .vt-col.col-doing {
+      background:#f0f9ff !important;
+      border:1.5px solid #38bdf8 !important;
+    }
+    .vt-col.col-doing .vt-col-hdr {
+      background:#e0f2fe !important;
+      color:#0369a1 !important;
+      border-color:#bae6fd !important;
+    }
+
+    /* Nút & input tối giản */
+    input, select, textarea {
+      background:#ffffff !important;
+      color:#0f172a !important;
+      border:1px solid #cbd5e1 !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color:#0284c7 !important;
+      outline:2px solid rgba(2,132,199,.14) !important;
+    }
+    button,
+    button.ok,
+    .btn-compact-ok,
+    .btn-update {
+      background:#0284c7 !important;
+      border-color:#0284c7 !important;
+      color:#ffffff !important;
+    }
+    button:hover,
+    button.ok:hover,
+    .btn-compact-ok:hover,
+    .btn-update:hover {
+      background:#0369a1 !important;
+      border-color:#0369a1 !important;
+    }
+    button.ghost,
+    .btn-compact-ghost,
+    .cust-btn,
+    .tl-chip,
+    .cf-rep,
+    .flow-rep-btn {
+      background:#ffffff !important;
+      border:1px solid #cbd5e1 !important;
+      color:#334155 !important;
+    }
+    button.ghost:hover,
+    .cust-btn:hover,
+    .tl-chip:hover,
+    .cf-rep:hover,
+    .flow-rep-btn:hover {
+      background:#f0f9ff !important;
+      border-color:#38bdf8 !important;
+      color:#0369a1 !important;
+    }
+    button.ghost.active,
+    .cust-btn.active,
+    .tl-chip.active,
+    .cf-rep.active,
+    .flow-rep-btn.active,
+    .kpi.active {
+      background:#0284c7 !important;
+      border-color:#0284c7 !important;
+      color:#ffffff !important;
+    }
+    button.err,
+    .btn-compact-err {
+      background:#fff1f2 !important;
+      border:1px solid #fecdd3 !important;
+      color:#be123c !important;
+    }
+
+    /* Pill & badge nhẹ dịu */
+    .pill, .pill.info {
+      background:#e0f2fe !important;
+      color:#0369a1 !important;
+      border:1px solid #bae6fd !important;
+    }
+    .pill.ok {
+      background:#f0f9ff !important;
+      color:#0284c7 !important;
+      border:1px solid #7dd3fc !important;
+    }
+    .pill.warn {
+      background:#f8fafc !important;
+      color:#475569 !important;
+      border:1px solid #cbd5e1 !important;
+    }
+    .pill.err {
+      background:#fff1f2 !important;
+      color:#be123c !important;
+      border:1px solid #fecdd3 !important;
+    }
+
+    /* Bảng & sơ đồ Cloudy */
+    th {
+      background:#f8fafc !important;
+      color:#475569 !important;
+      border-bottom:1px solid #cbd5e1 !important;
+    }
+    td {
+      border-bottom:1px solid #f1f5f9 !important;
+      color:#0f172a !important;
+    }
+    tbody tr:hover td {
+      background:#f0f9ff !important;
+    }
+    .cf-node, .flow-node {
+      background:#ffffff !important;
+      border-color:#7dd3fc !important;
+    }
+    .cf-node.active, .flow-node.active {
+      background:#f0f9ff !important;
+      border-color:#0284c7 !important;
+      outline:2px solid rgba(2,132,199,.22) !important;
+    }
+    .cf-badge, .flow-badge {
+      background:#0284c7 !important;
+      border-color:#ffffff !important;
+      color:#ffffff !important;
+    }
+    .cf-node.c-red, .flow-node.st-err {
+      border-color:#fda4af !important;
+      background:#fff1f2 !important;
+    }
+    .cf-node.c-red .cf-badge, .flow-node.st-err .flow-badge {
+      background:#e11d48 !important;
+    }
+    .vt-anchor-stage {
+      background:#f0f9ff !important;
+      color:#0369a1 !important;
+      border:1px solid #bae6fd !important;
+    }
+    .vt-spec .v.accent {
+      color:#0284c7 !important;
+    }
+    .bi-bar-fill {
+      background:#38bdf8 !important;
+    }
+    .bi-order-feed-item:hover,
+    .bi-order-feed-item.active {
+      background:#f0f9ff !important;
+      border-color:#0284c7 !important;
+    }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -2750,7 +3040,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v64.0-FULL-CLOUDIFY-3</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v65.0-CLOUDY-MINIMAL</span></div>
       </div>
     </div>
 
