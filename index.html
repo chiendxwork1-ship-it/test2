@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v70.0-SIDEBAR-WHITE-FIX)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v71.0-GRID-ALIGN-FIX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v70.0-SIDEBAR-WHITE-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v71.0-GRID-ALIGN-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v70.0-SIDEBAR-WHITE-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v71.0-GRID-ALIGN-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v70.0-SIDEBAR-WHITE-FIX: Exact UI/UX match to 23916_2.webp across MES */
+    /* v71.0-GRID-ALIGN-FIX: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v70.0-SIDEBAR-WHITE-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v71.0-GRID-ALIGN-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v70.0-SIDEBAR-WHITE-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v71.0-GRID-ALIGN-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v70.0-SIDEBAR-WHITE-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v71.0-GRID-ALIGN-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v70.0-SIDEBAR-WHITE-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v71.0-GRID-ALIGN-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -3946,6 +3946,104 @@
     }
   </style>
 
+
+  <style id="nth-grid-align-fix-v71">
+    /* 1. KPI 5 cột đều nhau, không bị mờ chữ ở ô đầu */
+    #view-dieudo .kpi-row {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+    #view-dieudo .kpi {
+      min-height: 76px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      opacity: 1 !important;
+    }
+    #view-dieudo .kpi.active {
+      background: #1a73e8 !important;
+      border-color: #1557b0 !important;
+      color: #ffffff !important;
+    }
+    #view-dieudo .kpi.active .lbl,
+    #view-dieudo .kpi.active .val,
+    #view-dieudo .kpi.active .sub {
+      color: #ffffff !important;
+    }
+
+    /* 2. Dòng lô con (tree-node-grid): chia cột cố định, thẳng hàng, nút không wrap/xuống dòng lộn xộn */
+    .tree-node-grid {
+      display: grid !important;
+      grid-template-columns: 185px 112px 64px 56px 150px 128px 48px minmax(150px, 1fr) auto !important;
+      align-items: center !important;
+      gap: 8px 12px !important;
+      padding: 10px 14px !important;
+    }
+    .tree-node-grid .tn-col {
+      min-width: 0 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    .tree-node-grid .tn-area { text-align: left !important; }
+    .tree-node-grid .tn-age { text-align: right !important; color: #64748b !important; }
+    .tree-node-grid .tn-acts {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+      overflow: visible !important;
+    }
+    .tree-node-grid .tn-acts select.sm { width: 84px !important; flex-shrink: 0 !important; }
+    .tree-node-grid .tn-acts button.sm,
+    .tree-node-grid .tn-acts a.link-btn { flex-shrink: 0 !important; white-space: nowrap !important; }
+
+    /* 3. Chế độ Tổng quan (ov-grid): lưới đều, nút Quét mã / Soi file nằm gọn 1 hàng */
+    .ov-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+      gap: 12px !important;
+    }
+    .ov-card {
+      padding: 12px 14px !important;
+      gap: 8px !important;
+      justify-content: space-between !important;
+    }
+    .ov-card > div:last-child {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    .ov-card button.sm,
+    .ov-card a.link-btn {
+      padding: 4px 8px !important;
+      font-size: 11px !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+
+    /* 4. Sidebar: giữ gọn, không bị bóp/tràn ở màn hình hẹp */
+    aside.sidebar {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+    }
+    aside.sidebar nav#mainNav button.nav-btn {
+      background: transparent !important;
+      border: 0 !important;
+      color: #334155 !important;
+      font-weight: 600 !important;
+    }
+    aside.sidebar nav#mainNav button.nav-btn.active {
+      background: #eff6ff !important;
+      color: #1a73e8 !important;
+      font-weight: 700 !important;
+    }
+  </style>
+
 </head>
 <body>
 <div class="app">
@@ -3955,7 +4053,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v70.0-SIDEBAR-WHITE-FIX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v71.0-GRID-ALIGN-FIX</span></div>
       </div>
     </div>
 
