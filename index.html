@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v76.0-LABEL-CANVAS-ZONE-DESIGNER)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v77.0-CUSTOMER-LABEL-PROFILES)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v76.0-LABEL-CANVAS-ZONE-DESIGNER EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v77.0-CUSTOMER-LABEL-PROFILES EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v76.0-LABEL-CANVAS-ZONE-DESIGNER GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v77.0-CUSTOMER-LABEL-PROFILES GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v76.0-LABEL-CANVAS-ZONE-DESIGNER: Exact UI/UX match to 23916_2.webp across MES */
+    /* v77.0-CUSTOMER-LABEL-PROFILES: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v76.0-LABEL-CANVAS-ZONE-DESIGNER: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v77.0-CUSTOMER-LABEL-PROFILES: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v76.0-LABEL-CANVAS-ZONE-DESIGNER: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v77.0-CUSTOMER-LABEL-PROFILES: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v76.0-LABEL-CANVAS-ZONE-DESIGNER: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v77.0-CUSTOMER-LABEL-PROFILES: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v76.0-LABEL-CANVAS-ZONE-DESIGNER: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v77.0-CUSTOMER-LABEL-PROFILES: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v76.0-LABEL-CANVAS-ZONE-DESIGNER</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v77.0-CUSTOMER-LABEL-PROFILES</span></div>
       </div>
     </div>
 
@@ -5098,6 +5098,30 @@
         </div>
 
         <div id="lblStudioPanel" class="no-print" style="background:#f8fafc;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px">
+          <div class="ld-preset-row" id="custFieldProfileBar" style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:7px 9px">
+            <b style="font-size:11.5px;color:#0369a1">Hồ sơ tem theo khách (3–5 mục):</b>
+            <select id="lblCustProfileSel" style="font-size:11.5px;padding:3px 7px">
+              <option value="DEFAULT">Mặc định xưởng (4 mục)</option>
+              <option value="GEN">GEN (Mã đơn, Khách, VL, Số lượng, Ngày)</option>
+              <option value="TAN">TÂN (Order, Kích thước, QR, Ghi chú)</option>
+              <option value="OANH">Ms Oanh (Mã lô, SKU, Số lượng, Ngày)</option>
+              <option value="STOCK">KHO/WS (Mã lô, VL, Trạm, Barcode)</option>
+              <option value="CUSTOM">Tùy biến riêng</option>
+            </select>
+            <span id="lblFieldChips" style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center">
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="ORDER" checked /> Mã đơn</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="CUST" checked /> Khách</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="MAT" checked /> Vật liệu</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="QTY" checked /> Số lượng</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="DATE" /> Ngày</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="SKU" /> SKU</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="NOTE" /> Ghi chú</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="QR" /> QR</label>
+              <label style="font-size:11px;display:inline-flex;align-items:center;gap:2px"><input type="checkbox" class="lbl-f-chk" value="BARCODE" /> Barcode</label>
+            </span>
+            <span class="pill info" id="lblFieldCountPill">4/5 mục</span>
+            <button type="button" class="ghost sm" id="btnSaveCustProfile">Lưu cho khách</button>
+          </div>
           <div class="ld-preset-row">
             <b style="font-size:11.5px">Mẫu có sẵn:</b>
             <button type="button" class="ghost sm" data-ld-preset="NTH_100x18">NTH 100×18 (In/Cắt)</button>
@@ -9271,6 +9295,101 @@ $('btnLdImportJson')?.addEventListener('click', () => {
   } catch (_) { showToast('JSON mẫu không hợp lệ', 'err'); }
 });
 ['lblCustomQty','lblCustomSku'].forEach(id => $(id)?.addEventListener('input', () => renderQr(true)));
+
+
+const CUST_FIELD_PROFILES = (() => {
+  try { return JSON.parse(localStorage.getItem('nth_cust_lbl_profiles_v1') || 'null'); } catch (_) { return null; }
+  return null;
+})() || {
+  DEFAULT: ['ORDER', 'CUST', 'MAT', 'QTY'],
+  GEN:     ['ORDER', 'CUST', 'MAT', 'QTY', 'DATE'],
+  TAN:     ['ORDER', 'NOTE', 'QR', 'DATE'],
+  OANH:    ['CODE', 'SKU', 'QTY', 'DATE'],
+  STOCK:   ['CODE', 'MAT', 'SKU', 'BARCODE']
+};
+function saveCustFieldProfiles() {
+  try { localStorage.setItem('nth_cust_lbl_profiles_v1', JSON.stringify(CUST_FIELD_PROFILES)); } catch (_) {}
+}
+function getSelectedCustomerFields() {
+  const chks = Array.from(document.querySelectorAll('.lbl-f-chk:checked')).map(c => c.value);
+  return chks.slice(0, 5);
+}
+function applyCustomerProfileToCheckboxes(key) {
+  const fields = (CUST_FIELD_PROFILES[key] || CUST_FIELD_PROFILES.DEFAULT).slice(0, 5);
+  document.querySelectorAll('.lbl-f-chk').forEach(chk => {
+    chk.checked = fields.includes(chk.value);
+  });
+  updateCustomerFieldPill();
+}
+function updateCustomerFieldPill() {
+  const all = Array.from(document.querySelectorAll('.lbl-f-chk'));
+  const checked = all.filter(c => c.checked);
+  if (checked.length > 5) {
+    checked.slice(5).forEach(c => { c.checked = false; });
+    showToast('Mỗi khách chỉ chọn tối đa 5 thông tin trên tem để giữ tem gọn.', 'warn');
+  }
+  const nowCnt = Array.from(document.querySelectorAll('.lbl-f-chk:checked')).length;
+  if ($('lblFieldCountPill')) {
+    $('lblFieldCountPill').textContent = `${nowCnt}/5 mục`;
+    $('lblFieldCountPill').className = `pill ${nowCnt < 3 ? 'warn' : 'ok'}`;
+  }
+}
+function hydrateOrderDataForLabel(item) {
+  const ordKey = normOrder(item.orderNo || item.code);
+  const hit = (state.items || []).find(b =>
+    String(b.batch_id || '').toUpperCase() === String(item.code || '').toUpperCase() ||
+    (Array.isArray(b.orders) && b.orders.some(o => normOrder(o) === ordKey))
+  );
+  return {
+    cust: ($('lblCustomCust')?.value || hit?.customer || $('dCustomer')?.value || 'GEN').trim(),
+    mat: (hit?.material || $('dTag')?.value || 'M2').trim(),
+    note: ($('lblCustomNote')?.value || hit?.note || '').trim(),
+    qty: ($('lblCustomQty')?.value || (hit?.qty_sheets ? `${hit.qty_sheets} tấm` : '1')).trim(),
+    sku: ($('lblCustomSku')?.value || hit?.design_tag || '').trim()
+  };
+}
+const _origExpandZoneTemplate = expandZoneTemplate;
+expandZoneTemplate = function(tplStr, item, idx, total, ngay) {
+  const meta = hydrateOrderDataForLabel(item);
+  const activeFields = getSelectedCustomerFields();
+  let out = _origExpandZoneTemplate(tplStr, item, idx, total, ngay);
+  out = out.replace(meta.cust, activeFields.includes('CUST') ? meta.cust : '');
+  if (activeFields.length >= 3) {
+    const lines = [];
+    if (activeFields.includes('ORDER')) lines.push(item.orderNo || item.code);
+    if (activeFields.includes('CODE') && !lines.includes(item.code)) lines.push(item.code);
+    if (activeFields.includes('CUST')) lines.push(meta.cust);
+    if (activeFields.includes('MAT')) lines.push(meta.mat);
+    if (activeFields.includes('QTY')) lines.push(meta.qty);
+    if (activeFields.includes('SKU') && meta.sku) lines.push(meta.sku);
+    if (activeFields.includes('DATE')) lines.push(ngay);
+    if (activeFields.includes('NOTE') && meta.note) lines.push(meta.note);
+    if (String(tplStr || '').includes('{CUST}') && String(tplStr || '').includes('{MAT}')) {
+      return lines.slice(0, 5).join(' · ');
+    }
+  }
+  return out;
+};
+$('lblCustProfileSel')?.addEventListener('change', e => {
+  const k = e.target.value;
+  if (k !== 'CUSTOM') applyCustomerProfileToCheckboxes(k);
+  renderQr(true);
+});
+document.querySelectorAll('.lbl-f-chk').forEach(chk => {
+  chk.addEventListener('change', () => {
+    if ($('lblCustProfileSel')) $('lblCustProfileSel').value = 'CUSTOM';
+    updateCustomerFieldPill();
+    renderQr(true);
+  });
+});
+$('btnSaveCustProfile')?.addEventListener('click', () => {
+  const custKey = (($('lblCustomCust')?.value || $('dCustomer')?.value || 'DEFAULT').trim().toUpperCase()) || 'DEFAULT';
+  const fields = getSelectedCustomerFields();
+  if (fields.length < 3) return showToast('Chọn ít nhất 3 thông tin cho hồ sơ khách.', 'warn');
+  CUST_FIELD_PROFILES[custKey] = fields;
+  saveCustFieldProfiles();
+  showToast(`Đã lưu hồ sơ tem cho ${custKey} (${fields.length} mục)`, 'ok');
+});
 
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
