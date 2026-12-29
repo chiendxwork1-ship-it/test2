@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v79.0-ORDER-REF-FULL-SUITE)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v80.0-DON-THO-AZ-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v79.0-ORDER-REF-FULL-SUITE EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v80.0-DON-THO-AZ-FULL EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v79.0-ORDER-REF-FULL-SUITE GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v80.0-DON-THO-AZ-FULL GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v79.0-ORDER-REF-FULL-SUITE: Exact UI/UX match to 23916_2.webp across MES */
+    /* v80.0-DON-THO-AZ-FULL: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v79.0-ORDER-REF-FULL-SUITE: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v80.0-DON-THO-AZ-FULL: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v79.0-ORDER-REF-FULL-SUITE: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v80.0-DON-THO-AZ-FULL: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v79.0-ORDER-REF-FULL-SUITE: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v80.0-DON-THO-AZ-FULL: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v79.0-ORDER-REF-FULL-SUITE: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v80.0-DON-THO-AZ-FULL: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v79.0-ORDER-REF-FULL-SUITE</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v80.0-DON-THO-AZ-FULL</span></div>
       </div>
     </div>
 
@@ -9571,21 +9571,34 @@ function getOrderRecordForLabel(item) {
 const _origResolveFieldValue = resolveFieldValue;
 resolveFieldValue = function(fieldKey, item, idx, total, ngay) {
   const rec = getOrderRecordForLabel(item);
-  if (rec && Object.keys(rec).length) {
-    if (fieldKey === 'ORDER') return String(rec.order_number || rec.order_norm || item.orderNo || item.code || '');
-    if (fieldKey === 'CODE') return String(rec.batch_id || item.code || '');
-    if (fieldKey === 'CUST') return String($('lblCustomCust')?.value || rec.customer || '');
-    if (fieldKey === 'MAT') return String(rec.material || '');
-    if (fieldKey === 'QTY') return String($('lblCustomQty')?.value || rec.qty_sheets || rec.qty || '');
-    if (fieldKey === 'SKU') return String($('lblCustomSku')?.value || rec.sku || rec.design_tag || '');
-    if (fieldKey === 'NOTE') return String($('lblCustomNote')?.value || rec.note || '');
-    if (fieldKey === 'DATE') return ngay;
-    if (Object.prototype.hasOwnProperty.call(rec, fieldKey) && rec[fieldKey] !== undefined && rec[fieldKey] !== null) {
-      return String(rec[fieldKey]);
-    }
+  const k = String(fieldKey || '').trim();
+  if (k === 'ORDER') return String(rec.order_number || rec.order_norm || item.orderNo || item.code || '');
+  if (k === 'CODE') return String(rec.batch_id || item.code || '');
+  if (k === 'CUST') return String(rec.customer || $('lblCustomCust')?.value || '');
+  if (k === 'MAT') return String(rec.material || '');
+  if (k === 'QTY') return String(rec.qty_sheets || rec.qty || $('lblCustomQty')?.value || '');
+  if (k === 'SKU') return String(rec.sku || rec.design_tag || $('lblCustomSku')?.value || '');
+  if (k === 'NOTE') return String(rec.note || $('lblCustomNote')?.value || '');
+  if (k === 'DATE') return ngay;
+  if (rec && Object.prototype.hasOwnProperty.call(rec, k) && rec[k] !== undefined && rec[k] !== null) {
+    return String(rec[k]);
   }
   return _origResolveFieldValue(fieldKey, item, idx, total, ngay);
 };
+
+expandZoneTemplate = function(tplStr, item, idx, total, ngay) {
+  const activeFields = getSelectedCustomerFields();
+  const s = String(tplStr || '');
+  if (activeFields.length && (s.includes('{CUST}') || s.includes('{MAT}') || s.includes('{QTY}') || s.includes('{SKU}') || s.includes('{NOTE}'))) {
+    const vals = activeFields
+      .filter(f => f !== 'QR' && f !== 'BARCODE')
+      .map(f => resolveFieldValue(f, item, idx, total, ngay))
+      .filter(v => v !== '' && v !== undefined && v !== null);
+    if (vals.length) return vals.join(' · ');
+  }
+  return _origExpandZoneTemplate(tplStr, item, idx, total, ngay);
+};
+
 $('btnLblResolveOrders')?.addEventListener('click', async () => {
   const ck = getActiveCustomerKey();
   const orders = ($('qrOrderList')?.value || '').split(/[\n,;]+/).filter(Boolean);
