@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v71.0-GRID-ALIGN-FIX)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v72.0-REFINED-SIDEBAR-TREE)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v71.0-GRID-ALIGN-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v72.0-REFINED-SIDEBAR-TREE EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v71.0-GRID-ALIGN-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v72.0-REFINED-SIDEBAR-TREE GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v71.0-GRID-ALIGN-FIX: Exact UI/UX match to 23916_2.webp across MES */
+    /* v72.0-REFINED-SIDEBAR-TREE: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v71.0-GRID-ALIGN-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v72.0-REFINED-SIDEBAR-TREE: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v71.0-GRID-ALIGN-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v72.0-REFINED-SIDEBAR-TREE: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v71.0-GRID-ALIGN-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v72.0-REFINED-SIDEBAR-TREE: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v71.0-GRID-ALIGN-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v72.0-REFINED-SIDEBAR-TREE: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4044,6 +4044,117 @@
     }
   </style>
 
+
+  <style id="nth-sidebar-and-refined-tree-v72">
+    /* 1. SIDEBAR: Khắc phục chữ mờ & bật độ tương phản sắc nét */
+    aside.sidebar {
+      width: 232px !important;
+      min-width: 232px !important;
+      background: #ffffff !important;
+      border-right: 1px solid #e2e8f0 !important;
+    }
+    aside.sidebar nav#mainNav button.nav-btn {
+      background: transparent !important;
+      color: #0f172a !important;
+      font-weight: 600 !important;
+      opacity: 1 !important;
+      padding: 8px 12px !important;
+      border-radius: 8px !important;
+    }
+    aside.sidebar nav#mainNav button.nav-btn span {
+      color: inherit !important;
+      opacity: 1 !important;
+    }
+    aside.sidebar nav#mainNav button.nav-btn:hover {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    aside.sidebar nav#mainNav button.nav-btn.active {
+      background: #eff6ff !important;
+      color: #1d4ed8 !important;
+      font-weight: 700 !important;
+    }
+    aside.sidebar .nav > .nav-group-lbl {
+      color: #475569 !important;
+      font-weight: 800 !important;
+      opacity: 1 !important;
+      font-size: 10px !important;
+      letter-spacing: 0.05em !important;
+    }
+
+    /* 2. LÔ MẸ - CON: Bỏ đường màu dày/thô, chuyển sang nét mảnh thanh thoát */
+    .tree-root-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-left: 2px solid #cbd5e1 !important;
+      border-radius: 10px !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+      margin-bottom: 10px !important;
+    }
+    .tree-root-card.err { border-left-color: #fda4af !important; }
+    .tree-root-card.ok  { border-left-color: #86efac !important; }
+
+    .tree-root-hdr {
+      background: #ffffff !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      padding: 9px 12px !important;
+    }
+    .tree-root-acts {
+      background: #fafbfd !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      padding: 7px 12px !important;
+    }
+    .tree-children {
+      background: #f8fafc !important;
+      padding: 8px 10px 10px 14px !important;
+      gap: 8px !important;
+    }
+
+    /* Thẻ con (.tm-card / .tree-node): viền 1px mảnh đồng đều, không đóng khung dày */
+    .tree-node,
+    .tm-card {
+      background: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      border-left: 1px solid #e2e8f0 !important;
+      border-radius: 8px !important;
+      box-shadow: none !important;
+      padding: 10px 12px !important;
+    }
+    .vt-col.col-doing .tm-card {
+      border: 1px solid #bfdbfe !important;
+      border-left: 2px solid #60a5fa !important;
+    }
+    .vt-col.col-todo .tm-card {
+      border: 1px solid #e2e8f0 !important;
+      border-left: 2px solid #cbd5e1 !important;
+    }
+    .vt-col.col-done .tm-card {
+      border: 1px solid #e2e8f0 !important;
+      border-left: 2px solid #86efac !important;
+      opacity: 0.9 !important;
+    }
+    .vt-col.col-doing {
+      background: #f8fbff !important;
+      border: 1px solid #bfdbfe !important;
+      box-shadow: none !important;
+    }
+    .vt-col.col-doing .vt-col-hdr {
+      background: #eff6ff !important;
+      color: #1d4ed8 !important;
+      border: 1px solid #bfdbfe !important;
+    }
+    .vt-anchor-hdr {
+      background: #fafbfd !important;
+      border-bottom: 1px solid #f1f5f9 !important;
+      margin: -10px -12px 6px -12px !important;
+      padding: 7px 12px !important;
+    }
+    .vt-specs-grid {
+      background: #f8fafc !important;
+      border: 1px solid #f1f5f9 !important;
+    }
+  </style>
+
 </head>
 <body>
 <div class="app">
@@ -4053,7 +4164,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v71.0-GRID-ALIGN-FIX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v72.0-REFINED-SIDEBAR-TREE</span></div>
       </div>
     </div>
 
