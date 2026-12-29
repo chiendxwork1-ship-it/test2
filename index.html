@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v59.7-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v59.8-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1584,6 +1584,35 @@
       font-size:12px;
     }
 
+
+    /* v59.8 OrderNumber-first QC, Check don, Gia cong & Giao hang */
+    .order-stage-strip {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:8px;
+      background:var(--panel2);
+      border:1px solid var(--line2);
+      margin-bottom:8px;
+    }
+    .order-uid-pill {
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:10.5px;
+      font-weight:700;
+      padding:2px 7px;
+      border-radius:999px;
+      background:#f1f5f9;
+      color:#334155;
+      border:1px solid var(--line);
+    }
+    .order-qc-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+      gap:8px;
+    }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1596,7 +1625,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.7-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.8-FULL</span></div>
       </div>
     </div>
 
@@ -2147,11 +2176,19 @@
             <button type="button" class="ghost sm" id="btnQcRefresh">↻ Tải lại</button>
           </div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">
-          Hàng đợi QC (đã cắt xong / lỗi bù).
+        <div class="order-stage-strip" id="qcOrderBridgeBar">
+          <span style="font-weight:700;font-size:11.5px">Ranh giới Cắt → Đơn:</span>
+          <select id="qcModeSel" style="font-size:11.5px;padding:3px 7px">
+            <option value="BY_ORDER" selected>Theo từng OrderNumber (khuyên dùng)</option>
+            <option value="BY_BATCH">Gom theo Lô thiết kế (batch_id)</option>
+          </select>
+          <span class="pill info" id="qcOrderTotalPill">0 đơn</span>
+          <span class="pill ok" id="qcOrderPassPill">Đạt QC: 0</span>
+          <span class="pill warn" id="qcOrderWaitPill">Chờ QC: 0</span>
+          <span class="pill err" id="qcOrderErrPill">Lỗi đơn: 0</span>
         </div>
         <div class="exec-kpi-strip" id="qcKpiStrip"></div>
-        <div id="qcList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px"></div>
+        <div id="qcList" class="order-qc-grid"></div>
       </div>
     </section>
 
@@ -6241,6 +6278,191 @@ document.getElementById('btnVtToggleDone')?.addEventListener('click', () => {
 
   $('btnSyncOrderDesigned')?.addEventListener('click', () => syncMilestone('DESIGNED'));
   $('btnSyncOrderDelivered')?.addEventListener('click', () => syncMilestone('DELIVERED'));
+})();
+</script>
+<script>
+(function initOrderNumberPipelineV598(){
+  const ORDER_STATE_KEY = 'nth_order_pipeline_v598';
+  function readOrderState() {
+    try { return JSON.parse(localStorage.getItem(ORDER_STATE_KEY) || '{}'); } catch (_) { return {}; }
+  }
+  function saveOrderState(m) {
+    try { localStorage.setItem(ORDER_STATE_KEY, JSON.stringify(m)); } catch (_) {}
+  }
+
+  function makeOrderUid(customerKey, orderNumber, batchId) {
+    const cust = String(customerKey || 'CHUNG').trim().toUpperCase() || 'CHUNG';
+    const ord = String(orderNumber || '').trim().toUpperCase();
+    const batch = String(batchId || '').trim().toUpperCase();
+    return ord ? `${cust}::${ord}${batch ? '::' + batch : ''}` : batch;
+  }
+
+  function extractOrdersFromBatch(b) {
+    const cust = String(b.customer || 'CHUNG').trim().toUpperCase();
+    const rawList = Array.isArray(b.orders) && b.orders.length
+      ? b.orders
+      : String(b.order_norm || b.orders_text || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+    const qtyTotal = Math.max(1, Number(b.qty_sheets || rawList.length || 1));
+    if (rawList.length) {
+      return rawList.map(o => {
+        const ord = normOrder(o) || String(o).trim().toUpperCase();
+        return {
+          order_uid: makeOrderUid(cust, ord, b.batch_id),
+          order_number: ord,
+          batch_id: b.batch_id,
+          design_tag: b.design_tag || b.batch_id,
+          customer: cust,
+          material: b.material || '',
+          area_num: Number(b.area_num || 0) / rawList.length,
+          qty: Math.max(1, Math.round(qtyTotal / rawList.length)),
+          drive_folder_url: b.drive_folder_url || '',
+          batch_status: normStatus(b.status)
+        };
+      });
+    }
+    return [{
+      order_uid: makeOrderUid(cust, b.batch_id, b.batch_id),
+      order_number: b.batch_id,
+      batch_id: b.batch_id,
+      design_tag: b.design_tag || b.batch_id,
+      customer: cust,
+      material: b.material || '',
+      area_num: Number(b.area_num || 0),
+      qty: qtyTotal,
+      drive_folder_url: b.drive_folder_url || '',
+      batch_status: normStatus(b.status)
+    }];
+  }
+
+  window.recordOrderAction = async function(orderUid, orderNumber, batchId, customerKey, station, action) {
+    const map = readOrderState();
+    const cur = map[orderUid] || {
+      order_uid: orderUid,
+      order_number: orderNumber,
+      batch_id: batchId,
+      customer: customerKey,
+      check_status: 'PENDING_CHECK',
+      craft_status: 'WAITING',
+      qc_status: 'PENDING_QC',
+      delivery_status: 'PENDING_DELIVERY'
+    };
+    if (action === 'CHECK_DON_XONG') cur.check_status = 'CHECKED';
+    if (action === 'XONG_GIA_CONG') cur.craft_status = 'CRAFT_DONE';
+    if (action === 'PASS_QC') cur.qc_status = 'PASS_QC';
+    if (action === 'LỖI_QC') cur.qc_status = 'ERR_QC';
+    if (action === 'DA_GIAO_HANG') cur.delivery_status = 'DELIVERED';
+    cur.updated_at = new Date().toISOString();
+    map[orderUid] = cur;
+    saveOrderState(map);
+
+    pushHist(orderNumber || batchId, `${action} (ĐƠN)`, action === 'LỖI_QC' ? 'err' : 'ok');
+    showToast(`Đã ghi ${action} · Đơn ${orderNumber}`, action === 'LỖI_QC' ? 'err' : 'ok');
+    if (typeof renderQcBoard === 'function') renderQcBoard();
+
+    await postJson({
+      op: 'ghi_quet',
+      request_id: 'ORD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      target_type: 'ORDER',
+      target_id: orderNumber,
+      batch_id: batchId,
+      order_uid: orderUid,
+      order_norm: orderNumber,
+      customer: customerKey,
+      station,
+      action,
+      actor: actor()
+    }, 1);
+  };
+
+  const origRenderQcBoard = window.renderQcBoard;
+  window.renderQcBoard = function() {
+    const mode = $('qcModeSel')?.value || 'BY_ORDER';
+    if (mode === 'BY_BATCH' && typeof origRenderQcBoard === 'function') {
+      return origRenderQcBoard();
+    }
+    if (!$('qcList')) return;
+
+    const scope = $('qcScopeSel')?.value || 'WAIT_QC';
+    const q = ($('qcSearch')?.value || '').trim().toLowerCase();
+    const orderMap = readOrderState();
+
+    const allOrders = [];
+    (state.items || []).forEach(b => {
+      const st = normStatus(b.status);
+      const promoted = ['ĐÃ_CẮT_XONG','CUT_DONE','CHỜ_QC','LỖI_TÁI_NESTING','LỖI_QC','ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(st);
+      if (!promoted && scope !== 'ALL') return;
+      extractOrdersFromBatch(b).forEach(o => {
+        const ov = orderMap[o.order_uid] || {};
+        const qcStatus = ov.qc_status || (['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(st) ? 'PASS_QC' : (['LỖI_TÁI_NESTING','LỖI_QC'].includes(st) ? 'ERR_QC' : 'PENDING_QC'));
+        const checkStatus = ov.check_status || (promoted ? 'CHECKED' : 'PENDING_CHECK');
+        const craftStatus = ov.craft_status || 'WAITING';
+        const deliveryStatus = ov.delivery_status || (st === 'ĐÃ_GIAO' ? 'DELIVERED' : 'PENDING_DELIVERY');
+        allOrders.push(Object.assign({}, o, { qcStatus, checkStatus, craftStatus, deliveryStatus }));
+      });
+    });
+
+    const waitCnt = allOrders.filter(x => x.qcStatus === 'PENDING_QC').length;
+    const errCnt = allOrders.filter(x => x.qcStatus === 'ERR_QC').length;
+    const passCnt = allOrders.filter(x => x.qcStatus === 'PASS_QC').length;
+
+    if ($('qcCountPill')) $('qcCountPill').textContent = `Chờ QC: ${waitCnt} · Lỗi: ${errCnt} · Đạt: ${passCnt}`;
+    if ($('qcOrderTotalPill')) $('qcOrderTotalPill').textContent = `${allOrders.length} đơn`;
+    if ($('qcOrderPassPill')) $('qcOrderPassPill').textContent = `Đạt QC: ${passCnt}`;
+    if ($('qcOrderWaitPill')) $('qcOrderWaitPill').textContent = `Chờ QC: ${waitCnt}`;
+    if ($('qcOrderErrPill')) $('qcOrderErrPill').textContent = `Lỗi đơn: ${errCnt}`;
+
+    if ($('qcKpiStrip')) {
+      $('qcKpiStrip').innerHTML = [
+        { l:'Chờ QC (Đơn)', v:waitCnt },
+        { l:'Lỗi / Bù (Đơn)', v:errCnt },
+        { l:'Đạt QC (Đơn)', v:passCnt }
+      ].map(x => `<div class="exec-kpi"><div class="el">${x.l}</div><div class="ev">${x.v}</div></div>`).join('');
+    }
+
+    const rows = allOrders.filter(o => {
+      if (scope === 'WAIT_QC' && o.qcStatus !== 'PENDING_QC') return false;
+      if (scope === 'ERROR' && o.qcStatus !== 'ERR_QC') return false;
+      if (q) {
+        const hay = [o.order_number, o.order_uid, o.batch_id, o.design_tag, o.customer, o.material].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).slice(0, 80);
+
+    $('qcList').innerHTML = rows.map(o => {
+      const badgeCls = o.qcStatus === 'PASS_QC' ? 'ok' : (o.qcStatus === 'ERR_QC' ? 'err' : 'warn');
+      const badgeLbl = o.qcStatus === 'PASS_QC' ? 'ĐẠT QC' : (o.qcStatus === 'ERR_QC' ? 'LỖI ĐƠN' : 'CHỜ QC');
+      return `<div class="tm-card ${o.qcStatus === 'ERR_QC' ? 'urgent' : 'common'}">
+        <div class="vt-anchor-hdr">
+          <span class="vt-anchor-code">${o.order_number}</span>
+          <div class="vt-anchor-right">
+            <span class="vt-anchor-stage">${badgeLbl}</span>
+            <span class="vt-anchor-scope">${o.customer}</span>
+          </div>
+        </div>
+        <div class="vt-specs-grid">
+          <div class="vt-spec"><span class="k">Lô / Tấm</span><span class="v">${o.batch_id} · ${o.qty}</span></div>
+          <div class="vt-spec"><span class="k">VL</span><span class="v">${o.material || '-'}</span></div>
+          <div class="vt-spec"><span class="k">Check/GC</span><span class="v accent">${o.checkStatus} · ${o.craftStatus}</span></div>
+          <div class="vt-spec"><span class="k">Giao</span><span class="v">${o.deliveryStatus}</span></div>
+        </div>
+        <div class="vt-act-row">
+          <div class="vt-act-left">
+            <button type="button" class="ghost sm" onclick="recordOrderAction('${o.order_uid}','${o.order_number}','${o.batch_id}','${o.customer}','CHECK_DON','CHECK_DON_XONG')">Check đơn</button>
+            <button type="button" class="btn-update sm" onclick="recordOrderAction('${o.order_uid}','${o.order_number}','${o.batch_id}','${o.customer}','QC','PASS_QC')">✓ PASS QC</button>
+            <button type="button" class="btn-compact-err sm" onclick="recordOrderAction('${o.order_uid}','${o.order_number}','${o.batch_id}','${o.customer}','QC','LỖI_QC')">Lỗi đơn</button>
+          </div>
+          <div class="vt-act-right">
+            <button type="button" class="btn-compact-ghost sm" onclick="openQuickScanModal('${o.batch_id}','${o.order_number}')">Quét</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('') || '<div style="color:var(--muted);font-size:12px">Không có OrderNumber khớp bộ lọc QC hiện tại.</div>';
+  };
+
+  $('qcModeSel')?.addEventListener('change', () => {
+    if (typeof renderQcBoard === 'function') renderQcBoard();
+  });
 })();
 </script>
 </body>
