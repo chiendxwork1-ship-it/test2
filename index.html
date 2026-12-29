@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v80.0-DON-THO-AZ-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v81.0-DESIGN-EDIT-ALL-GATE-ALL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v80.0-DON-THO-AZ-FULL EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v81.0-DESIGN-EDIT-ALL-GATE-ALL EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v80.0-DON-THO-AZ-FULL GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v81.0-DESIGN-EDIT-ALL-GATE-ALL GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v80.0-DON-THO-AZ-FULL: Exact UI/UX match to 23916_2.webp across MES */
+    /* v81.0-DESIGN-EDIT-ALL-GATE-ALL: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v80.0-DON-THO-AZ-FULL: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v81.0-DESIGN-EDIT-ALL-GATE-ALL: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v80.0-DON-THO-AZ-FULL: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v81.0-DESIGN-EDIT-ALL-GATE-ALL: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v80.0-DON-THO-AZ-FULL: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v81.0-DESIGN-EDIT-ALL-GATE-ALL: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v80.0-DON-THO-AZ-FULL: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v81.0-DESIGN-EDIT-ALL-GATE-ALL: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v80.0-DON-THO-AZ-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v81.0-DESIGN-EDIT-ALL-GATE-ALL</span></div>
       </div>
     </div>
 
@@ -5386,7 +5386,7 @@
           <input id="tplNewCut" value="CẮT_1" placeholder="Máy cắt (vd: CẮT_1)" />
           <input id="tplNewRuns" type="number" min="1" value="20" placeholder="Trần lượt" />
           <select id="tplNewAutoGate">
-            <option value="true">Tự mở cửa (Đẩy nhanh)</option>
+            <option value="false">Bắt buộc qua cửa duyệt (kể cả Stock)</option>
             <option value="false">Chờ duyệt cửa</option>
           </select>
         </div>
@@ -6928,6 +6928,7 @@ function renderBoard() {
           <button class="ok sm" onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Cắt</button>
           <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>
           ${quickScanBtnHtml(b)}
+          ${designEditBtnHtml(b)}
         </div>
       </div>`;
     };
@@ -7014,7 +7015,7 @@ function renderLookupCard(b, ord) {
       <div style="font-size:12px;color:var(--muted);margin-top:3px">VL: <b>${b.material||'-'}</b> · ${b.area_num.toFixed(4)} m² · Trạm: <b>${b.cut_station||'-'}</b> · ${b.need_print?'In xong mới cắt':'Chỉ cắt'}${b.note?' · '+b.note:''}</div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">
         <button class="ghost sm" onclick="assignBatch('${b.batch_id}','${ord}')">Giao việc</button>
-        <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>${quickScanBtnHtml(b)}
+        <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>${quickScanBtnHtml(b)}${designEditBtnHtml(b)}
         <button class="ghost sm" onclick="sendEv('${b.batch_id}','${ord}','IN_UV','XONG_IN')">PASS In</button>
         <button class="ok sm" onclick="sendEv('${b.batch_id}','${ord}','${b.cut_station||'CẮT_1'}','XONG_CẮT')">PASS Cắt</button>
         <button class="err sm" onclick="sendEv('${b.batch_id}','${ord}','QC','LỖI_QC')">Lỗi QC</button>
@@ -9606,6 +9607,73 @@ $('btnLblResolveOrders')?.addEventListener('click', async () => {
   renderQr(true);
 });
 
+
+function canEditBatchAsDesign() {
+  const name = String(AUTH?.staff || '').trim();
+  const stage = String(AUTH?.stage || '').trim().toLowerCase();
+  if (!name) return true; // cho phép mở form xem/nhập trước khi đăng nhập, BE vẫn kiểm tra actor
+  return stage.includes('thiết kế') || stage.includes('thiet ke') || stage.includes('điều hành') || stage.includes('kế hoạch') || isLeaderOrMgmt();
+}
+function designEditBtnHtml(b) {
+  const id = String(b.batch_id || '').replace(/'/g, "\'");
+  return `<button type="button" class="ghost sm" title="Thiết kế sửa mọi lô (tự trả về Chờ duyệt)" onclick="openDesignEditModal('${id}')">Sửa lô</button>`;
+}
+function openDesignEditModal(batchId) {
+  const b = state.items.find(x => x.batch_id === batchId);
+  if (!b) return showToast('Không tìm thấy lô ' + batchId, 'err');
+  $('deBatchId').value = b.batch_id;
+  $('deTitle').textContent = `Thiết kế sửa lô · ${b.batch_id} (Cửa hiện tại: ${b.gate_status || 'CHỜ_DUYỆT'})`;
+  $('deMat').value = b.material || '';
+  $('deQty').value = String(b.qty_sheets || 1);
+  $('deArea').value = String(b.area_num ?? b.area_m2 ?? 0);
+  $('deW').value = String(b.width_mm || 0);
+  $('deH').value = String(b.height_mm || 0);
+  $('deCut').value = b.cut_station || 'CẮT_1';
+  $('deNeedPrint').value = b.need_print ? 'true' : 'false';
+  $('dePrint').value = b.print_station || '';
+  $('deDrive').value = b.drive_folder_url || '';
+  $('deNote').value = b.note || '';
+  $('designEditModal')?.classList.remove('hide');
+}
+function closeDesignEditModal() {
+  $('designEditModal')?.classList.add('hide');
+}
+$('btnDeSave')?.addEventListener('click', async () => {
+  const batchId = String($('deBatchId')?.value || '').trim();
+  if (!batchId) return;
+  const patch = {
+    material: String($('deMat')?.value || '').trim(),
+    qty_sheets: Math.max(1, Number($('deQty')?.value || 1)),
+    area_m2: Number($('deArea')?.value || 0),
+    width_mm: Number($('deW')?.value || 0),
+    height_mm: Number($('deH')?.value || 0),
+    cut_station: String($('deCut')?.value || 'CẮT_1').trim(),
+    need_print: $('deNeedPrint')?.value === 'true',
+    print_station: String($('dePrint')?.value || '').trim(),
+    drive_folder_url: String($('deDrive')?.value || '').trim(),
+    note: String($('deNote')?.value || '').trim()
+  };
+  const res = await postJson({
+    op: 'sua_lo_thiet_ke',
+    request_id: 'DETK_' + Date.now() + '_' + batchId,
+    batch_id: batchId,
+    actor: actor(),
+    stage: AUTH?.stage || 'Thiết kế',
+    patch
+  });
+  if (res && res.ok === false) return;
+  const cur = state.items.find(x => x.batch_id === batchId);
+  if (cur) {
+    Object.assign(cur, patch, { area_num: patch.area_m2, gate_status: 'CHỜ_DUYỆT' });
+  }
+  closeDesignEditModal();
+  pushHist(batchId, 'Sửa lô TK → CHỜ_DUYỆT', 'warn');
+  showToast(`Đã sửa lô ${batchId} & trả về CHỜ_DUYỆT`, 'warn');
+  renderActiveViewsFast();
+  localStorage.removeItem(LS.board);
+  setTimeout(() => loadBoard(true), 1000);
+});
+
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
 
@@ -10543,6 +10611,63 @@ document.getElementById('biPeriodSel')?.addEventListener('change', e => {
   setTimeout(injectPanels, 250);
 })();
 </script>
+
+
+<div id="designEditModal" class="modal hide" onclick="if(event.target===this)closeDesignEditModal()">
+  <div class="modal-card" style="max-width:640px">
+    <div class="modal-hdr">
+      <div>
+        <div id="deTitle" style="font-weight:800">Thiết kế sửa lô</div>
+        <div style="font-size:11px;color:var(--muted)">Mọi lô đều sửa được · Sửa lô đã qua cửa sẽ trả về CHỜ_DUYỆT để duyệt lại</div>
+      </div>
+      <button type="button" class="ghost sm" onclick="closeDesignEditModal()">✕</button>
+    </div>
+    <div class="modal-body" style="gap:8px">
+      <input type="hidden" id="deBatchId" />
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <label style="font-size:11.5px;font-weight:700">Vật liệu
+          <input id="deMat" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Số tấm
+          <input id="deQty" type="number" min="1" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Diện tích (m²)
+          <input id="deArea" type="number" step="0.01" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Rộng (mm)
+          <input id="deW" type="number" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Dài (mm)
+          <input id="deH" type="number" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Máy cắt
+          <input id="deCut" style="width:100%;margin-top:3px" />
+        </label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <label style="font-size:11.5px;font-weight:700">Cần In UV
+          <select id="deNeedPrint" style="width:100%;margin-top:3px">
+            <option value="false">Không in (Cắt thẳng)</option>
+            <option value="true">Có In UV trước</option>
+          </select>
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Máy in
+          <input id="dePrint" style="width:100%;margin-top:3px" />
+        </label>
+      </div>
+      <label style="font-size:11.5px;font-weight:700">Link Drive
+        <input id="deDrive" style="width:100%;margin-top:3px" />
+      </label>
+      <label style="font-size:11.5px;font-weight:700">Ghi chú sửa thiết kế
+        <input id="deNote" style="width:100%;margin-top:3px" />
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px">
+        <button type="button" class="ghost sm" onclick="closeDesignEditModal()">Hủy</button>
+        <button type="button" class="ok sm" id="btnDeSave">Lưu &amp; trả về Chờ duyệt</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
