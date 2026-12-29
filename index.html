@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v59.5-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v59.7-FULL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1549,6 +1549,41 @@
     .ct-tl-slot .t-val { font-size:15px; font-weight:900; color:var(--accent); }
     .ct-tl-slot .t-sub { font-size:10.5px; color:var(--muted); }
 
+
+    /* v59.6 Multi-stage Control Tower & Floorplan Filter */
+    .ct-stage-row {
+      padding:6px 8px;
+      border-radius:8px;
+      border:1px solid transparent;
+      cursor:pointer;
+      transition:background .15s, border-color .15s;
+    }
+    .ct-stage-row:hover { background:var(--panel2); border-color:var(--line2); }
+    .ct-stage-row.active { background:#fff7ed; border-color:var(--accent); }
+    .ct-zone { cursor:pointer; transition:transform .14s, border-color .14s; }
+    .ct-zone:hover { transform:translateY(-2px); border-color:var(--accent); }
+    .ct-zone.active { outline:2px solid var(--accent); background:#fff7ed; }
+    .ct-stage-toolbar {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+      margin-bottom:8px;
+    }
+    .ct-active-filter-bar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      padding:8px 12px;
+      border-radius:8px;
+      background:var(--panel2);
+      border:1px solid var(--line2);
+      margin-bottom:8px;
+      font-size:12px;
+    }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -1561,7 +1596,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.5-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v59.7-FULL</span></div>
       </div>
     </div>
 
@@ -1892,8 +1927,18 @@
 
       <div class="card">
         <div class="card-top">
-          <div class="card-title">Lô có nguy cơ trễ tiến độ / Lỗi cần điều phối</div>
-          <span class="pill err" id="ctRiskCount">0 lô</span>
+          <div class="card-title">Danh sách lô theo công đoạn / Phân khu / Rủi ro</div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <select id="ctStageSelect" style="font-size:11.5px;padding:4px 8px">
+              <option value="ALL">Mọi công đoạn / Rủi ro</option>
+            </select>
+            <button type="button" class="ghost sm" id="btnCtClearFilter">Bỏ lọc công đoạn</button>
+            <span class="pill err" id="ctRiskCount">0 lô</span>
+          </div>
+        </div>
+        <div id="ctActiveFilterBar" class="ct-active-filter-bar">
+          <span id="ctFilterSummary">Đang xem: Nguy cơ trễ / Lỗi / Quá hạn</span>
+          <span id="ctFilterAreaSummary" style="font-weight:800;color:var(--accent)">0.00 m²</span>
         </div>
         <div class="tbl-wrap">
           <table>
@@ -4013,16 +4058,153 @@ function showBoardSkeleton() {
 }
 
 var CT_TL_FILTER = 'ALL';
+var CT_STAGE_FILTER = 'RISK'; // 'RISK' | 'ALL' | stage_key
+var CT_ZONE_FILTER = '';
+
+function getWorkshopStageDefs(items) {
+  const norm = s => normStatus(s);
+  const isQcDone = s => ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(norm(s));
+  const isCutDone = s => ['ĐÃ_CẮT_XONG','CUT_DONE'].includes(norm(s));
+  const isErr = s => ['LỖI_TÁI_NESTING','LỖI_QC','ERROR'].includes(norm(s));
+
+  const sheetStages = (CATALOG.stagesMeta || []).filter(sm => String(sm.ten || '').trim());
+  const findStageName = (keywords, fallback) => {
+    const hit = sheetStages.find(sm => keywords.some(k => String(sm.ten || '').toLowerCase().includes(k)));
+    return hit ? String(hit.ten).trim() : fallback;
+  };
+  const findStageMetaByKey = (keywords) =>
+    sheetStages.find(sm => keywords.some(k => String(sm.ten || '').toLowerCase().includes(k))) || null;
+
+  const stGate = findStageMetaByKey(['thiết kế','cửa','điều phối','duyệt']);
+  const stPrint = findStageMetaByKey(['in uv','in ']);
+  const stCut = findStageMetaByKey(['cắt laser','cắt cnc','cắt']);
+  const stHand = findStageMetaByKey(['cắt tay']);
+  const stErr = findStageMetaByKey(['lỗi','bù','nesting']);
+  const stQcWait = findStageMetaByKey(['qc','kiểm tra']);
+  const stPack = findStageMetaByKey(['đóng gói','gia công']);
+  const stShip = findStageMetaByKey(['giao','xuất kho','kho']);
+
+  const defs = [
+    {
+      key:'GATE_WAIT',
+      name:`1. ${stGate ? stGate.ten : findStageName(['thiết kế','điều hành'],'Thiết kế / Chờ duyệt cửa')}`,
+      zone: stGate ? stGate.ten : 'Thiết kế / Chờ duyệt cửa',
+      sub: (stGate && stGate.station_default) || 'DM_CONG_DOAN',
+      cls:'warn',
+      pred: x => !isReleasedToShop(x)
+    },
+    {
+      key:'WAIT_PRINT',
+      name:`2. ${stPrint ? stPrint.ten : 'Chờ In UV'}`,
+      zone: stPrint ? stPrint.ten : 'Chờ In UV',
+      sub: (stPrint && stPrint.station_default) || (getPrinters().join(' · ') || 'IN'),
+      cls:'warn',
+      pred: x => isReleasedToShop(x) && norm(x.status) === 'CHỜ_IN_UV'
+    },
+    {
+      key:'WAIT_CUT',
+      name:`3. ${stCut ? stCut.ten : 'Chờ Cắt Laser / CNC'}`,
+      zone: stCut ? stCut.ten : 'Chờ Cắt Laser / CNC',
+      sub: (stCut && stCut.station_default) || (getCutters().slice(0,3).join(' · ') || 'CẮT'),
+      cls:'',
+      pred: x => isReleasedToShop(x) && norm(x.status) === 'CHỜ_CẮT' && !isHandCutStation(x.cut_station)
+    },
+    {
+      key:'HAND_CUT',
+      name:`4. ${stHand ? stHand.ten : 'Cắt tay / Hoàn thiện thô'}`,
+      zone: stHand ? stHand.ten : 'Cắt tay / Hoàn thiện thô',
+      sub: (stHand && stHand.station_default) || 'CẮT_TAY',
+      cls:'warn',
+      pred: x => isReleasedToShop(x) && isHandCutStation(x.cut_station) && !isCutDone(x.status) && !isQcDone(x.status)
+    },
+    {
+      key:'ERROR_REWORK',
+      name:`5. ${stErr ? stErr.ten : 'Lỗi / Tái Nesting / Bù phôi'}`,
+      zone: stErr ? stErr.ten : 'Lỗi / Tái Nesting / Bù phôi',
+      sub: (stErr && stErr.action_code) || 'LỖI_QC',
+      cls:'err',
+      pred: x => isErr(x.status)
+    },
+    {
+      key:'CUT_DONE',
+      name:`6. ${stQcWait ? stQcWait.ten : 'Đã cắt xong (Chờ QC)'}`,
+      zone: stQcWait ? stQcWait.ten : 'Đã cắt xong (Chờ QC)',
+      sub: (stQcWait && stQcWait.station_default) || 'QC',
+      cls:'ok',
+      pred: x => isCutDone(x.status)
+    },
+    {
+      key:'QC_DONE',
+      name:`7. ${stPack ? stPack.ten : 'Đạt QC / Chờ đóng gói'}`,
+      zone: stPack ? stPack.ten : 'Đạt QC / Chờ đóng gói',
+      sub: (stPack && stPack.action_code) || 'PASS_QC',
+      cls:'ok',
+      pred: x => ['ĐẠT_QC','PASS_QC'].includes(norm(x.status))
+    },
+    {
+      key:'DELIVERED',
+      name:`8. ${stShip ? stShip.ten : 'Đã giao / Xuất kho'}`,
+      zone: stShip ? stShip.ten : 'Đã giao / Xuất kho',
+      sub: (stShip && stShip.action_code) || 'XUAT_KHO',
+      cls:'ok',
+      pred: x => ['ĐÃ_GIAO','HOÀN_THÀNH'].includes(norm(x.status))
+    }
+  ];
+
+  const usedMetas = new Set([stGate, stPrint, stCut, stHand, stErr, stQcWait, stPack, stShip].filter(Boolean));
+  const extraStages = sheetStages.filter(sm => !usedMetas.has(sm));
+  extraStages.forEach((sm, i) => {
+    const key = 'CUSTOM_' + i + '_' + sm.ten.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+    const act = String(sm.action_code || '').toUpperCase();
+    defs.push({
+      key,
+      name: `${defs.length + 1}. ${sm.ten}`,
+      zone: sm.ten,
+      sub: sm.station_default || act || 'DM_CONG_DOAN',
+      cls: '',
+      pred: x => {
+        const st = norm(x.status);
+        if (act.includes('GIA_CONG')) return st === 'CHỜ_CẮT' || st === 'ĐÃ_CẮT_XONG';
+        if (act.includes('DONG_GOI')) return st === 'ĐẠT_QC' || st === 'PASS_QC';
+        return false;
+      }
+    });
+  });
+
+  return defs.map(d => {
+    const matched = (items || []).filter(d.pred);
+    return Object.assign({}, d, {
+      cnt: matched.length,
+      area: matched.reduce((s, x) => s + Number(x.area_num || 0), 0),
+      items: matched
+    });
+  });
+}
+
+function selectCtStage(key, zoneName) {
+  CT_STAGE_FILTER = key || 'ALL';
+  CT_ZONE_FILTER = zoneName || '';
+  const sel = $('ctStageSelect');
+  if (sel && Array.from(sel.options).some(o => o.value === CT_STAGE_FILTER)) {
+    sel.value = CT_STAGE_FILTER;
+  }
+  renderControlTower();
+  $('ctActiveFilterBar')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 function renderControlTower() {
   if (!$('ctKpiGrid')) return;
   const items = state.items || [];
   const totalArea = items.reduce((s, x) => s + Number(x.area_num || 0), 0);
-  const bySt = s => items.filter(x => normStatus(x.status) === s);
-  const waitPrint = bySt('CHỜ_IN_UV');
-  const waitCut = bySt('CHỜ_CẮT');
-  const errItems = bySt('LỖI_TÁI_NESTING');
-  const doneItems = bySt('ĐÃ_CẮT_XONG');
-  const qcPassItems = items.filter(x => ['ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(normStatus(x.status)));
+  const stageDefs = getWorkshopStageDefs(items);
+  const byKey = k => stageDefs.find(d => d.key === k) || { cnt: 0, area: 0, items: [] };
+
+  const waitPrint = byKey('WAIT_PRINT').items;
+  const waitCut = byKey('WAIT_CUT').items;
+  const errItems = byKey('ERROR_REWORK').items;
+  const doneItems = byKey('CUT_DONE').items;
+  const qcPassItems = [...byKey('QC_DONE').items, ...byKey('DELIVERED').items];
+
   const overdueItems = items.filter(x => {
     const dl = String(x.deadline_at || '').trim();
     if (!dl || ['ĐÃ_CẮT_XONG','ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(normStatus(x.status))) return false;
@@ -4037,6 +4219,17 @@ function renderControlTower() {
     { lbl:'Đã cắt / Chờ QC', val:doneItems.length, sub:`Đã duyệt QC: ${qcPassItems.length}`, cls:'ok' },
     { lbl:'Lỗi / Nguy cơ trễ', val:errItems.length + overdueItems.length, sub:`Lỗi: ${errItems.length} · Trễ: ${overdueItems.length}`, cls:'err' }
   ].map(k => `<div class="mes-kpi ${k.cls}"><div class="k-lbl">${k.lbl}</div><div class="k-val">${k.val}</div><div class="k-sub">${k.sub}</div></div>`).join('');
+
+  // Sync stage select dropdown
+  const stSel = $('ctStageSelect');
+  if (stSel) {
+    const prevVal = CT_STAGE_FILTER || stSel.value || 'RISK';
+    stSel.innerHTML =
+      '<option value="RISK">Nguy cơ trễ / Lỗi / Quá hạn</option>' +
+      '<option value="ALL">Tất cả lô</option>' +
+      stageDefs.map(d => `<option value="${d.key}">${d.name} (${d.cnt})</option>`).join('');
+    if (Array.from(stSel.options).some(o => o.value === prevVal)) stSel.value = prevVal;
+  }
 
   // Chart 1: Area by Customer
   const custMap = new Map();
@@ -4057,7 +4250,6 @@ function renderControlTower() {
   const pDone = Math.round((doneItems.length / nTotal) * 100);
   const pCut = Math.round((waitCut.length / nTotal) * 100);
   const pPrint = Math.round((waitPrint.length / nTotal) * 100);
-  const pErr = Math.max(0, 100 - pQc - pDone - pCut - pPrint);
   const s1 = pQc, s2 = s1 + pDone, s3 = s2 + pCut, s4 = s3 + pPrint;
   const grad = `conic-gradient(#059669 0% ${s1}%, #16a34a ${s1}% ${s2}%, #ea580c ${s2}% ${s3}%, #d97706 ${s3}% ${s4}%, #dc2626 ${s4}% 100%)`;
   if ($('ctDoneRatePill')) $('ctDoneRatePill').textContent = `Xong cắt+QC ${pQc + pDone}%`;
@@ -4073,45 +4265,34 @@ function renderControlTower() {
       </div>`;
   }
 
-  // All stages bar list (bao hàm đầy đủ các công đoạn)
-  const stages = [
-    { name:'1. Thiết kế / Chờ duyệt cửa', cnt:items.filter(x => !isReleasedToShop(x)).length, cls:'warn' },
-    { name:'2. Chờ In UV', cnt:waitPrint.length, cls:'warn' },
-    { name:'3. Chờ Cắt / Gia công', cnt:waitCut.length, cls:'' },
-    { name:'4. Đã cắt xong (Chờ QC)', cnt:doneItems.length, cls:'ok' },
-    { name:'5. Lỗi / Tái Nesting', cnt:errItems.length, cls:'err' },
-    { name:'6. Đạt QC / Đóng gói / Giao', cnt:qcPassItems.length, cls:'ok' }
-  ];
-  const maxStage = Math.max(1, ...stages.map(s => s.cnt));
-  const bottleneck = [
-    { name:'Chờ In UV', cnt:waitPrint.length },
-    { name:'Chờ Cắt', cnt:waitCut.length },
-    { name:'Chờ QC', cnt:doneItems.length },
-    { name:'Lỗi / Bù', cnt:errItems.length }
-  ].sort((a,b) => b.cnt - a.cnt)[0];
-  if ($('ctBottleneckBadge')) $('ctBottleneckBadge').textContent = bottleneck && bottleneck.cnt > 0 ? `Điểm nghẽn: ${bottleneck.name} (${bottleneck.cnt})` : 'Không có điểm nghẽn';
-  $('ctStageBars').innerHTML = stages.map(s => {
+  // All workshop stages bars (clickable drilldown)
+  const maxStage = Math.max(1, ...stageDefs.map(s => s.cnt));
+  const bottleneck = [byKey('GATE_WAIT'), byKey('WAIT_PRINT'), byKey('WAIT_CUT'), byKey('CUT_DONE'), byKey('ERROR_REWORK')]
+    .sort((a,b) => b.cnt - a.cnt)[0];
+  if ($('ctBottleneckBadge')) {
+    $('ctBottleneckBadge').textContent = bottleneck && bottleneck.cnt > 0
+      ? `Điểm nghẽn: ${bottleneck.name.replace(/^\d+\.\s*/, '')} (${bottleneck.cnt})`
+      : 'Không có điểm nghẽn';
+  }
+  $('ctStageBars').innerHTML = stageDefs.map(s => {
     const pct = Math.round((s.cnt / maxStage) * 100);
-    return `<div class="ct-stage-row"><div class="ct-stage-top"><span>${s.name}</span><span>${s.cnt} lô</span></div><div class="ct-bar ${s.cls}"><span style="width:${pct}%"></span></div></div>`;
+    const active = CT_STAGE_FILTER === s.key ? 'active' : '';
+    return `<div class="ct-stage-row ${active}" onclick="selectCtStage('${s.key}','${s.zone.replace(/'/g,"\'")}')">
+      <div class="ct-stage-top"><span>${s.name}</span><span>${s.cnt} lô · ${s.area.toFixed(1)} m²</span></div>
+      <div class="ct-bar ${s.cls}"><span style="width:${pct}%"></span></div>
+    </div>`;
   }).join('');
 
-  // Mặt bằng phân khu (Floorplan)
-  const zones = [
-    { name:'Khu Thiết kế & Cửa', sub:'Duyệt lô / Sinh tem', cnt:items.filter(x => !isReleasedToShop(x)).length, area:items.filter(x => !isReleasedToShop(x)).reduce((s,x)=>s+x.area_num,0), cls:'warn' },
-    { name:'Khu In UV', sub:'IN_1 · IN_2', cnt:waitPrint.length, area:waitPrint.reduce((s,x)=>s+x.area_num,0), cls:'warn' },
-    { name:'Khu Cắt Laser / CNC', sub:'CẮT_1..CẮT_10', cnt:waitCut.length, area:waitCut.reduce((s,x)=>s+x.area_num,0), cls:'' },
-    { name:'Khu Cắt tay & Bù lỗi', sub:'CẮT_TAY · LỖI', cnt:errItems.length, area:errItems.reduce((s,x)=>s+x.area_num,0), cls:'err' },
-    { name:'Khu Check đơn & Gia công', sub:'Theo OrderNumber', cnt:items.filter(x => ['CHỜ_CẮT','ĐÃ_CẮT_XONG'].includes(normStatus(x.status))).length, area:items.filter(x => ['CHỜ_CẮT','ĐÃ_CẮT_XONG'].includes(normStatus(x.status))).reduce((s,x)=>s+x.area_num,0), cls:'' },
-    { name:'Khu QC Kiểm tra', sub:'Độc lập chờ duyệt', cnt:doneItems.length, area:doneItems.reduce((s,x)=>s+x.area_num,0), cls:'ok' },
-    { name:'Khu Đóng gói', sub:'Hoàn thiện lô', cnt:qcPassItems.length, area:qcPassItems.reduce((s,x)=>s+x.area_num,0), cls:'ok' },
-    { name:'Khu Giao hàng / Ảnh', sub:'Cây Khách/Ngày/Đơn', cnt:overdueItems.length, area:overdueItems.reduce((s,x)=>s+x.area_num,0), cls:'err' }
-  ];
-  if ($('ctFloorSummary')) $('ctFloorSummary').textContent = `${zones.length} phân khu · ${totalArea.toFixed(1)} m²`;
+  // Mặt bằng phân khu (Floorplan - clickable drilldown)
+  if ($('ctFloorSummary')) $('ctFloorSummary').textContent = `${stageDefs.length} phân khu · ${totalArea.toFixed(1)} m²`;
   if ($('ctFloorplan')) {
-    $('ctFloorplan').innerHTML = zones.map(z => `<div class="ct-zone ${z.cls}">
-      <div class="ct-zone-hdr"><span>${z.name}</span><span class="pill">${z.cnt} lô</span></div>
-      <div class="ct-zone-meta"><span>${z.sub}</span><b>${z.area.toFixed(2)} m²</b></div>
-    </div>`).join('');
+    $('ctFloorplan').innerHTML = stageDefs.map(z => {
+      const active = CT_STAGE_FILTER === z.key ? 'active' : '';
+      return `<div class="ct-zone ${z.cls} ${active}" onclick="selectCtStage('${z.key}','${z.zone.replace(/'/g,"\'")}')">
+        <div class="ct-zone-hdr"><span>${z.zone}</span><span class="pill">${z.cnt} lô</span></div>
+        <div class="ct-zone-meta"><span>${z.sub}</span><b>${z.area.toFixed(2)} m²</b></div>
+      </div>`;
+    }).join('');
   }
 
   // Timeline slots
@@ -4123,7 +4304,7 @@ function renderControlTower() {
     { key:'DONE', lbl:'Đã cắt / Đạt QC', cnt:doneItems.length + qcPassItems.length, sub:`QC: ${qcPassItems.length}`, cls:'today' }
   ];
   if ($('ctTimelineTrack')) {
-    $('ctTimelineTrack').innerHTML = slots.map(s => `<div class="ct-tl-slot ${s.cls}">
+    $('ctTimelineTrack').innerHTML = slots.map(s => `<div class="ct-tl-slot ${s.cls}" style="cursor:pointer" onclick="CT_TL_FILTER='${s.key}';renderControlTower()">
       <div class="t-lbl">${s.lbl}</div>
       <div class="t-val">${s.cnt} lô</div>
       <div class="t-sub">${s.sub}</div>
@@ -4166,13 +4347,31 @@ function renderControlTower() {
     return `<div class="ct-m-card ${cls}"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:12px"><span>${k}</span><span>${v.area.toFixed(1)}m²</span></div><div style="font-size:11px;color:var(--muted)">${v.cnt} lô · ${stateTxt}</div></div>`;
   }).join('');
 
-  let riskList = items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING' || Number(b.aging_h||0) >= 24 || overdueItems.includes(b));
-  if (CT_TL_FILTER === 'OVERDUE') riskList = overdueItems;
-  else if (CT_TL_FILTER === 'TODAY') riskList = items.filter(x => parseDayKey(x.updated_at || x.created_at) === todayKey);
-  else if (CT_TL_FILTER === 'NO_DL') riskList = items.filter(x => !String(x.deadline_at || '').trim());
-  else if (CT_TL_FILTER === 'DONE') riskList = [...doneItems, ...qcPassItems];
-  riskList = riskList.slice(0, 25);
-  if ($('ctRiskCount')) $('ctRiskCount').textContent = `${riskList.length} lô`;
+  // Filtered batch list by stage/zone/timeline
+  let list = [];
+  let filterLabel = 'Nguy cơ trễ / Lỗi / Quá hạn';
+  if (CT_STAGE_FILTER === 'ALL') {
+    list = items.slice();
+    filterLabel = 'Tất cả lô';
+  } else if (CT_STAGE_FILTER && CT_STAGE_FILTER !== 'RISK') {
+    const def = byKey(CT_STAGE_FILTER);
+    list = def.items.slice();
+    filterLabel = CT_ZONE_FILTER ? `${CT_ZONE_FILTER} · ${def.name}` : def.name;
+  } else {
+    list = items.filter(b => normStatus(b.status) === 'LỖI_TÁI_NESTING' || Number(b.aging_h||0) >= 24 || overdueItems.includes(b));
+  }
+
+  if (CT_TL_FILTER === 'OVERDUE') { list = list.filter(x => overdueItems.includes(x)); filterLabel += ' · Quá hạn'; }
+  else if (CT_TL_FILTER === 'TODAY') { list = list.filter(x => parseDayKey(x.updated_at || x.created_at) === todayKey); filterLabel += ' · Hôm nay'; }
+  else if (CT_TL_FILTER === 'NO_DL') { list = list.filter(x => !String(x.deadline_at || '').trim()); filterLabel += ' · Chưa đặt hạn'; }
+  else if (CT_TL_FILTER === 'DONE') { list = list.filter(x => ['ĐÃ_CẮT_XONG','ĐẠT_QC','PASS_QC','ĐÃ_GIAO','HOÀN_THÀNH'].includes(normStatus(x.status))); filterLabel += ' · Đã xong'; }
+
+  const filteredArea = list.reduce((s, x) => s + Number(x.area_num || 0), 0);
+  if ($('ctFilterSummary')) $('ctFilterSummary').textContent = `Đang xem: ${filterLabel}`;
+  if ($('ctFilterAreaSummary')) $('ctFilterAreaSummary').textContent = `${list.length} lô · ${filteredArea.toFixed(2)} m²`;
+
+  const riskList = list.slice(0, 40);
+  if ($('ctRiskCount')) $('ctRiskCount').textContent = `${list.length} lô`;
   $('ctRiskTbody').innerHTML = riskList.map(b => `<tr>
     <td><b>${b.batch_id}</b></td>
     <td>${b.design_tag || '-'} · <span style="color:var(--muted)">${b.customer}</span></td>
@@ -4181,7 +4380,7 @@ function renderControlTower() {
     <td><span class="pill ${pillClass(b.status)}">${b.status}</span></td>
     <td>${b.cut_station || b.print_station || '-'}</td>
     <td>${Number(b.aging_h||0)}h</td>
-    <td><button type="button" class="ghost sm" onclick="openNestPreview('${String(b.drive_folder_url||'').replace(/'/g,"\'")}','${b.batch_id}')">Soi file</button></td>
+    <td><button type="button" class="ghost sm" onclick="openNestPreview('${String(b.drive_folder_url||'').replace(/'/g,"'")}','${b.batch_id}')">Soi file</button></td>
   </tr>`).join('') || '<tr><td colspan="8" style="color:var(--muted)">Không có lô khớp bộ lọc hiện tại.</td></tr>';
 }
 
@@ -4191,6 +4390,18 @@ document.querySelectorAll('#ctTimelineFilters [data-ct-tl]').forEach(btn => {
     document.querySelectorAll('#ctTimelineFilters [data-ct-tl]').forEach(b => b.classList.toggle('active', b === btn));
     renderControlTower();
   });
+});
+$('ctStageSelect')?.addEventListener('change', e => {
+  CT_STAGE_FILTER = e.target.value || 'RISK';
+  CT_ZONE_FILTER = '';
+  renderControlTower();
+});
+$('btnCtClearFilter')?.addEventListener('click', () => {
+  CT_STAGE_FILTER = 'RISK';
+  CT_ZONE_FILTER = '';
+  CT_TL_FILTER = 'ALL';
+  document.querySelectorAll('#ctTimelineFilters [data-ct-tl]').forEach(b => b.classList.toggle('active', b.dataset.ctTl === 'ALL'));
+  renderControlTower();
 });
 
 function syncSideAreaSummary() {
