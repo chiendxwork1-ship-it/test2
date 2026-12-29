@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v63.0-CLOUDIFY-FLOW)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v64.0-FULL-CLOUDIFY-3)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v63.0-CLOUDIFY-FLOW EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v64.0-FULL-CLOUDIFY-3 EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v63.0-CLOUDIFY-FLOW GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v64.0-FULL-CLOUDIFY-3 GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v63.0-CLOUDIFY-FLOW: Exact UI/UX match to 23916_2.webp across MES */
+    /* v64.0-FULL-CLOUDIFY-3: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2613,6 +2613,131 @@
     .cf-work-title { font-size:15px; font-weight:800; color:#0f172a; }
     .cf-work-sub { font-size:12px; color:#64748b; }
 
+
+    /* v64.0-FULL-CLOUDIFY-3: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    :root {
+      --bg:#f1f5f9 !important;
+      --panel:#ffffff !important;
+      --panel2:#f8fafc !important;
+      --line:#e2e8f0 !important;
+      --line2:#cbd5e1 !important;
+      --txt:#0f172a !important;
+      --muted:#64748b !important;
+      --accent:#2563eb !important;
+      --ok:#10b981 !important;
+      --warn:#f59e0b !important;
+      --err:#ef4444 !important;
+    }
+    body { background:#f1f5f9 !important; color:#0f172a !important; }
+    .app { grid-template-columns:228px minmax(0,1fr) !important; }
+    .sidebar {
+      width:228px !important;
+      display:flex !important;
+      flex-direction:column !important;
+      background:#ffffff !important;
+      color:#0f172a !important;
+      border-right:1px solid #e2e8f0 !important;
+      padding:0 !important;
+      gap:0 !important;
+      overflow-y:auto !important;
+    }
+    .sidebar .brand {
+      background:#ffffff !important;
+      border-bottom:1px solid #e2e8f0 !important;
+      padding:12px 14px !important;
+      display:flex !important;
+      align-items:center !important;
+      gap:9px !important;
+    }
+    .sidebar .brand-title { color:#0f172a !important; font-weight:800 !important; }
+    .sidebar .brand-sub { color:#64748b !important; }
+    .sidebar .brand-fallback { background:#2563eb !important; color:#ffffff !important; border-radius:8px !important; }
+    .sidebar .nav {
+      background:#ffffff !important;
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:stretch !important;
+      padding:8px !important;
+      gap:2px !important;
+      border-radius:0 !important;
+    }
+    .sidebar .nav > .nav-group-lbl {
+      display:block !important;
+      text-align:left !important;
+      color:#94a3b8 !important;
+      font-size:10px !important;
+      font-weight:800 !important;
+      padding:9px 10px 3px !important;
+      text-transform:uppercase !important;
+    }
+    .sidebar .nav-btn {
+      width:100% !important;
+      min-height:34px !important;
+      height:auto !important;
+      background:transparent !important;
+      color:#334155 !important;
+      border-radius:8px !important;
+      padding:7px 10px !important;
+      font-size:12px !important;
+      font-weight:600 !important;
+      justify-content:space-between !important;
+      text-align:left !important;
+    }
+    .sidebar .nav-btn:hover { background:#f1f5f9 !important; color:#0f172a !important; }
+    .sidebar .nav-btn.active { background:#eff6ff !important; color:#2563eb !important; font-weight:700 !important; }
+    .sidebar .side-meta {
+      background:#ffffff !important;
+      border-top:1px solid #e2e8f0 !important;
+      padding:10px !important;
+      display:flex !important;
+      flex-direction:column !important;
+      gap:6px !important;
+    }
+    .side-user-card { background:#f8fafc !important; border:1px solid #e2e8f0 !important; border-radius:10px !important; }
+    .side-area-chip { background:#eff6ff !important; color:#2563eb !important; border:1px solid #bfdbfe !important; }
+    .side-sync-txt, .sidebar .hist .side-row span { color:#64748b !important; }
+    .sidebar .hist { background:#ffffff !important; border-top:1px solid #e2e8f0 !important; padding:8px 10px !important; }
+    .sidebar .hist a.link-btn { color:#2563eb !important; }
+    .sidebar .hist-item { background:#f8fafc !important; color:#0f172a !important; border-left:3px solid #2563eb !important; }
+    .sidebar button.ghost { background:#ffffff !important; color:#334155 !important; border:1px solid #cbd5e1 !important; }
+
+    .cf-shell { grid-template-columns:minmax(0,1fr) 225px !important; }
+    .cf-side { background:#ffffff !important; border:1px solid #e2e8f0 !important; border-radius:12px !important; padding:12px !important; }
+    .cf-rep {
+      width:100% !important; text-align:left !important; background:#ffffff !important;
+      border:0 !important; color:#334155 !important; border-radius:8px !important;
+      padding:7px 10px !important; font-size:12px !important; font-weight:600 !important;
+    }
+    .cf-rep:hover { background:#f1f5f9 !important; color:#0f172a !important; }
+    .cf-rep.active { background:#eff6ff !important; color:#2563eb !important; font-weight:700 !important; }
+    .cf-matrix { background:#fafbfd !important; border:1px solid #e2e8f0 !important; border-radius:10px !important; padding:16px 12px !important; overflow-x:auto !important; }
+    .cf-matrix-inner {
+      position:relative !important; min-width:820px !important;
+      display:grid !important; grid-template-columns:repeat(6, minmax(0,1fr)) !important;
+      grid-template-rows:repeat(4, auto) !important; gap:18px 14px !important;
+    }
+    .cf-node {
+      position:relative !important; z-index:2 !important; background:#ffffff !important;
+      border:1.5px solid #2563eb !important; border-radius:10px !important;
+      padding:11px 8px 9px !important; text-align:center !important; min-height:86px !important;
+      display:flex !important; flex-direction:column !important; align-items:center !important; gap:3px !important;
+    }
+    .cf-node.c-green { border-color:#10b981 !important; }
+    .cf-node.c-amber { border-color:#f59e0b !important; background:#fffbeb !important; }
+    .cf-node.c-red   { border-color:#ef4444 !important; background:#fef2f2 !important; }
+    .cf-node.c-ghost { visibility:hidden !important; pointer-events:none !important; }
+    .cf-badge {
+      position:absolute !important; top:-9px !important; right:8px !important;
+      padding:1px 7px !important; border-radius:999px !important; font-size:10.5px !important;
+      font-weight:800 !important; color:#ffffff !important; background:#2563eb !important; border:2px solid #ffffff !important;
+    }
+    .cf-node.c-green .cf-badge { background:#10b981 !important; }
+    .cf-node.c-amber .cf-badge { background:#f59e0b !important; }
+    .cf-node.c-red   .cf-badge { background:#ef4444 !important; }
+    .cf-ico { font-size:16px !important; line-height:1.1 !important; }
+    .cf-lbl { font-size:11.5px !important; font-weight:800 !important; color:#0f172a !important; }
+    .cf-sub { font-size:10px !important; color:#64748b !important; }
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
@@ -2625,7 +2750,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v63.0-CLOUDIFY-FLOW</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v64.0-FULL-CLOUDIFY-3</span></div>
       </div>
     </div>
 
@@ -2882,70 +3007,58 @@
 
       <div class="cf-shell">
         <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
-          <div class="cf-flow-card">
-            <div class="cf-flow-title" id="ctFloorSummary">QUY TRÌNH XƯỞNG NTH (LÔ/TẤM → BẺ KHÓA ORDERNUMBER)</div>
+          <div class="flow-canvas-card">
+            <div class="flow-canvas-hdr">
+              <span class="flow-canvas-title" id="ctFloorSummary">QUY TRÌNH XƯỞNG NTH (LÔ/TẤM → BẺ KHÓA ORDERNUMBER)</span>
+              <span class="pill info" id="ctBottleneckBadge">Đang đồng bộ</span>
+            </div>
             <div class="cf-matrix">
               <div class="cf-matrix-inner" id="ctFlowDiagram"></div>
             </div>
-            <div class="cf-legend">
-              <span class="cf-leg"><i></i>Luồng chính</span>
-              <span class="cf-leg"><i class="red"></i>QC phát hiện lỗi / Bù đơn</span>
-              <span class="cf-leg"><i class="dash"></i>Vòng sửa / Tái Nesting</span>
-              <span class="cf-leg"><i class="green"></i>QC lại đạt / Giao hàng</span>
+            <div class="flow-legend">
+              <span class="flow-legend-item"><i class="flow-line-sample"></i>Luồng chính</span>
+              <span class="flow-legend-item"><i class="flow-line-sample err"></i>QC phát hiện lỗi</span>
+              <span class="flow-legend-item"><i class="flow-line-sample dash"></i>Vòng sửa</span>
+              <span class="flow-legend-item"><i class="flow-line-sample ok"></i>QC lại đạt</span>
               <span>· Số trên nút = hàng đang chờ ở bước đó</span>
             </div>
           </div>
 
-          <div class="cf-work-bar" id="ctActiveFilterBar">
-            <div>
-              <div class="cf-work-title" id="ctFilterSummary">Việc đang chờ ở xưởng</div>
-              <div class="cf-work-sub" id="ctFilterAreaSummary">0 lô · 0.00 m²</div>
+          <div class="card">
+            <div class="card-top">
+              <div class="card-title" id="ctFilterSummary">Việc đang chờ ở xưởng</div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <span style="font-weight:800;color:#2563eb;font-size:12px" id="ctFilterAreaSummary">0 lô · 0.00 m²</span>
+                <select id="ctStageSelect" style="font-size:11.5px;padding:4px 8px">
+                  <option value="RISK">Nguy cơ trễ / Lỗi / Quá hạn</option>
+                  <option value="ALL">Tất cả lô</option>
+                </select>
+                <button type="button" class="ghost sm" id="btnCtClearFilter">Bỏ lọc</button>
+                <span class="pill err" id="ctRiskCount">0 lô</span>
+              </div>
             </div>
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <select id="ctStageSelect" style="font-size:11.5px;padding:4px 8px">
-                <option value="RISK">Nguy cơ trễ / Lỗi / Quá hạn</option>
-                <option value="ALL">Tất cả lô</option>
-              </select>
-              <button type="button" class="ghost sm" id="btnCtClearFilter">Bỏ lọc</button>
-              <span class="pill err" id="ctRiskCount">0 lô</span>
-            </div>
-          </div>
-
-          <div class="bi-bom-grid">
-            <div id="biOrderFeed" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto"></div>
-            <div class="tbl-wrap" style="max-height:300px;overflow:auto">
-              <table>
-                <thead>
-                  <tr><th>Mã lô / Đơn</th><th>Cụm / KH</th><th>VL</th><th>m²</th><th>Công đoạn</th><th>Máy</th><th>Tồn</th><th>Hành động</th></tr>
-                </thead>
-                <tbody id="ctRiskTbody"></tbody>
-              </table>
+            <div class="bi-bom-grid">
+              <div id="biOrderFeed" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto"></div>
+              <div class="tbl-wrap" style="max-height:300px;overflow:auto">
+                <table>
+                  <thead>
+                    <tr><th>Mã lô / Đơn</th><th>Cụm / KH</th><th>VL</th><th>m²</th><th>Công đoạn</th><th>Máy</th><th>Tồn</th><th>Hành động</th></tr>
+                  </thead>
+                  <tbody id="ctRiskTbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
 
           <div class="bi-grid-3" id="biRow1"></div>
           <div class="bi-grid-3" id="biRow2"></div>
           <div class="bi-grid-3" id="biRow3"></div>
-        </div>
-
-        <aside class="cf-side">
-          <div class="cf-side-hdr">Báo cáo</div>
-          <button type="button" class="cf-rep active" data-ct-tl="ALL" onclick="setCtReportFilter('ALL', this)">Bảng điều hành</button>
-          <button type="button" class="cf-rep" data-ct-tl="OVERDUE" onclick="setCtReportFilter('OVERDUE', this)">Tồn xưởng / Trễ hạn</button>
-          <button type="button" class="cf-rep" data-ct-tl="TODAY" onclick="setCtReportFilter('TODAY', this)">Cập nhật hôm nay</button>
-          <button type="button" class="cf-rep" data-ct-tl="NO_DL" onclick="setCtReportFilter('NO_DL', this)">Chưa đặt hạn</button>
-          <button type="button" class="cf-rep" data-ct-tl="DONE" onclick="setCtReportFilter('DONE', this)">Đã cắt / Đạt QC</button>
-          <button type="button" class="cf-rep" onclick="switchView('nhatky')">Nhật ký xưởng</button>
-          <button type="button" class="cf-rep" onclick="switchView('qc')">QC theo OrderNumber</button>
-          <button type="button" class="cf-rep" onclick="switchView('viectoi')">Việc của tôi</button>
-          <button type="button" class="cf-rep" onclick="switchView('dieudo')">Tra cứu &amp; Cây lô</button>
           <div id="ctKpiGrid" class="hide"></div>
           <div id="ctStageBars" class="hide"></div>
           <div id="ctCustChart" class="hide"></div>
           <div id="ctCustTotalPill" class="hide"></div>
           <div id="ctDonutWrap" class="hide"></div>
           <div id="ctDoneRatePill" class="hide"></div>
-          <div id="ctBottleneckBadge" class="hide"></div>
           <div id="ctMachineGrid" class="hide"></div>
           <div id="ctMachineSummary" class="hide"></div>
           <div id="ctMatTbody" class="hide"></div>
@@ -2953,6 +3066,19 @@
           <div id="ctFloorplan" class="hide"></div>
           <div id="ctTimelineTrack" class="hide"></div>
           <div id="ctTimelineFilters" class="hide"></div>
+        </div>
+
+        <aside class="cf-side">
+          <div style="font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;padding:2px 8px 6px">Báo cáo</div>
+          <button type="button" class="cf-rep active" data-ct-tl="ALL" onclick="setCtReportFilter('ALL', this)">Bảng điều hành</button>
+          <button type="button" class="cf-rep" data-ct-tl="OVERDUE" onclick="setCtReportFilter('OVERDUE', this)">Tồn xưởng</button>
+          <button type="button" class="cf-rep" data-ct-tl="TODAY" onclick="setCtReportFilter('TODAY', this)">Hàng lỗi theo bộ phận</button>
+          <button type="button" class="cf-rep" data-ct-tl="NO_DL" onclick="setCtReportFilter('NO_DL', this)">Kho thành phẩm</button>
+          <button type="button" class="cf-rep" data-ct-tl="DONE" onclick="setCtReportFilter('DONE', this)">Tiến độ lệnh sản xuất</button>
+          <button type="button" class="cf-rep" onclick="switchView('nhatky')">Nhật ký xưởng</button>
+          <button type="button" class="cf-rep" onclick="switchView('qc')">QC theo OrderNumber</button>
+          <button type="button" class="cf-rep" onclick="switchView('viectoi')">Việc của tôi</button>
+          <button type="button" class="cf-rep" onclick="switchView('dieudo')">Tra cứu &amp; Cây lô</button>
         </aside>
       </div>
     </section>
@@ -5328,63 +5454,52 @@ function renderControlTower() {
       </div>`
     ].join('');
 
-    const mkN = (d, ico, colorCls) => {
+    const mkPos = (d, ico, colorCls, col, row, titleOverride) => {
       const active = CT_STAGE_FILTER === d.key ? 'active' : '';
-      return `<div class="cf-node ${colorCls} ${active}" onclick="selectCtStage('${d.key}','${d.zone.replace(/'/g,"\'")}')">
+      const lbl = titleOverride || d.zone;
+      return `<div class="cf-node ${colorCls} ${active}" style="grid-column:${col};grid-row:${row}" onclick="selectCtStage('${d.key}','${String(lbl).replace(/'/g,"\'")}')">
         <span class="cf-badge">${d.cnt}</span>
         <div class="cf-ico">${ico}</div>
-        <div class="cf-lbl">${d.zone}</div>
+        <div class="cf-lbl">${lbl}</div>
         <div class="cf-sub">${d.area.toFixed(1)} m²</div>
       </div>`;
     };
-    const r1 = [
-      mkN(byKey('GATE_WAIT'), '📐', ''),
-      mkN(byKey('WAIT_PRINT'), '🖨', 'c-amber'),
-      mkN(byKey('WAIT_CUT'), '✂', ''),
-      mkN(byKey('CUT_DONE'), '🛡', 'c-green'),
-      mkN(byKey('QC_DONE'), '📦', 'c-green'),
-      mkN(byKey('DELIVERED'), '🚚', 'c-blue')
-    ].join('');
-    const r2 = [
-      `<div class="cf-node c-ghost"><span class="cf-badge">${items.length}</span><div class="cf-ico">📋</div><div class="cf-lbl">Lập lô / Tấm</div><div class="cf-sub">Thượng nguồn</div></div>`,
-      mkN(byKey('HAND_CUT'), '✋', 'c-amber'),
-      `<div class="cf-node c-ghost"><span class="cf-badge">UID</span><div class="cf-ico">🔀</div><div class="cf-lbl">Bẻ khóa Đơn</div><div class="cf-sub">Khách::Order</div></div>`,
-      `<div class="cf-node c-ghost"></div>`,
-      `<div class="cf-node c-ghost"></div>`,
-      mkN(byKey('QC_DONE'), '📥', 'c-amber')
-    ].join('');
-    const r3 = [
-      `<div class="cf-node c-ghost"></div>`,
-      `<div class="cf-node c-ghost"></div>`,
-      mkN(byKey('ERROR_REWORK'), '↩', 'c-amber'),
-      `<div class="cf-node c-red ${CT_STAGE_FILTER==='RISK'?'active':''}" onclick="selectCtStage('RISK','Kho hàng lỗi / Trễ')"><span class="cf-badge">${errItems.length + overdueItems.length}</span><div class="cf-ico">✕</div><div class="cf-lbl">Kho lỗi / Trễ</div><div class="cf-sub">Bù đơn độc lập</div></div>`,
-      mkN(byKey('CUT_DONE'), '✓', 'c-green'),
-      mkN(byKey('DELIVERED'), '✓', 'c-green')
-    ].join('');
-    const r4 = [
-      `<div class="cf-node c-ghost"></div>`,
-      `<div class="cf-node c-ghost"></div>`,
-      `<div class="cf-node c-ghost"><span class="cf-badge">${errItems.length}</span><div class="cf-ico">🗑</div><div class="cf-lbl">Hủy phôi</div><div class="cf-sub">Không kẹt lô</div></div>`,
-      mkN(byKey('ERROR_REWORK'), '🔧', 'c-amber'),
-      mkN(byKey('DELIVERED'), '⬇', 'c-amber'),
-      `<div class="cf-node c-ghost"></div>`
-    ].join('');
+    const mkGhost = (col, row, ico='', lbl='', sub='', badge=null, cls='') =>
+      `<div class="cf-node ${lbl ? cls : 'c-ghost'}" style="grid-column:${col};grid-row:${row}">
+        ${badge !== null ? `<span class="cf-badge">${badge}</span>` : ''}
+        ${ico ? `<div class="cf-ico">${ico}</div>` : ''}
+        ${lbl ? `<div class="cf-lbl">${lbl}</div>` : ''}
+        ${sub ? `<div class="cf-sub">${sub}</div>` : ''}
+      </div>`;
 
     $('ctFlowDiagram').innerHTML = `
-      <svg class="cf-svg-overlay" viewBox="0 0 900 420" preserveAspectRatio="none">
-        <line x1="120" y1="52" x2="780" y2="52" stroke="#2563eb" stroke-width="2.2" />
-        <line x1="75" y1="150" x2="75" y2="62" stroke="#2563eb" stroke-width="2" />
-        <line x1="375" y1="150" x2="375" y2="255" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" />
-        <line x1="525" y1="62" x2="525" y2="245" stroke="#ef4444" stroke-width="2" />
-        <line x1="525" y1="265" x2="525" y2="335" stroke="#ef4444" stroke-width="2" />
-        <line x1="675" y1="62" x2="675" y2="245" stroke="#10b981" stroke-width="2" />
+      <svg class="cf-svg-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1" viewBox="0 0 900 430" preserveAspectRatio="none">
+        <line x1="80" y1="52" x2="820" y2="52" stroke="#2563eb" stroke-width="2.2" />
+        <line x1="75" y1="165" x2="75" y2="62" stroke="#2563eb" stroke-width="2" />
+        <line x1="375" y1="62" x2="375" y2="265" stroke="#ef4444" stroke-width="2" />
+        <line x1="375" y1="280" x2="375" y2="355" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" />
+        <line x1="675" y1="62" x2="675" y2="265" stroke="#10b981" stroke-width="2" />
       </svg>
-      <div class="cf-row">${r1}</div>
-      <div class="cf-row">${r2}</div>
-      <div class="cf-row">${r3}</div>
-      <div class="cf-row">${r4}</div>
+      ${mkPos(byKey('GATE_WAIT'), '📦', '', 1, 1, 'Kho phôi / Cửa')}
+      ${mkPos(byKey('WAIT_PRINT'), '🖨', 'c-amber', 2, 1, 'Chờ In UV')}
+      ${mkPos(byKey('WAIT_CUT'), '✂', '', 3, 1, 'Chờ Cắt')}
+      ${mkPos(byKey('CUT_DONE'), '🛡', 'c-green', 4, 1, 'QC kiểm lô')}
+      ${mkPos(byKey('QC_DONE'), '📦', 'c-green', 5, 1, 'Đóng gói')}
+      ${mkPos(byKey('DELIVERED'), '🚚', '', 6, 1, 'Giao hàng')}
+
+      ${mkGhost(1, 2, '📋', 'Kế hoạch SX', 'Lập lô mới', items.length, 'c-amber')}
+      ${mkPos(byKey('HAND_CUT'), '✋', 'c-amber', 2, 2, 'Cắt tay / Rơi')}
+      ${mkGhost(6, 2, '📥', 'Bẻ khóa Đơn', 'Khách::Order', items.length, 'c-amber')}
+
+      ${mkPos(byKey('ERROR_REWORK'), '↩', 'c-amber', 3, 3, 'Tẩy / Tái Nest')}
+      ${mkGhost(4, 3, '✕', 'Kho hàng lỗi', 'Bù đơn độc lập', errItems.length + overdueItems.length, 'c-red')}
+      ${mkPos(byKey('CUT_DONE'), '✓', 'c-green', 5, 3, 'QC lại')}
+      ${mkPos(byKey('DELIVERED'), '✓', 'c-green', 6, 3, 'Đã giao')}
+
+      ${mkGhost(3, 4, '🗑', 'Huỷ phôi', 'Không kẹt lô', 0, 'c-amber')}
+      ${mkPos(byKey('ERROR_REWORK'), '🔧', 'c-amber', 4, 4, 'Sửa lỗi')}
+      ${mkPos(byKey('DELIVERED'), '⬇', 'c-amber', 5, 4, 'Trả về kho')}
     `;
-  }
   if ($('ctFloorplan')) $('ctFloorplan').innerHTML = '';
 
   // Timeline slots
