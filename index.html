@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v83.5-STOCK-POPUP-FIX)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v83.6-FULL-FINAL)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v83.5-STOCK-POPUP-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v83.6-FULL-FINAL EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v83.5-STOCK-POPUP-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v83.6-FULL-FINAL GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v83.5-STOCK-POPUP-FIX: Exact UI/UX match to 23916_2.webp across MES */
+    /* v83.6-FULL-FINAL: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v83.5-STOCK-POPUP-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v83.6-FULL-FINAL: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v83.5-STOCK-POPUP-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v83.6-FULL-FINAL: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v83.5-STOCK-POPUP-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v83.6-FULL-FINAL: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v83.5-STOCK-POPUP-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v83.6-FULL-FINAL: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.5-STOCK-POPUP-FIX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.6-FULL-FINAL</span></div>
       </div>
     </div>
 
@@ -6886,13 +6886,16 @@ async function assignCluster(key) {
 async function sendClusterEv(key, station, action) {
   const grp = getClusterItems(key);
   if (!grp.length) return;
+  const nextSt = action === 'XONG_IN' ? 'CHỜ_CẮT' : (action === 'XONG_CẮT' ? 'ĐÃ_CẮT_XONG' : (action === 'PASS_QC' ? 'ĐẠT_QC' : 'LỖI_TÁI_NESTING'));
+  grp.forEach(b => { b.status = nextSt; });
+  renderActiveViewsFast();
   for (const b of grp) {
     const st = action === 'XONG_IN' ? (b.print_station || station || 'IN_1') : (b.cut_station || station || 'CẮT_1');
     await sendEv(b.batch_id, '', st, action);
   }
-  localStorage.removeItem(LS.board);
+  try { localStorage.removeItem(LS.board); } catch (_) {}
   showToast(`Đã ghi ${action} cho ${grp.length} lệnh · ${key}`, 'ok');
-  setTimeout(() => loadBoard(true), 800);
+  setTimeout(() => loadBoard(true), 3500);
 }
 
 function toggleBatchCluster(key) {
@@ -7903,7 +7906,7 @@ async function sendEv(batchId, ord, station, action) {
       pushHist(ord || batchId, action, action === 'LỖI_QC' ? 'err' : 'ok');
       showToast(`Đã ghi ${action} · ${batchId}`, action === 'LỖI_QC' ? 'err' : 'ok');
       localStorage.removeItem(LS.board);
-      setTimeout(() => loadBoard(true), 1500);
+      setTimeout(() => loadBoard(true), 3500);
     } else if (res && res.queued) {
       pushHist(ord || batchId, action + ' (OUTBOX)', 'warn');
     } else if (cur) {
@@ -9149,7 +9152,7 @@ async function pushFromTemplate() {
     pushHist(tid, `Đẩy mẫu x${qty}`, 'ok');
     showToast(`Đã đẩy nhanh mẫu ${tid} (x${qty})`, 'ok');
     localStorage.removeItem(LS.board);
-    setTimeout(() => loadBoard(true), 800);
+    setTimeout(() => loadBoard(true), 3500);
   }
 }
 $('btnReloadTemplates')?.addEventListener('click', loadTemplatesCatalog);
@@ -9203,7 +9206,7 @@ async function pushTemplateById(tid) {
     pushHist(tid, `Đẩy mẫu x${qty}`, 'ok');
     showToast(`Đã đẩy nhanh mẫu ${tid} (x${qty})`, 'ok');
     localStorage.removeItem(LS.board);
-    setTimeout(() => loadBoard(true), 800);
+    setTimeout(() => loadBoard(true), 3500);
   }
 }
 
