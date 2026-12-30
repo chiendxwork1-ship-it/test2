@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v83.8-STAGE-HIERARCHY-FULL)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v83.9-STAGE-CLASS-FIX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v83.8-STAGE-HIERARCHY-FULL EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v83.9-STAGE-CLASS-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v83.8-STAGE-HIERARCHY-FULL GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v83.9-STAGE-CLASS-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v83.8-STAGE-HIERARCHY-FULL: Exact UI/UX match to 23916_2.webp across MES */
+    /* v83.9-STAGE-CLASS-FIX: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v83.8-STAGE-HIERARCHY-FULL: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v83.9-STAGE-CLASS-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v83.8-STAGE-HIERARCHY-FULL: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v83.9-STAGE-CLASS-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v83.8-STAGE-HIERARCHY-FULL: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v83.9-STAGE-CLASS-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v83.8-STAGE-HIERARCHY-FULL: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v83.9-STAGE-CLASS-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4491,15 +4491,15 @@
 
 
   <style id="nth-stage-btn-hierarchy-v838">
-    button.stage-btn-active {
+    button.stage-btn-active.stage-print {
       background: #0284c7 !important;
       border: 1px solid #0369a1 !important;
       color: #ffffff !important;
       font-weight: 800 !important;
       opacity: 1 !important;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28) !important;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.30) !important;
     }
-    button.ok.stage-btn-active {
+    button.stage-btn-active.stage-cut {
       background: #059669 !important;
       border: 1px solid #047857 !important;
       color: #ffffff !important;
@@ -4508,13 +4508,13 @@
       box-shadow: 0 2px 6px rgba(5, 150, 105, 0.30) !important;
     }
     button.stage-btn-muted,
-    button.ok.stage-btn-muted,
-    button.ghost.stage-btn-muted {
+    button.stage-btn-muted.stage-print,
+    button.stage-btn-muted.stage-cut {
       background: #f1f5f9 !important;
       border: 1px dashed #cbd5e1 !important;
       color: #94a3b8 !important;
       font-weight: 600 !important;
-      opacity: 0.72 !important;
+      opacity: 0.85 !important;
       cursor: not-allowed !important;
       pointer-events: none !important;
       box-shadow: none !important;
@@ -4530,7 +4530,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.8-STAGE-HIERARCHY-FULL</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.9-STAGE-CLASS-FIX</span></div>
       </div>
     </div>
 
@@ -6895,8 +6895,8 @@ function buildBatchTreeHtml(items, renderLeafFn, opts = {}) {
       ${showClusterBar ? `<div class="tree-root-acts">
         <select class="sm" id="grpMach_${encodeURIComponent(key)}" style="padding:3px 6px;font-size:11px">${machOpts}</select>
         <button type="button" class="ghost sm" onclick="assignCluster('${safeKey}')">Giao cụm</button>
-        <button type="button" class="ghost sm" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canPrint), grp.some(x => getStageBtnState(x).canPrint) ? 'Xác nhận xong In cho cả cụm' : 'Cụm này không có lô chờ In', 'print')} onclick="sendClusterEv('${safeKey}','${firstPrint}','XONG_IN')">In cụm</button>
-        <button type="button" class="ok sm" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canCut), grp.some(x => getStageBtnState(x).canCut) ? 'Xác nhận xong Cắt cho cả cụm' : 'Cụm này không có lô chờ Cắt', 'cut')} onclick="sendClusterEv('${safeKey}','${firstCut}','XONG_CẮT')">Cắt cụm</button>
+        <button type="button" class="${stageBtnClass(grp.some(x => getStageBtnState(x).canPrint), 'print')}" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canPrint), grp.some(x => getStageBtnState(x).canPrint) ? 'Xác nhận xong In cho cả cụm' : 'Cụm này không có lô chờ In', 'print')} onclick="sendClusterEv('${safeKey}','${firstPrint}','XONG_IN')">In cụm</button>
+        <button type="button" class="${stageBtnClass(grp.some(x => getStageBtnState(x).canCut), 'cut')}" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canCut), grp.some(x => getStageBtnState(x).canCut) ? 'Xác nhận xong Cắt cho cả cụm' : 'Cụm này không có lô chờ Cắt', 'cut')} onclick="sendClusterEv('${safeKey}','${firstCut}','XONG_CẮT')">Cắt cụm</button>
         <button type="button" class="ghost sm" onclick="openNestPreview('${String(first.drive_folder_url||'').replace(/'/g, "\\'")}','${safeKey}')">Soi nhanh</button>
       </div>` : ''}
       ${!isCollapsed ? `<div class="tree-children">${grp.map(b => renderLeafFn(b)).join('')}</div>` : ''}
@@ -6957,12 +6957,17 @@ function getStageBtnState(b) {
   return { canPrint, canCut, isTerminal, isErr };
 }
 
+function stageBtnClass(enabled, kind = 'print') {
+  return enabled
+    ? `sm stage-btn-active stage-${kind}`
+    : `sm stage-btn-muted stage-${kind}`;
+}
 function stageBtnAttrs(enabled, hint, kind = 'print') {
   const safeHint = String(hint || '').replace(/"/g, '&quot;');
   if (enabled) {
-    return `class="stage-btn-active" data-stage-kind="${kind}" title="${safeHint}"`;
+    return `data-stage-kind="${kind}" title="${safeHint}"`;
   }
-  return `class="stage-btn-muted" data-stage-kind="${kind}" disabled aria-disabled="true" title="${safeHint}"`;
+  return `data-stage-kind="${kind}" disabled aria-disabled="true" title="${safeHint}"`;
 }
 
 function renderBoard() {
@@ -6999,8 +7004,8 @@ function renderBoard() {
           ${linkActionsHtml(b)}
           <select class="sm" style="padding:3px 5px;font-size:11px" onchange="assignBatch('${b.batch_id}','',this.value)">${machOpts}</select>
           <button class="ghost sm" onclick="assignBatch('${b.batch_id}','')">Giao</button>
-          <button class="ghost sm" ${stageBtnAttrs(getStageBtnState(b).canPrint, getStageBtnState(b).canPrint ? 'Xác nhận xong In' : 'Chưa tới bước In / đã qua In', 'print')} onclick="sendEv('${b.batch_id}','','${b.print_station||'IN_1'}','XONG_IN')">In</button>
-          <button class="ok sm" ${stageBtnAttrs(getStageBtnState(b).canCut, getStageBtnState(b).canCut ? 'Xác nhận xong Cắt' : 'Đang chờ In hoặc đã cắt xong', 'cut')} onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Cắt</button>
+          <button type="button" class="${stageBtnClass(getStageBtnState(b).canPrint, 'print')}" ${stageBtnAttrs(getStageBtnState(b).canPrint, getStageBtnState(b).canPrint ? 'Xác nhận xong In' : 'Chưa tới bước In / đã qua In', 'print')} onclick="sendEv('${b.batch_id}','','${b.print_station||'IN_1'}','XONG_IN')">In</button>
+          <button type="button" class="${stageBtnClass(getStageBtnState(b).canCut, 'cut')}" ${stageBtnAttrs(getStageBtnState(b).canCut, getStageBtnState(b).canCut ? 'Xác nhận xong Cắt' : 'Đang chờ In hoặc đã cắt xong', 'cut')} onclick="sendEv('${b.batch_id}','','${b.cut_station||'CẮT_1'}','XONG_CẮT')">Cắt</button>
           <button class="ghost sm" onclick="openQr('${b.batch_id}',${Number(b.qty_sheets||1)})">Tem</button>
           ${quickScanBtnHtml(b)}
           ${designEditBtnHtml(b)}
@@ -7048,8 +7053,8 @@ function renderBoard() {
           <div class="tree-root-acts">
             <select class="sm" id="grpMach_${encodeURIComponent(key)}" style="padding:3px 6px;font-size:11px">${machOpts}</select>
             <button type="button" class="ghost sm" onclick="assignCluster('${safeKey}')">Giao cả cụm</button>
-            <button type="button" class="ghost sm" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canPrint), grp.some(x => getStageBtnState(x).canPrint) ? 'Xác nhận xong In cho cả cụm' : 'Cụm này không có lô nào đang chờ In', 'print')} onclick="sendClusterEv('${safeKey}','${firstPrint}','XONG_IN')">In xong cụm</button>
-            <button type="button" class="ok sm" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canCut), grp.some(x => getStageBtnState(x).canCut) ? 'Xác nhận xong Cắt cho cả cụm' : 'Cụm này không có lô nào đang chờ Cắt', 'cut')} onclick="sendClusterEv('${safeKey}','${firstCut}','XONG_CẮT')">Cắt xong cụm</button>
+            <button type="button" class="${stageBtnClass(grp.some(x => getStageBtnState(x).canPrint), 'print')}" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canPrint), grp.some(x => getStageBtnState(x).canPrint) ? 'Xác nhận xong In cho cả cụm' : 'Cụm này không có lô nào đang chờ In', 'print')} onclick="sendClusterEv('${safeKey}','${firstPrint}','XONG_IN')">In xong cụm</button>
+            <button type="button" class="${stageBtnClass(grp.some(x => getStageBtnState(x).canCut), 'cut')}" ${stageBtnAttrs(grp.some(x => getStageBtnState(x).canCut), grp.some(x => getStageBtnState(x).canCut) ? 'Xác nhận xong Cắt cho cả cụm' : 'Cụm này không có lô nào đang chờ Cắt', 'cut')} onclick="sendClusterEv('${safeKey}','${firstCut}','XONG_CẮT')">Cắt xong cụm</button>
             <button type="button" class="ghost sm" onclick="openQr('${first.batch_id}',${Number(first.qty_sheets||1)})">Tem</button>
             ${linkActionsHtml(first)}
             <button type="button" class="ghost sm" onclick="openNestPreview('${String(first.drive_folder_url||'').replace(/'/g, "\\'")}','${key.replace(/'/g, "\\'")}')">Soi nhanh</button>
