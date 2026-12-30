@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v84.0-CUT-COLOR-FORCE)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v84.1-CUT-STYLE-MATCH)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v84.0-CUT-COLOR-FORCE EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v84.1-CUT-STYLE-MATCH EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v84.0-CUT-COLOR-FORCE GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v84.1-CUT-STYLE-MATCH GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v84.0-CUT-COLOR-FORCE: Exact UI/UX match to 23916_2.webp across MES */
+    /* v84.1-CUT-STYLE-MATCH: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v84.0-CUT-COLOR-FORCE: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v84.1-CUT-STYLE-MATCH: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v84.0-CUT-COLOR-FORCE: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v84.1-CUT-STYLE-MATCH: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v84.0-CUT-COLOR-FORCE: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v84.1-CUT-STYLE-MATCH: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v84.0-CUT-COLOR-FORCE: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v84.1-CUT-STYLE-MATCH: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4490,40 +4490,34 @@
   </style>
 
 
-  <style id="nth-stage-btn-hierarchy-v840">
+  <style id="nth-stage-btn-hierarchy-v841">
     .main button.stage-btn-active.stage-print,
     .main .tree-root-card button.stage-btn-active.stage-print,
-    .main .tree-node button.stage-btn-active.stage-print {
-      background: #1d4ed8 !important;
-      background-color: #1d4ed8 !important;
-      border: 1.5px solid #1e40af !important;
-      color: #ffffff !important;
-      font-weight: 800 !important;
-      opacity: 1 !important;
-      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35) !important;
-    }
+    .main .tree-node button.stage-btn-active.stage-print,
     .main button.stage-btn-active.stage-cut,
     .main .tree-root-card button.stage-btn-active.stage-cut,
     .main .tree-node button.stage-btn-active.stage-cut {
-      background: #059669 !important;
-      background-color: #059669 !important;
-      border: 1.5px solid #047857 !important;
+      background: #0284c7 !important;
+      background-color: #0284c7 !important;
+      border: 1px solid #0369a1 !important;
+      border-radius: 6px !important;
       color: #ffffff !important;
-      font-weight: 800 !important;
+      font-weight: 700 !important;
       opacity: 1 !important;
-      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35) !important;
+      box-shadow: none !important;
     }
     .main button.stage-btn-muted,
     .main .tree-root-card button.stage-btn-muted,
     .main .tree-node button.stage-btn-muted,
     .main button.stage-btn-muted.stage-print,
     .main button.stage-btn-muted.stage-cut {
-      background: #e2e8f0 !important;
-      background-color: #e2e8f0 !important;
-      border: 1px dashed #94a3b8 !important;
-      color: #64748b !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 6px !important;
+      color: #94a3b8 !important;
       font-weight: 600 !important;
-      opacity: 0.78 !important;
+      opacity: 0.75 !important;
       cursor: not-allowed !important;
       pointer-events: none !important;
       box-shadow: none !important;
@@ -4539,7 +4533,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v84.0-CUT-COLOR-FORCE</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v84.1-CUT-STYLE-MATCH</span></div>
       </div>
     </div>
 
@@ -6984,34 +6978,27 @@ function syncStageButtonsDom() {
   const root = $('boardArea');
   if (!root) return;
   root.querySelectorAll('button[data-stage-kind]').forEach(btn => {
-    const kind = btn.getAttribute('data-stage-kind');
     const isMuted = btn.classList.contains('stage-btn-muted') || btn.disabled;
+    btn.style.setProperty('border-radius', '6px', 'important');
+    btn.style.setProperty('box-shadow', 'none', 'important');
     if (isMuted) {
       btn.disabled = true;
       btn.setAttribute('aria-disabled', 'true');
-      btn.style.setProperty('background', '#e2e8f0', 'important');
-      btn.style.setProperty('background-color', '#e2e8f0', 'important');
-      btn.style.setProperty('border', '1px dashed #94a3b8', 'important');
-      btn.style.setProperty('color', '#64748b', 'important');
-      btn.style.setProperty('opacity', '0.78', 'important');
+      btn.style.setProperty('background', '#ffffff', 'important');
+      btn.style.setProperty('background-color', '#ffffff', 'important');
+      btn.style.setProperty('border', '1px solid #cbd5e1', 'important');
+      btn.style.setProperty('color', '#94a3b8', 'important');
+      btn.style.setProperty('opacity', '0.75', 'important');
       btn.style.setProperty('pointer-events', 'none', 'important');
     } else {
       btn.disabled = false;
       btn.removeAttribute('aria-disabled');
       btn.style.removeProperty('pointer-events');
-      if (kind === 'cut') {
-        btn.style.setProperty('background', '#059669', 'important');
-        btn.style.setProperty('background-color', '#059669', 'important');
-        btn.style.setProperty('border', '1.5px solid #047857', 'important');
-        btn.style.setProperty('color', '#ffffff', 'important');
-        btn.style.setProperty('opacity', '1', 'important');
-      } else {
-        btn.style.setProperty('background', '#1d4ed8', 'important');
-        btn.style.setProperty('background-color', '#1d4ed8', 'important');
-        btn.style.setProperty('border', '1.5px solid #1e40af', 'important');
-        btn.style.setProperty('color', '#ffffff', 'important');
-        btn.style.setProperty('opacity', '1', 'important');
-      }
+      btn.style.setProperty('background', '#0284c7', 'important');
+      btn.style.setProperty('background-color', '#0284c7', 'important');
+      btn.style.setProperty('border', '1px solid #0369a1', 'important');
+      btn.style.setProperty('color', '#ffffff', 'important');
+      btn.style.setProperty('opacity', '1', 'important');
     }
   });
 }
