@@ -5217,7 +5217,7 @@
           </div>
         </div>
 
-        <div id="printPortal" class="hide"> class="hide"></div>
+        <div id="printPortal" class="hide"></div>
         <div id="qrGrid" class="qr-grid"></div>
       </div>
     </section>
@@ -5478,6 +5478,27 @@ const FALLBACK_CATALOG = {
   config: { cache_sec: 45, dxf_max_mb: 25, heavy_guard_mb: 40, duplicate_scan_ms: 8000, label_size: '100mm x 18mm' }
 };
 const $ = id => document.getElementById(id);
+
+if (typeof window.syncModeButtons !== 'function') {
+  window.syncModeButtons = function() {
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+  };
+}
+if (typeof window.discoverBackendCustomersAndFields !== 'function') {
+  window.discoverBackendCustomersAndFields = function() {};
+}
+if (typeof window.openBatchDetailModal !== 'function') {
+  window.openBatchDetailModal = function(batchId) {
+    if (typeof openQuickScanModal === 'function') openQuickScanModal(batchId, batchId);
+  };
+}
+if (typeof window.designEditBtnHtml !== 'function') {
+  window.designEditBtnHtml = function(b) {
+    const id = String(b?.batch_id || '').replace(/'/g, "\\'");
+    return `<button type="button" class="ghost sm" onclick="openBatchDetailModal('${id}')">Sửa lô</button>`;
+  };
+}
+
 
 let state = { items:[], stage:'TAT_CA', customer:'TAT_CA', station:'TAT_CA', worker:'TAT_CA', aging:false, q:'', mode:'table', page:1, groupTree:true };
 const COLLAPSED_BATCH_GROUPS = new Set();
@@ -9713,20 +9734,6 @@ $('btnDeSave')?.addEventListener('click', async () => {
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Lưu & trả về Chờ duyệt'; }
   }
-});
-  if (res && res.ok === false) return;
-  const cur = state.items.find(x => x.batch_id === batchId);
-  if (cur) {
-    Object.assign(cur, patch, { area_num: patch.area_m2, gate_status: 'CHỜ_DUYỆT' });
-  }
-  closeDesignEditModal();
-  pushHist(batchId, 'Sửa lô TK → CHỜ_DUYỆT', 'warn');
-  showToast(`Đã sửa lô ${batchId} & trả về CHỜ_DUYỆT`, 'warn');
-  renderActiveViewsFast();
-  localStorage.removeItem(LS.board);
-  setTimeout(() => loadBoard(true), 1000);
-});
-
 liveTimer = setInterval(()=>{ if(!document.hidden && $('liveSel').value!=='0') loadBoard(true); }, 30000);
 </script>
 
