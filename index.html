@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v83.2-ALL-FIXED)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v83.3-STOCK-EDIT-FIXED)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v83.2-ALL-FIXED EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v83.3-STOCK-EDIT-FIXED EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v83.2-ALL-FIXED GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v83.3-STOCK-EDIT-FIXED GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v83.2-ALL-FIXED: Exact UI/UX match to 23916_2.webp across MES */
+    /* v83.3-STOCK-EDIT-FIXED: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v83.2-ALL-FIXED: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v83.3-STOCK-EDIT-FIXED: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v83.2-ALL-FIXED: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v83.3-STOCK-EDIT-FIXED: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v83.2-ALL-FIXED: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v83.3-STOCK-EDIT-FIXED: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v83.2-ALL-FIXED: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v83.3-STOCK-EDIT-FIXED: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.2-ALL-FIXED</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.3-STOCK-EDIT-FIXED</span></div>
       </div>
     </div>
 
@@ -9153,12 +9153,14 @@ setTimeout(loadTemplatesCatalog, 300);
 function renderTemplatesTable() {
   const tb = $('tplTableBody');
   if (!tb) return;
+  window.TEMPLATES_CACHE = TEMPLATE_LIST.slice();
   if (!TEMPLATE_LIST.length) {
     tb.innerHTML = '<tr><td colspan="8" style="color:var(--muted)">Chưa có mẫu dùng lại (bấm Tải lại mẫu hoặc thêm mới ở trên).</td></tr>';
     return;
   }
   tb.innerHTML = TEMPLATE_LIST.map(t => {
     const id = String(t.mau_id || '');
+    const safeId = id.replace(/'/g, "\\'");
     const dims = (t.width_mm && t.height_mm) ? `${t.width_mm}×${t.height_mm}mm` : `${Number(t.area_m2_default||0).toFixed(2)} m²`;
     const autoG = String(t.auto_approve_gate).toLowerCase() === 'true';
     return `<tr>
@@ -9169,7 +9171,10 @@ function renderTemplatesTable() {
       <td>${dims}</td>
       <td>${fmtStationLabel(t.cut_station_default || 'CẮT_1')}</td>
       <td>${autoG ? '<span class="pill ok">Tự mở</span>' : '<span class="pill warn">Chờ duyệt</span>'}</td>
-      <td><button type="button" class="ok sm" onclick="pushTemplateById('${id.replace(/'/g,"\'")}')">Đẩy nhanh</button></td>
+      <td style="white-space:nowrap;display:flex;gap:4px">
+        <button type="button" class="ghost sm" onclick="openTemplateEditModal('${safeId}')">Sửa</button>
+        <button type="button" class="ok sm" onclick="pushTemplateById('${safeId}')">Đẩy nhanh</button>
+      </td>
     </tr>`;
   }).join('');
 }
@@ -9646,7 +9651,8 @@ function tplEditBtnHtml(t) {
   return `<button type="button" class="ghost sm" onclick="openTemplateEditModal('${id}')">Sửa</button>`;
 }
 function openTemplateEditModal(mauId) {
-  const t = (window.TEMPLATES_CACHE || []).find(x => String(x.mau_id).toUpperCase() === String(mauId).toUpperCase());
+  const srcList = (typeof TEMPLATE_LIST !== 'undefined' && TEMPLATE_LIST.length) ? TEMPLATE_LIST : (window.TEMPLATES_CACHE || []);
+  const t = srcList.find(x => String(x.mau_id).toUpperCase() === String(mauId).toUpperCase());
   if (!t) return showToast('Không tìm thấy mẫu ' + mauId, 'err');
   if ($('tplNewId')) $('tplNewId').value = t.mau_id || '';
   if ($('tplNewName')) $('tplNewName').value = t.ten_mau || '';
