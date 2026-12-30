@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v84.5-TPL-DELETE)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v84.6-BATCH-SAVE-FIX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v84.5-TPL-DELETE EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v84.6-BATCH-SAVE-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v84.5-TPL-DELETE GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v84.6-BATCH-SAVE-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v84.5-TPL-DELETE: Exact UI/UX match to 23916_2.webp across MES */
+    /* v84.6-BATCH-SAVE-FIX: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v84.5-TPL-DELETE: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v84.6-BATCH-SAVE-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v84.5-TPL-DELETE: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v84.6-BATCH-SAVE-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v84.5-TPL-DELETE: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v84.6-BATCH-SAVE-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v84.5-TPL-DELETE: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v84.6-BATCH-SAVE-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4533,7 +4533,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v84.5-TPL-DELETE</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v84.6-BATCH-SAVE-FIX</span></div>
       </div>
     </div>
 
@@ -11235,19 +11235,23 @@ function closeBatchEditModal() {
   $('batchEditModal')?.classList.add('hide');
 }
 
-async function saveBatchDesignEdit() {
+async function saveBatchDesignEdit(ev) {
+  if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
   const btn = $('btnSaveBatchEdit');
+  const msgEl = $('beMsg');
   const batchId = String($('beBatchId')?.value || '').trim();
   if (!batchId) {
+    if (msgEl) msgEl.textContent = 'Thiếu mã lô cần sửa.';
     showToast('Thiếu mã lô cần sửa', 'err');
     return;
   }
+  const areaVal = Number($('beArea')?.value || 0);
   const payload = {
     batch_id: batchId,
     ma_lo: batchId,
     material: String($('beMat')?.value || 'M2').trim(),
     qty_sheets: Math.max(1, Number($('beQty')?.value || 1)),
-    area_m2: Number($('beArea')?.value || 0),
+    area_m2: areaVal,
     width_mm: Number($('beW')?.value || 0),
     height_mm: Number($('beH')?.value || 0),
     cut_station: String($('beCut')?.value || 'CẮT_1').trim(),
@@ -11258,23 +11262,28 @@ async function saveBatchDesignEdit() {
     gate_status: 'CHỜ_DUYỆT'
   };
   if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+  if (msgEl) { msgEl.style.color = '#0369a1'; msgEl.textContent = 'Đang lưu lên hệ thống...'; }
   try {
     const cur = state.items.find(x => String(x.batch_id) === batchId);
     if (cur) {
-      Object.assign(cur, payload, { area_num: payload.area_m2 });
+      Object.assign(cur, payload, { area_num: areaVal });
     }
     try { localStorage.setItem(LS.board, JSON.stringify({ ts: Date.now(), items: state.items })); } catch (_) {}
     renderActiveViewsFast();
+    try { renderBoard(); } catch (_) {}
 
+    const actorName = (typeof actor === 'function' ? actor() : (AUTH?.staff || 'WEB')) || 'WEB';
+    const stageName = (AUTH && AUTH.stage) ? AUTH.stage : 'Thiết kế';
     let res = await postJson(Object.assign({
       op: 'sua_lo_thiet_ke',
-      actor: actor(),
+      actor: actorName,
+      stage: stageName,
       _silentToast: true
     }, payload));
 
     if (!res || !res.ok) {
       const errUpper = String(res?.loi || res?.error || '').toUpperCase();
-      if (errUpper.includes('OP') || errUpper.includes('UNKNOWN') || errUpper.includes('KHONG_HO_TRO')) {
+      if (errUpper.includes('OP') || errUpper.includes('UNKNOWN') || errUpper.includes('KHONG_HO_TRO') || errUpper.includes('QUYEN')) {
         res = await postJson({
           op: 'duyet_dieu_phoi',
           request_id: 'EDIT_GATE_' + Date.now() + '_' + batchId,
@@ -11285,7 +11294,7 @@ async function saveBatchDesignEdit() {
           print_station: payload.print_station,
           cut_station: payload.cut_station,
           assigned_worker: cur?.assigned_worker || '',
-          actor: actor(),
+          actor: actorName,
           _silentToast: true
         });
       }
@@ -11294,16 +11303,43 @@ async function saveBatchDesignEdit() {
     if (res && res.ok) {
       pushHist(batchId, 'Sửa lô → CHỜ_DUYỆT', 'ok');
       showToast(`Đã lưu & trả lô ${batchId} về Chờ duyệt`, 'ok');
+      closeBatchEditModal();
     } else {
-      const reason = res?.loi || res?.error || 'BE chưa hỗ trợ op sua_lo_thiet_ke';
+      const reason = res?.loi || res?.error || 'BE chưa phản hồi ok';
       pushHist(batchId, `Sửa lô (Cache · ${reason})`, 'warn');
       showToast(`Đã lưu cục bộ ${batchId} · BE: ${reason}`, 'warn');
+      if (msgEl) { msgEl.style.color = '#b45309'; msgEl.textContent = `Đã lưu cục bộ · BE báo: ${reason}`; }
+      setTimeout(closeBatchEditModal, 700);
     }
-    closeBatchEditModal();
+  } catch (err) {
+    const errTxt = String(err && err.message || err || 'Lỗi không xác định');
+    if (msgEl) { msgEl.style.color = '#b91c1c'; msgEl.textContent = `Lỗi lưu: ${errTxt}`; }
+    showToast(`Lỗi lưu lô: ${errTxt}`, 'err');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Lưu & trả về Chờ duyệt'; }
   }
 }
+
+window.pushTemplateQuick = window.pushTemplateQuick || function(mauId) {
+  const t = (typeof TPL_ITEMS !== 'undefined' ? TPL_ITEMS : []).find(x => String(x.mau_id) === String(mauId));
+  const qty = Math.max(1, Number($('tplPushQtyPage')?.value || t?.qty_sheets || 1));
+  postJson({
+    op: 'tao_lo_tu_mau',
+    template_id: mauId,
+    qty_sheets: qty,
+    area_m2: Number(t?.area_m2_default || 0),
+    actor: (typeof actor === 'function' ? actor() : 'WEB'),
+    _silentToast: true
+  }).then(res => {
+    if (res && res.ok) {
+      pushHist(mauId, `Đẩy nhanh (${qty} tấm)`, 'ok');
+      showToast(`Đã đẩy lô từ mẫu ${mauId}`, 'ok');
+      if (typeof loadBoard === 'function') setTimeout(() => loadBoard(true), 900);
+    } else {
+      showToast(`Đẩy mẫu ${mauId}: ${res?.loi || res?.error || 'Lỗi BE'}`, 'warn');
+    }
+  });
+};
 
 document.addEventListener('DOMContentLoaded', renderTemplatesTable);
 setTimeout(renderTemplatesTable, 120);
@@ -11361,6 +11397,20 @@ document.addEventListener('click', e => {
 });
 
 setTimeout(() => loadTemplatesFromBackend(false), 300);
+</script>
+
+
+<script id="nth-modal-bind-v846">
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'btnSaveBatchEdit') {
+    e.preventDefault();
+    saveBatchDesignEdit(e);
+  }
+  if (e.target && e.target.id === 'btnSaveEditedTemplate') {
+    e.preventDefault();
+    saveEditedTemplate(e);
+  }
+});
 </script>
 
 </body>
