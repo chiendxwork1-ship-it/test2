@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v83.3-STOCK-EDIT-FIXED)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v83.4-SAVE-FEEDBACK-FIX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v83.3-STOCK-EDIT-FIXED EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v83.4-SAVE-FEEDBACK-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v83.3-STOCK-EDIT-FIXED GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v83.4-SAVE-FEEDBACK-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v83.3-STOCK-EDIT-FIXED: Exact UI/UX match to 23916_2.webp across MES */
+    /* v83.4-SAVE-FEEDBACK-FIX: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v83.3-STOCK-EDIT-FIXED: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v83.4-SAVE-FEEDBACK-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v83.3-STOCK-EDIT-FIXED: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v83.4-SAVE-FEEDBACK-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v83.3-STOCK-EDIT-FIXED: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v83.4-SAVE-FEEDBACK-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v83.3-STOCK-EDIT-FIXED: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v83.4-SAVE-FEEDBACK-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.3-STOCK-EDIT-FIXED</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.4-SAVE-FEEDBACK-FIX</span></div>
       </div>
     </div>
 
@@ -5726,7 +5726,7 @@ async function submitBulkFilesDone(batchId, station, action, totalFiles) {
     batch_id: batchId,
     station,
     action,
-    actor: actor(),
+    actor: (AUTH && AUTH.staff) ? AUTH.staff : 'Thiết kế',
     file_codes: selected,
     total_files: quota.totalFiles,
     max_runs: quota.maxRuns,
@@ -7064,17 +7064,23 @@ async function postJson(payload, retries = 2) {
       const txt = await r.text();
       let d = null;
       try { d = JSON.parse(txt); } catch (_) {}
+      if (!r.ok && !d) {
+        const msg = 'HTTP ' + r.status + ': ' + String(txt || '').slice(0, 120);
+        showToast('Lỗi Worker/BE: ' + msg, 'err');
+        return { ok: false, error: msg, status: r.status };
+      }
       if (d && d.ok === false) {
         const errCode = String(d.loi || d.error || '').toUpperCase();
         if ((errCode.includes('LOCK') || errCode.includes('BAN')) && attempt < retries) {
           await new Promise(res => setTimeout(res, 450 + attempt * 350));
           continue;
         }
-        showToast('BE từ chối: ' + (d.loi || d.error || 'KHONG_HOP_LE'), 'err');
-        return { ok: false, data: d };
+        const errMsg = d.loi || d.error || 'KHONG_HOP_LE';
+        showToast('BE từ chối: ' + errMsg, 'err');
+        return { ok: false, loi: errMsg, error: errMsg, data: d };
       }
-      return { ok: true, data: d };
-    } catch (_) {
+      return Object.assign({ ok: true, queued: false }, d || {});
+    } catch (err) {
       if (attempt < retries) {
         await new Promise(res => setTimeout(res, 500 + attempt * 400));
         continue;
@@ -7083,8 +7089,9 @@ async function postJson(payload, retries = 2) {
       q.push(reqPayload);
       localStorage.setItem(LS.outbox, JSON.stringify(q));
       updateOutboxBtn(q);
-      showToast('Đã lưu vào hàng đợi gửi lại (Outbox)', 'warn');
-      return { ok: false, queued: true };
+      const errDetail = String(err && err.message || err || 'Lỗi mạng');
+      showToast('Mất kết nối BE — đã lưu Outbox (' + errDetail + ')', 'warn');
+      return { ok: false, queued: true, error: errDetail };
     }
   }
 }
@@ -9230,12 +9237,26 @@ async function saveNewTemplate() {
       trang_thai: 'HOAT_DONG'
     }
   };
-  const res = await postJson(payload);
-  if (res && res.ok) {
+  const btn = $('btnSaveNewTemplate');
+  if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+  try {
+    const res = await postJson(payload);
     TEMPLATE_LIST = [payload.template, ...TEMPLATE_LIST.filter(x => String(x.mau_id).toUpperCase() !== mau_id)];
     renderTemplatesTable();
-    showToast(`Đã lưu mẫu ${mau_id}`, 'ok');
-    $('tplNewId').value = ''; $('tplNewName').value = '';
+    if (res && res.ok) {
+      pushHist(mau_id, 'Lưu mẫu/Stock', 'ok');
+      showToast(`Đã lưu mẫu ${mau_id} lên Sheet`, 'ok');
+      $('tplNewId').value = ''; $('tplNewName').value = '';
+      if (btn) btn.textContent = '+ Lưu mẫu mới';
+    } else if (res && res.queued) {
+      pushHist(mau_id, 'Lưu mẫu (Outbox)', 'warn');
+      showToast(`Mẫu ${mau_id} đã lưu tạm Outbox (chưa lên Sheet)`, 'warn');
+    } else {
+      pushHist(mau_id, 'Lưu mẫu lỗi', 'err');
+      showToast(`BE từ chối lưu ${mau_id}: ${res?.loi || res?.error || 'Lỗi không rõ'}`, 'err');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; if (!btn.textContent || btn.textContent === 'Đang lưu...') btn.textContent = '+ Lưu mẫu mới'; }
   }
 }
 
@@ -9668,6 +9689,7 @@ function openTemplateEditModal(mauId) {
   if ($('tplNewAutoGate')) $('tplNewAutoGate').value = 'false';
   if ($('tplNewDrive')) $('tplNewDrive').value = t.drive_folder_url || '';
   if ($('tplNewNote')) $('tplNewNote').value = t.note || '';
+  if ($('btnSaveNewTemplate')) $('btnSaveNewTemplate').textContent = 'Cập nhật mẫu';
   $('tplNewId')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   showToast(`Đã nạp mẫu ${mauId} lên form để sửa`, 'info');
 }
