@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v84.3-BE-CF-ALIGN)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v84.4-TPL-BE-SYNC)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v84.3-BE-CF-ALIGN EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v84.4-TPL-BE-SYNC EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v84.3-BE-CF-ALIGN GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v84.4-TPL-BE-SYNC GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v84.3-BE-CF-ALIGN: Exact UI/UX match to 23916_2.webp across MES */
+    /* v84.4-TPL-BE-SYNC: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v84.3-BE-CF-ALIGN: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v84.4-TPL-BE-SYNC: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v84.3-BE-CF-ALIGN: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v84.4-TPL-BE-SYNC: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v84.3-BE-CF-ALIGN: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v84.4-TPL-BE-SYNC: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v84.3-BE-CF-ALIGN: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v84.4-TPL-BE-SYNC: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4533,7 +4533,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v84.3-BE-CF-ALIGN</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v84.4-TPL-BE-SYNC</span></div>
       </div>
     </div>
 
@@ -11281,6 +11281,60 @@ async function saveBatchDesignEdit() {
 
 document.addEventListener('DOMContentLoaded', renderTemplatesTable);
 setTimeout(renderTemplatesTable, 120);
+</script>
+
+
+<script id="nth-tpl-backend-sync-v844">
+async function loadTemplatesFromBackend(force = false) {
+  try {
+    const r = await fetch(`${API_URL}?op=danh_muc_mau${force ? '&force=1' : ''}`, { cache: 'no-store' });
+    const d = await r.json();
+    const list = Array.isArray(d?.templates) ? d.templates : (Array.isArray(d?.items) ? d.items : null);
+    if (d && d.ok && Array.isArray(list) && list.length) {
+      const seen = new Map();
+      list.forEach(raw => {
+        const id = String(raw.mau_id || raw.template_id || raw.id || '').trim();
+        if (!id) return;
+        const item = {
+          mau_id: id,
+          ten_mau: String(raw.ten_mau || raw.name || id).trim(),
+          loai: String(raw.loai || raw.loai_mau || 'STOCK').trim(),
+          customer: String(raw.customer || raw.customer_default || 'STOCK').trim(),
+          material: String(raw.material || 'M2').trim(),
+          width_mm: Number(raw.width_mm || 0),
+          height_mm: Number(raw.height_mm || 0),
+          qty_sheets: Math.max(1, Number(raw.qty_sheets || raw.qty_default || 1)),
+          need_print: Boolean(raw.need_print === true || String(raw.need_print).toUpperCase() === 'TRUE'),
+          cut_station: String(raw.cut_station || raw.cut_station_default || 'CẮT_1').trim(),
+          max_runs: Math.max(1, Number(raw.max_runs || raw.max_runs_default || 20)),
+          drive_folder_url: String(raw.drive_folder_url || '').trim(),
+          note: String(raw.note || '').trim()
+        };
+        seen.set(id, item);
+      });
+      if (seen.size) {
+        TPL_ITEMS = Array.from(seen.values());
+        saveTplCache();
+        renderTemplatesTable();
+      }
+    }
+  } catch (_) {}
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadTemplatesFromBackend(false);
+  $('btnReloadTemplatesPage')?.addEventListener('click', () => {
+    loadTemplatesFromBackend(true);
+    showToast('Đã tải lại mẫu từ Sheet', 'ok');
+  });
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-view="maudunglai"]');
+  if (btn) setTimeout(() => loadTemplatesFromBackend(false), 80);
+});
+
+setTimeout(() => loadTemplatesFromBackend(false), 300);
 </script>
 
 </body>
