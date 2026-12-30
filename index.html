@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>NTH - Điều Độ & Tra Cứu (v83.4-SAVE-FEEDBACK-FIX)</title>
+  <title>NTH - Điều Độ & Tra Cứu (v83.5-STOCK-POPUP-FIX)</title>
   <style>
     :root {
       --bg:#f4f7fb; --panel:#ffffff; --panel2:#f8fafc; --line:#dbe3ee; --line2:#c4d0e0;
@@ -1976,7 +1976,7 @@
     .sidebar .nav-btn.active { background:#ea580c !important; color:#ffffff !important; }
 
 
-    /* v83.4-SAVE-FEEDBACK-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
+    /* v83.5-STOCK-POPUP-FIX EXECUTIVE DASHBOARD & MULTI-DEVICE UX (Inspired by 23909_2.webp) */
     :root {
       --bi-bg:#eef2f7;
       --bi-surface:#ffffff;
@@ -2062,7 +2062,7 @@
     .bi-order-feed-item:hover, .bi-order-feed-item.active { border-color:#2563eb; background:#eff6ff; }
 
 
-    /* v83.4-SAVE-FEEDBACK-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
+    /* v83.5-STOCK-POPUP-FIX GLOBAL ERP/BI THEME (Matching 23909_2.webp across ALL modules) */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2378,7 +2378,7 @@
     }
 
 
-    /* v83.4-SAVE-FEEDBACK-FIX: Exact UI/UX match to 23916_2.webp across MES */
+    /* v83.5-STOCK-POPUP-FIX: Exact UI/UX match to 23916_2.webp across MES */
     :root {
       --cf-bg:#eef2f7;
       --cf-surface:#ffffff;
@@ -2614,7 +2614,7 @@
     .cf-work-sub { font-size:12px; color:#64748b; }
 
 
-    /* v83.4-SAVE-FEEDBACK-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
+    /* v83.5-STOCK-POPUP-FIX: Exact Cloudify MES 23916_3.webp overlay on full NTH MES */
     :root {
       --bg:#f1f5f9 !important;
       --panel:#ffffff !important;
@@ -2739,7 +2739,7 @@
     .cf-sub { font-size:10px !important; color:#64748b !important; }
 
 
-    /* v83.4-SAVE-FEEDBACK-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
+    /* v83.5-STOCK-POPUP-FIX: Đồng bộ toàn bộ màu sắc theo concept Cloudy tối giản (trắng mây, viền nhạt, xanh bầu trời) */
     :root {
       --bg:#f4f7fb !important;
       --panel:#ffffff !important;
@@ -3027,7 +3027,7 @@
     }
 
 
-    /* v83.4-SAVE-FEEDBACK-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
+    /* v83.5-STOCK-POPUP-FIX: Full Cloudify ERP/PLM/MES/Mobile UX across every view */
     :root {
       --cf-sky: #2563eb;
       --cf-sky-soft: #eff6ff;
@@ -3164,7 +3164,7 @@
     .pill.info { background: #eff6ff !important; color: #1d4ed8 !important; border-color: #bfdbfe !important; }
 
 
-    /* v83.4-SAVE-FEEDBACK-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
+    /* v83.5-STOCK-POPUP-FIX: Chuẩn hóa toàn bộ Tông màu, Chữ, Nút, Icon, Khoảng trống & Luồng mẹ-con */
     @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
     :root {
@@ -4498,7 +4498,7 @@
       <div class="brand-fallback">NTH</div>
       <div>
         <div class="brand-title">NTH FACTORY</div>
-        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.4-SAVE-FEEDBACK-FIX</span></div>
+        <div class="brand-sub">Điều độ &amp; QR <span class="pill info" style="font-size:10px;padding:1px 6px;margin-left:4px" id="appVersionBadge">v83.5-STOCK-POPUP-FIX</span></div>
       </div>
     </div>
 
@@ -9675,23 +9675,24 @@ function openTemplateEditModal(mauId) {
   const srcList = (typeof TEMPLATE_LIST !== 'undefined' && TEMPLATE_LIST.length) ? TEMPLATE_LIST : (window.TEMPLATES_CACHE || []);
   const t = srcList.find(x => String(x.mau_id).toUpperCase() === String(mauId).toUpperCase());
   if (!t) return showToast('Không tìm thấy mẫu ' + mauId, 'err');
-  if ($('tplNewId')) $('tplNewId').value = t.mau_id || '';
-  if ($('tplNewName')) $('tplNewName').value = t.ten_mau || '';
-  if ($('tplNewType')) $('tplNewType').value = t.loai_mau || 'STOCK';
-  if ($('tplNewCust')) $('tplNewCust').value = t.customer_default || 'STOCK';
-  if ($('tplNewMat')) $('tplNewMat').value = t.material || 'M2';
-  if ($('tplNewW')) $('tplNewW').value = t.width_mm || 910;
-  if ($('tplNewH')) $('tplNewH').value = t.height_mm || 730;
-  if ($('tplNewQty')) $('tplNewQty').value = t.qty_default || 1;
-  if ($('tplNewPrint')) $('tplNewPrint').value = t.need_print ? 'true' : 'false';
-  if ($('tplNewCut')) $('tplNewCut').value = t.cut_station_default || 'CẮT_1';
-  if ($('tplNewRuns')) $('tplNewRuns').value = t.max_runs_default || 20;
-  if ($('tplNewAutoGate')) $('tplNewAutoGate').value = 'false';
-  if ($('tplNewDrive')) $('tplNewDrive').value = t.drive_folder_url || '';
-  if ($('tplNewNote')) $('tplNewNote').value = t.note || '';
-  if ($('btnSaveNewTemplate')) $('btnSaveNewTemplate').textContent = 'Cập nhật mẫu';
-  $('tplNewId')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  showToast(`Đã nạp mẫu ${mauId} lên form để sửa`, 'info');
+  if ($('teTitle')) $('teTitle').textContent = `Sửa mẫu dùng lại / Stock · ${t.mau_id}`;
+  if ($('teId')) $('teId').value = t.mau_id || '';
+  if ($('teName')) $('teName').value = t.ten_mau || '';
+  if ($('teType')) $('teType').value = t.loai_mau || 'STOCK';
+  if ($('teCust')) $('teCust').value = t.customer_default || 'STOCK';
+  if ($('teMat')) $('teMat').value = t.material || 'M2';
+  if ($('teW')) $('teW').value = String(t.width_mm ?? 910);
+  if ($('teH')) $('teH').value = String(t.height_mm ?? 730);
+  if ($('teQty')) $('teQty').value = String(t.qty_default ?? 1);
+  if ($('tePrint')) $('tePrint').value = t.need_print ? 'true' : 'false';
+  if ($('teCut')) $('teCut').value = t.cut_station_default || 'CẮT_1';
+  if ($('teRuns')) $('teRuns').value = String(t.max_runs_default ?? 20);
+  if ($('teDrive')) $('teDrive').value = t.drive_folder_url || '';
+  if ($('teNote')) $('teNote').value = t.note || '';
+  $('templateEditModal')?.classList.remove('hide');
+}
+function closeTemplateEditModal() {
+  $('templateEditModal')?.classList.add('hide');
 }
 
 function openDesignEditModal(batchId) {
@@ -9761,6 +9762,65 @@ $('btnDeSave')?.addEventListener('click', async () => {
     setTimeout(() => loadBoard(true), 1200);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Lưu & trả về Chờ duyệt'; }
+  }
+});
+
+
+$('btnTeSave')?.addEventListener('click', async () => {
+  const mau_id = String($('teId')?.value || '').trim().toUpperCase();
+  const ten_mau = String($('teName')?.value || '').trim();
+  if (!mau_id || !ten_mau) return showToast('Thiếu mã mẫu hoặc tên mẫu', 'warn');
+  const parseNum = (v, def = 0) => {
+    const n = Number(String(v ?? '').trim().replace(',', '.'));
+    return Number.isFinite(n) ? n : def;
+  };
+  const w = parseNum($('teW')?.value, 0);
+  const h = parseNum($('teH')?.value, 0);
+  const q = Math.max(1, Math.round(parseNum($('teQty')?.value, 1)));
+  const area_m2_default = (w && h) ? Number(((w * h * q) / 1e6).toFixed(4)) : 0;
+  const tpl = {
+    mau_id,
+    ten_mau,
+    loai_mau: $('teType')?.value || 'STOCK',
+    customer_default: String($('teCust')?.value || 'STOCK').trim(),
+    material: String($('teMat')?.value || 'M2').trim(),
+    width_mm: w,
+    height_mm: h,
+    qty_default: q,
+    area_m2_default,
+    need_print: $('tePrint')?.value === 'true',
+    print_station_default: $('tePrint')?.value === 'true' ? 'IN_1' : '',
+    cut_station_default: String($('teCut')?.value || 'CẮT_1').trim(),
+    drive_folder_url: String($('teDrive')?.value || '').trim(),
+    max_runs_default: Math.max(1, Math.round(parseNum($('teRuns')?.value, 20))),
+    auto_approve_gate: false,
+    note: String($('teNote')?.value || '').trim(),
+    trang_thai: 'HOAT_DONG'
+  };
+  const btn = $('btnTeSave');
+  if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+  try {
+    const res = await postJson({
+      op: 'luu_mau_dung_lai',
+      request_id: 'UPD_TPL_' + Date.now() + '_' + mau_id,
+      actor: (AUTH && AUTH.staff) ? AUTH.staff : 'Thiết kế',
+      template: tpl
+    });
+    TEMPLATE_LIST = [tpl, ...TEMPLATE_LIST.filter(x => String(x.mau_id).toUpperCase() !== mau_id)];
+    renderTemplatesTable();
+    closeTemplateEditModal();
+    if (res && res.ok) {
+      pushHist(mau_id, 'Cập nhật mẫu/Stock', 'ok');
+      showToast(`Đã cập nhật mẫu ${mau_id} lên Sheet`, 'ok');
+    } else if (res && res.queued) {
+      pushHist(mau_id, 'Sửa mẫu (Outbox)', 'warn');
+      showToast(`Mẫu ${mau_id} đã lưu tạm Outbox`, 'warn');
+    } else {
+      pushHist(mau_id, 'Sửa mẫu lỗi', 'err');
+      showToast(`BE từ chối cập nhật ${mau_id}: ${res?.loi || res?.error || 'Lỗi không rõ'}`, 'err');
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Lưu thay đổi mẫu'; }
   }
 });
 
@@ -10754,6 +10814,78 @@ document.getElementById('biPeriodSel')?.addEventListener('change', e => {
       <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px">
         <button type="button" class="ghost sm" onclick="closeDesignEditModal()">Hủy</button>
         <button type="button" class="ok sm" id="btnDeSave">Lưu &amp; trả về Chờ duyệt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="templateEditModal" class="modal hide" onclick="if(event.target===this)closeTemplateEditModal()">
+  <div class="modal-card" style="max-width:680px">
+    <div class="modal-hdr">
+      <div>
+        <div id="teTitle" style="font-weight:800">Sửa mẫu dùng lại / Stock</div>
+        <div style="font-size:11px;color:var(--muted)">Cập nhật thông số &amp; Link thư mục Drive trực tiếp trên popup (upsert theo mau_id)</div>
+      </div>
+      <button type="button" class="ghost sm" onclick="closeTemplateEditModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <label style="font-size:11.5px;font-weight:700">Mã mẫu
+          <input id="teId" readonly style="width:100%;margin-top:3px;background:#f1f5f9 !important" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Tên mẫu
+          <input id="teName" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Loại
+          <select id="teType" style="width:100%;margin-top:3px">
+            <option value="CHAN_DE">CHAN_DE (Chân đế)</option>
+            <option value="STOCK">STOCK (Hàng stock)</option>
+            <option value="MAU">MAU (File mẫu)</option>
+            <option value="TEST">TEST (File test)</option>
+          </select>
+        </label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+        <label style="font-size:11.5px;font-weight:700">Khách mặc định
+          <input id="teCust" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Vật liệu
+          <input id="teMat" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Rộng (mm)
+          <input id="teW" type="number" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Dài (mm)
+          <input id="teH" type="number" style="width:100%;margin-top:3px" />
+        </label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px">
+        <label style="font-size:11.5px;font-weight:700">Số tấm mặc định
+          <input id="teQty" type="number" min="1" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Cần In UV
+          <select id="tePrint" style="width:100%;margin-top:3px">
+            <option value="false">Không in (Cắt thẳng)</option>
+            <option value="true">Có In UV trước</option>
+          </select>
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Máy cắt
+          <input id="teCut" style="width:100%;margin-top:3px" />
+        </label>
+        <label style="font-size:11.5px;font-weight:700">Trần lượt
+          <input id="teRuns" type="number" min="1" style="width:100%;margin-top:3px" />
+        </label>
+      </div>
+      <label style="font-size:11.5px;font-weight:700">Link thư mục Drive
+        <input id="teDrive" placeholder="https://drive.google.com/drive/folders/..." style="width:100%;margin-top:3px" />
+      </label>
+      <label style="font-size:11.5px;font-weight:700">Ghi chú mẫu
+        <input id="teNote" style="width:100%;margin-top:3px" />
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px">
+        <button type="button" class="ghost sm" onclick="closeTemplateEditModal()">Hủy</button>
+        <button type="button" class="ok sm" id="btnTeSave">Lưu thay đổi mẫu</button>
       </div>
     </div>
   </div>
